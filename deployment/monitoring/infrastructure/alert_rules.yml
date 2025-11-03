@@ -1,0 +1,290 @@
+# Infrastructure alerting rules for 17-agent ecosystem
+
+groups:
+  - name: infrastructure.rules
+    interval: 30s
+    rules:
+      # Node/Server Level Alerts
+      - alert: NodeDown
+        expr: up{job="node"} == 0
+        for: 1m
+        labels:
+          severity: critical
+          team: infrastructure
+        annotations:
+          summary: "Node {{ $labels.instance }} is down"
+          description: "Node {{ $labels.instance }} has been down for more than 1 minute"
+
+      - alert: HighCPULoad
+        expr: 100 - (avg by (instance) (irate(node_cpu_seconds_total{mode="idle"}[5m])) * 100) > 80
+        for: 3m
+        labels:
+          severity: warning
+          team: infrastructure
+        annotations:
+          summary: "High CPU load on {{ $labels.instance }}"
+          description: "CPU usage is {{ $value }}% on {{ $labels.instance }}"
+
+      - alert: HighMemoryUsage
+        expr: (1 - (node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes)) * 100 > 90
+        for: 2m
+        labels:
+          severity: critical
+          team: infrastructure
+        annotations:
+          summary: "High memory usage on {{ $labels.instance }}"
+          description: "Memory usage is {{ $value }}% on {{ $labels.instance }}"
+
+      - alert: DiskSpaceLow
+        expr: (1 - (node_filesystem_avail_bytes / node_filesystem_size_bytes)) * 100 > 85
+        for: 3m
+        labels:
+          severity: warning
+          team: infrastructure
+        annotations:
+          summary: "Low disk space on {{ $labels.instance }}"
+          description: "Disk usage is {{ $value }}% on {{ $labels.mountpoint }} of {{ $labels.instance }}"
+
+      - alert: DiskReadLatency
+        expr: rate(node_io_time_seconds_total{device!=""}[5m]) > 0.1
+        for: 5m
+        labels:
+          severity: warning
+          team: infrastructure
+        annotations:
+          summary: "High disk read latency on {{ $labels.instance }}"
+          description: "Disk read latency is {{ $value }}s on {{ $labels.device }}"
+
+      - alert: NetworkInterfaceDown
+        expr: node_network_up{device!="lo"} == 0
+        for: 1m
+        labels:
+          severity: critical
+          team: infrastructure
+        annotations:
+          summary: "Network interface {{ $labels.device }} is down on {{ $labels.instance }}"
+          description: "Network interface {{ $labels.device }} has been down for more than 1 minute"
+
+  - name: container.rules
+    interval: 30s
+    rules:
+      # Container Level Alerts
+      - alert: ContainerHighCPUUsage
+        expr: rate(container_cpu_usage_seconds_total{name!=""}[5m]) * 100 > 80
+        for: 3m
+        labels:
+          severity: warning
+          team: platform
+        annotations:
+          summary: "High CPU usage for container {{ $labels.name }}"
+          description: "Container {{ $labels.name }} CPU usage is {{ $value }}%"
+
+      - alert: ContainerHighMemoryUsage
+        expr: container_memory_usage_bytes{name!=""} / container_spec_memory_limit_bytes * 100 > 80
+        for: 2m
+        labels:
+          severity: warning
+          team: platform
+        annotations:
+          summary: "High memory usage for container {{ $labels.name }}"
+          description: "Container {{ $labels.name }} memory usage is {{ $value }}%"
+
+      - alert: ContainerRestart
+        expr: rate(container_start_time_seconds{name!=""}[5m]) > 0
+        for: 0s
+        labels:
+          severity: info
+          team: platform
+        annotations:
+          summary: "Container {{ $labels.name }} restarted"
+          description: "Container {{ $labels.name }} has restarted"
+
+      - alert: DockerDaemonDown
+        expr: up{job="docker"} == 0
+        for: 1m
+        labels:
+          severity: critical
+          team: platform
+        annotations:
+          summary: "Docker daemon is down"
+          description: "Docker daemon has been down for more than 1 minute"
+
+  - name: database.rules
+    interval: 30s
+    rules:
+      # Database Level Alerts
+      - alert: PostgreSQLDown
+        expr: pg_up == 0
+        for: 1m
+        labels:
+          severity: critical
+          team: database
+        annotations:
+          summary: "PostgreSQL is down"
+          description: "PostgreSQL database has been down for more than 1 minute"
+
+      - alert: PostgreSQLTooManyConnections
+        expr: pg_stat_database_numbackends / pg_settings_max_connections > 0.8
+        for: 2m
+        labels:
+          severity: warning
+          team: database
+        annotations:
+          summary: "PostgreSQL too many connections"
+          description: "PostgreSQL connection usage is {{ $value | humanizePercentage }}"
+
+      - alert: PostgreSQLLongRunningQueries
+        expr: pg_stat_activity_max_tx_duration > 300
+        for: 1m
+        labels:
+          severity: warning
+          team: database
+        annotations:
+          summary: "PostgreSQL long running queries"
+          description: "PostgreSQL has queries running for more than 5 minutes"
+
+      - alert: PostgreSQLSlowQueries
+        expr: rate(pg_stat_database_blk_read_time[5m]) / rate(pg_stat_database_blk_reads[5m]) > 100
+        for: 2m
+        labels:
+          severity: warning
+          team: database
+        annotations:
+          summary: "PostgreSQL slow queries"
+          description: "PostgreSQL average query time is {{ $value }}ms"
+
+  - name: cache.rules
+    interval: 30s
+    rules:
+      # Cache Level Alerts
+      - alert: RedisDown
+        expr: redis_up == 0
+        for: 1m
+        labels:
+          severity: critical
+          team: cache
+        annotations:
+          summary: "Redis is down"
+          description: "Redis cache server has been down for more than 1 minute"
+
+      - alert: RedisHighMemoryUsage
+        expr: redis_memory_used_bytes / redis_memory_max_bytes > 0.8
+        for: 2m
+        labels:
+          severity: warning
+          team: cache
+        annotations:
+          summary: "Redis high memory usage"
+          description: "Redis memory usage is {{ $value | humanizePercentage }}"
+
+      - alert: RedisHighConnections
+        expr: redis_connected_clients > 1000
+        for: 2m
+        labels:
+          severity: warning
+          team: cache
+        annotations:
+          summary: "Redis high number of connections"
+          description: "Redis has {{ $value }} connected clients"
+
+  - name: search.rules
+    interval: 30s
+    rules:
+      # Search/Elasticsearch Alerts
+      - alert: ElasticsearchClusterRed
+        expr: elasticsearch_cluster_health_status == 2
+        for: 1m
+        labels:
+          severity: critical
+          team: logging
+        annotations:
+          summary: "Elasticsearch cluster health is red"
+          description: "Elasticsearch cluster health status is red - search functionality impaired"
+
+      - alert: ElasticsearchClusterYellow
+        expr: elasticsearch_cluster_health_status == 1
+        for: 2m
+        labels:
+          severity: warning
+          team: logging
+        annotations:
+          summary: "Elasticsearch cluster health is yellow"
+          description: "Elasticsearch cluster health status is yellow"
+
+      - alert: ElasticsearchHighIndexingLatency
+        expr: rate(elasticsearch_indexing_index_total[5m]) / rate(elasticsearch_indexing_index_time_seconds_total[5m]) < 100
+        for: 5m
+        labels:
+          severity: warning
+          team: logging
+        annotations:
+          summary: "Elasticsearch high indexing latency"
+          description: "Elasticsearch indexing rate is {{ $value }} documents/second"
+
+  - name: monitoring.rules
+    interval: 30s
+    rules:
+      # Monitoring Stack Alerts
+      - alert: PrometheusDown
+        expr: up{job="prometheus"} == 0
+        for: 1m
+        labels:
+          severity: critical
+          team: monitoring
+        annotations:
+          summary: "Prometheus is down"
+          description: "Prometheus metrics collection is down"
+
+      - alert: GrafanaDown
+        expr: up{job="grafana"} == 0
+        for: 2m
+        labels:
+          severity: warning
+          team: monitoring
+        annotations:
+          summary: "Grafana is down"
+          description: "Grafana dashboard is not responding"
+
+      - alert: AlertmanagerDown
+        expr: up{job="alertmanager"} == 0
+        for: 1m
+        labels:
+          severity: critical
+          team: monitoring
+        annotations:
+          summary: "Alertmanager is down"
+          description: "Alertmanager alert routing is not functioning"
+
+      - alert: PrometheusConfigReloadFailure
+        expr: prometheus_config_last_reload_successful == 0
+        for: 2m
+        labels:
+          severity: warning
+          team: monitoring
+        annotations:
+          summary: "Prometheus configuration reload failed"
+          description: "Prometheus configuration has not been reloaded successfully"
+
+  - name: endpoint.rules
+    interval: 30s
+    rules:
+      # Service Endpoint Monitoring
+      - alert: ServiceEndpointDown
+        expr: up{job="blackbox"} == 0
+        for: 1m
+        labels:
+          severity: critical
+          team: sre
+        annotations:
+          summary: "Service endpoint {{ $labels.instance }} is down"
+          description: "Service endpoint {{ $labels.instance }} has been down for more than 1 minute"
+
+      - alert: HighResponseTime
+        expr: probe_http_duration_seconds{instance!~"*"}[5m] > 1
+        for: 3m
+        labels:
+          severity: warning
+          team: sre
+        annotations:
+          summary: "High response time for {{ $labels.instance }}"
+          description: "HTTP response time is {{ $value }}s for {{ $labels.instance }}"

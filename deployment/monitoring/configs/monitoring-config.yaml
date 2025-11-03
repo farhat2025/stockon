@@ -1,0 +1,213 @@
+# Global monitoring configuration for 17-agent ecosystem
+
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+  external_labels:
+    cluster: '17-agent-ecosystem'
+    environment: 'production'
+
+# Prometheus configuration
+prometheus:
+  retention: 30d
+  storage:
+    local:
+      retention.time: 30d
+      retention.size: 50GB
+  
+# Alert manager configuration
+alertmanager:
+  cluster:
+    peers:
+      - alertmanager-1:9093
+      - alertmanager-2:9093
+  
+  templates:
+    - '/etc/alertmanager/templates/*.tmpl'
+
+# Service-specific monitoring configuration
+services:
+  agent-core:
+    port: 8000
+    metrics_path: '/metrics'
+    health_endpoint: '/health'
+    critical: true
+    
+  api-gateway:
+    port: 8080
+    metrics_path: '/metrics'
+    health_endpoint: '/health'
+    critical: true
+    
+  auth-service:
+    port: 8001
+    metrics_path: '/metrics'
+    health_endpoint: '/health'
+    critical: true
+    
+  agent-marketplace:
+    port: 8002
+    metrics_path: '/metrics'
+    health_endpoint: '/health'
+    critical: true
+    
+  portfolio-manager:
+    port: 8003
+    metrics_path: '/metrics'
+    health_endpoint: '/health'
+    critical: true
+    
+  risk-analyzer:
+    port: 8004
+    metrics_path: '/metrics'
+    health_endpoint: '/health'
+    critical: true
+    
+  trade-executor:
+    port: 8005
+    metrics_path: '/metrics'
+    health_endpoint: '/health'
+    critical: true
+    
+  blockchain-service:
+    port: 8006
+    metrics_path: '/metrics'
+    health_endpoint: '/health'
+    critical: true
+    
+  database:
+    port: 5432
+    metrics_path: '/metrics'
+    health_endpoint: '/health'
+    critical: true
+    
+  cache-layer:
+    port: 6379
+    metrics_path: '/metrics'
+    health_endpoint: '/health'
+    critical: false
+    
+  search-service:
+    port: 9200
+    metrics_path: '/metrics'
+    health_endpoint: '/health'
+    critical: false
+    
+  notification-service:
+    port: 8007
+    metrics_path: '/metrics'
+    health_endpoint: '/health'
+    critical: false
+    
+  file-storage:
+    port: 8008
+    metrics_path: '/metrics'
+    health_endpoint: '/health'
+    critical: false
+    
+  email-service:
+    port: 8009
+    metrics_path: '/metrics'
+    health_endpoint: '/health'
+    critical: false
+    
+  analytics-service:
+    port: 8010
+    metrics_path: '/metrics'
+    health_endpoint: '/health'
+    critical: false
+    
+  websocket-service:
+    port: 8011
+    metrics_path: '/metrics'
+    health_endpoint: '/health'
+    critical: false
+    
+  cdn:
+    port: 80
+    metrics_path: '/metrics'
+    health_endpoint: '/health'
+    critical: false
+
+# Monitoring thresholds
+thresholds:
+  cpu_usage_warning: 70
+  cpu_usage_critical: 90
+  memory_usage_warning: 80
+  memory_usage_critical: 95
+  disk_usage_warning: 85
+  disk_usage_critical: 95
+  response_time_warning: 1000  # ms
+  response_time_critical: 5000 # ms
+  error_rate_warning: 1        # %
+  error_rate_critical: 5       # %
+
+# SLA definitions
+sla:
+  uptime_target: 99.9
+  response_time_target: 500   # ms
+  error_rate_target: 0.1      # %
+  availability_windows:
+    - start: "00:00"
+      end: "23:59"
+      days: ["Mon", "Tue", "Wed", "Thu", "Fri"]
+    - start: "08:00"
+      end: "20:00"
+      days: ["Sat", "Sun"]
+
+# Security monitoring
+security:
+  failed_login_threshold: 5
+  rate_limit_threshold: 100
+  suspicious_ip_block_duration: 3600
+  audit_log_retention: 90d
+
+# Backup configuration
+backup:
+  database_backup_frequency: "0 2 * * *"  # Daily at 2 AM
+  file_backup_frequency: "0 3 * * *"      # Daily at 3 AM
+  backup_retention: 30d
+  encryption_enabled: true
+
+# Logging configuration
+logging:
+  elasticsearch:
+    cluster: 'monitoring-logs'
+    nodes:
+      - elasticsearch-1:9200
+      - elasticsearch-2:9200
+      - elasticsearch-3:9200
+  
+  logstash:
+    port: 5044
+    patterns_dir: '/etc/logstash/patterns'
+    
+  kibana:
+    port: 5601
+
+# Notification channels
+notifications:
+  email:
+    smtp_server: 'smtp.example.com'
+    smtp_port: 587
+    from_address: 'alerts@example.com'
+    recipients:
+      - 'ops@example.com'
+      - 'security@example.com'
+      - 'management@example.com'
+      
+  slack:
+    webhook_url: 'https://hooks.slack.com/services/...'
+    channel: '#alerts'
+    
+  pagerduty:
+    service_key: 'your-service-key'
+    
+# Dashboard configuration
+dashboards:
+  grafana:
+    admin_password: 'secure-password'
+    plugins:
+      - grafana-piechart-panel
+      - grafana-clock-panel
+      - grafana-simple-json-datasource

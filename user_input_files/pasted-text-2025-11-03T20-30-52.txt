@@ -1,0 +1,547 @@
+
+import React, { useState, useEffect, useRef } from 'react';
+import { motion, useScroll, useTransform, useSpring, useInView, AnimatePresence } from 'framer-motion';
+
+// ============================================
+// PREMIUM ICONS
+// ============================================
+const Shield = ({ className = "" }) => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>;
+const Zap = ({ className = "" }) => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>;
+const Sparkles = ({ className = "" }) => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="m12 3-1.9 5.8-5.8 1.9 5.8 1.9 1.9 5.8 1.9-5.8 5.8-1.9-5.8-1.9z"></path></svg>;
+const ArrowRight = ({ className = "" }) => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>;
+const Rocket = ({ className = "" }) => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"></path><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"></path><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"></path><path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"></path></svg>;
+const TrendingUp = ({ className = "" }) => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline><polyline points="17 6 23 6 23 12"></polyline></svg>;
+const Lock = ({ className = "" }) => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>;
+const Users = ({ className = "" }) => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>;
+const Brain = ({ className = "" }) => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="M9.5 2A2.5 2.5 0 0 1 12 4.5v0A2.5 2.5 0 0 1 9.5 7h-3A2.5 2.5 0 0 1 4 4.5v0A2.5 2.5 0 0 1 6.5 2h3Z"></path><path d="M14.5 2A2.5 2.5 0 0 1 17 4.5v0A2.5 2.5 0 0 1 14.5 7h-3a2.5 2.5 0 0 1-2.5-2.5v0A2.5 2.5 0 0 1 11.5 2h3Z"></path></svg>;
+const CheckCircle = ({ className = "" }) => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>;
+const Star = ({ className = "" }) => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>;
+
+// ============================================
+// ANIMATED COUNTER
+// ============================================
+const AnimatedCounter = ({ value, suffix = "" }) => {
+  const [count, setCount] = useState(0);
+  const ref = useRef(null);
+  const isInView = useInView(ref, { once: true });
+
+  useEffect(() => {
+    if (isInView) {
+      let start = 0;
+      const end = parseInt(value.replace(/\D/g, ''));
+      const duration = 2000;
+      const increment = end / (duration / 16);
+
+      const timer = setInterval(() => {
+        start += increment;
+        if (start >= end) {
+          setCount(end);
+          clearInterval(timer);
+        } else {
+          setCount(Math.floor(start));
+        }
+      }, 16);
+
+      return () => clearInterval(timer);
+    }
+  }, [isInView, value]);
+
+  return <span ref={ref}>{count.toLocaleString()}{suffix}</span>;
+};
+
+// ============================================
+// FLOATING PARTICLES
+// ============================================
+const FloatingParticles = () => {
+  const particles = Array.from({ length: 50 });
+  
+  return (
+    <div className="absolute inset-0 overflow-hidden pointer-events-none">
+      {particles.map((_, i) => (
+        <motion.div
+          key={i}
+          className="absolute w-1 h-1 bg-purple-500/30 rounded-full"
+          initial={{
+            x: Math.random() * window.innerWidth,
+            y: Math.random() * window.innerHeight,
+          }}
+          animate={{
+            x: Math.random() * window.innerWidth,
+            y: Math.random() * window.innerHeight,
+          }}
+          transition={{
+            duration: Math.random() * 10 + 20,
+            repeat: Infinity,
+            ease: "linear",
+          }}
+        />
+      ))}
+    </div>
+  );
+};
+
+// ============================================
+// GRADIENT MESH BACKGROUND
+// ============================================
+const GradientMesh = () => {
+  return (
+    <div className="fixed inset-0 -z-10 overflow-hidden">
+      {/* Animated gradient orbs */}
+      <motion.div
+        className="absolute top-0 left-1/4 w-[800px] h-[800px] bg-purple-500/30 rounded-full blur-[120px]"
+        animate={{
+          scale: [1, 1.2, 1],
+          x: [0, 100, 0],
+          y: [0, -50, 0],
+        }}
+        transition={{
+          duration: 20,
+          repeat: Infinity,
+          ease: "easeInOut",
+        }}
+      />
+      <motion.div
+        className="absolute bottom-0 right-1/4 w-[600px] h-[600px] bg-blue-500/30 rounded-full blur-[120px]"
+        animate={{
+          scale: [1, 1.3, 1],
+          x: [0, -100, 0],
+          y: [0, 50, 0],
+        }}
+        transition={{
+          duration: 15,
+          repeat: Infinity,
+          ease: "easeInOut",
+        }}
+      />
+      <motion.div
+        className="absolute top-1/2 left-1/2 w-[700px] h-[700px] bg-cyan-500/20 rounded-full blur-[120px]"
+        animate={{
+          scale: [1, 1.4, 1],
+          rotate: [0, 180, 360],
+        }}
+        transition={{
+          duration: 25,
+          repeat: Infinity,
+          ease: "easeInOut",
+        }}
+      />
+      
+      {/* Grid overlay */}
+      <div className="absolute inset-0 bg-[linear-gradient(rgba(139,92,246,0.03)_1px,transparent_1px),linear-gradient(90deg,rgba(139,92,246,0.03)_1px,transparent_1px)] bg-[size:100px_100px]" />
+      
+      {/* Gradient overlay */}
+      <div className="absolute inset-0 bg-gradient-to-b from-slate-950 via-slate-950/50 to-slate-950" />
+    </div>
+  );
+};
+
+// ============================================
+// MAGNETIC BUTTON
+// ============================================
+const MagneticButton = ({ children, className = "", ...props }) => {
+  const [position, setPosition] = useState({ x: 0, y: 0 });
+  const buttonRef = useRef(null);
+
+  const handleMouseMove = (e) => {
+    if (!buttonRef.current) return;
+    const rect = buttonRef.current.getBoundingClientRect();
+    const x = e.clientX - rect.left - rect.width / 2;
+    const y = e.clientY - rect.top - rect.height / 2;
+    setPosition({ x: x * 0.3, y: y * 0.3 });
+  };
+
+  const handleMouseLeave = () => {
+    setPosition({ x: 0, y: 0 });
+  };
+
+  return (
+    <motion.button
+      ref={buttonRef}
+      onMouseMove={handleMouseMove}
+      onMouseLeave={handleMouseLeave}
+      animate={{ x: position.x, y: position.y }}
+      transition={{ type: "spring", stiffness: 150, damping: 15 }}
+      className={className}
+      {...props}
+    >
+      {children}
+    </motion.button>
+  );
+};
+
+// ============================================
+// HERO SECTION - PREMIUM
+// ============================================
+const PremiumHeroSection = () => {
+  const { scrollY } = useScroll();
+  const y1 = useTransform(scrollY, [0, 500], [0, 150]);
+  const y2 = useTransform(scrollY, [0, 500], [0, -100]);
+  const opacity = useTransform(scrollY, [0, 300], [1, 0]);
+
+  return (
+    <section className="relative min-h-screen flex items-center justify-center overflow-hidden px-6 py-32">
+      <FloatingParticles />
+      
+      <motion.div 
+        style={{ opacity }}
+        className="max-w-7xl mx-auto w-full z-10"
+      >
+        {/* Premium Badge */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6 }}
+          className="flex justify-center mb-8"
+        >
+          <div className="group relative inline-flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-purple-500/10 via-blue-500/10 to-cyan-500/10 border border-purple-500/20 rounded-full backdrop-blur-xl overflow-hidden">
+            <div className="absolute inset-0 bg-gradient-to-r from-purple-500/0 via-purple-500/10 to-purple-500/0 translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-1000" />
+            <Sparkles className="w-4 h-4 text-purple-400" />
+            <span className="text-sm font-medium bg-gradient-to-r from-purple-400 to-cyan-400 bg-clip-text text-transparent">
+              Built by AI, Powered by Investors
+            </span>
+            <div className="w-2 h-2 bg-green-400 rounded-full animate-pulse" />
+          </div>
+        </motion.div>
+
+        {/* Main Heading */}
+        <motion.div
+          initial={{ opacity: 0, y: 30 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.8, delay: 0.2 }}
+          className="text-center mb-6"
+        >
+          <h1 className="text-7xl md:text-9xl font-black mb-6 relative">
+            <span className="absolute inset-0 bg-gradient-to-r from-purple-600 via-blue-500 to-cyan-500 bg-clip-text text-transparent blur-2xl opacity-50">
+              STOCKON
+            </span>
+            <span className="relative bg-gradient-to-r from-purple-400 via-blue-400 to-cyan-400 bg-clip-text text-transparent animate-gradient">
+              STOCKON
+            </span>
+          </h1>
+        </motion.div>
+
+        {/* Subtitle */}
+        <motion.div
+          initial={{ opacity: 0, y: 30 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.8, delay: 0.4 }}
+          className="text-center mb-12"
+        >
+          <p className="text-xl md:text-3xl text-slate-300 max-w-4xl mx-auto leading-relaxed">
+            The <span className="text-purple-400 font-bold">AI-powered</span> investment ecosystem that turns{' '}
+            <span className="text-blue-400 font-bold">ideas</span> into{' '}
+            <span className="text-cyan-400 font-bold">funded startups</span> — instantly.
+          </p>
+        </motion.div>
+
+        {/* CTA Buttons */}
+        <motion.div
+          initial={{ opacity: 0, y: 30 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.8, delay: 0.6 }}
+          className="flex flex-col sm:flex-row items-center justify-center gap-6 mb-20"
+        >
+          <MagneticButton className="group relative px-10 py-5 bg-gradient-to-r from-purple-600 to-blue-600 rounded-2xl font-bold text-lg overflow-hidden shadow-2xl shadow-purple-500/30 hover:shadow-purple-500/50 transition-all">
+            <div className="absolute inset-0 bg-gradient-to-r from-purple-400 to-blue-400 opacity-0 group-hover:opacity-100 transition-opacity" />
+            <span className="relative flex items-center gap-3">
+              <Rocket className="w-6 h-6" />
+              Launch Demo
+              <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
+            </span>
+          </MagneticButton>
+
+          <MagneticButton className="group px-10 py-5 bg-white/5 backdrop-blur-xl border-2 border-white/10 rounded-2xl font-bold text-lg hover:bg-white/10 hover:border-white/20 transition-all shadow-2xl">
+            <span className="flex items-center gap-3">
+              Connect Wallet
+              <Lock className="w-5 h-5 group-hover:scale-110 transition-transform" />
+            </span>
+          </MagneticButton>
+        </motion.div>
+
+        {/* Stats - Glassmorphism Cards */}
+        <motion.div
+          initial={{ opacity: 0, y: 50 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 1, delay: 0.8 }}
+          className="grid grid-cols-2 md:grid-cols-4 gap-6 max-w-5xl mx-auto"
+        >
+          {[
+            { value: "$10M+", label: "Secured", icon: Lock, color: "purple" },
+            { value: "5000+", label: "Transactions", icon: TrendingUp, color: "blue" },
+            { value: "99.9%", label: "Success Rate", icon: CheckCircle, color: "cyan" },
+            { value: "20", label: "AI Agents", icon: Brain, color: "pink" },
+          ].map((stat, i) => (
+            <motion.div
+              key={stat.label}
+              initial={{ opacity: 0, scale: 0.8 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ duration: 0.5, delay: 1 + i * 0.1 }}
+              whileHover={{ scale: 1.05, y: -5 }}
+              className="group relative bg-gradient-to-br from-white/5 to-white/[0.02] backdrop-blur-xl border border-white/10 rounded-3xl p-8 overflow-hidden"
+            >
+              {/* Glow effect */}
+              <div className={`absolute inset-0 bg-gradient-to-br from-${stat.color}-500/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500`} />
+              
+              <stat.icon className={`w-8 h-8 text-${stat.color}-400 mb-4 relative z-10`} />
+              <div className="relative z-10">
+                <div className={`text-4xl font-black bg-gradient-to-r from-${stat.color}-400 to-${stat.color}-200 bg-clip-text text-transparent mb-2`}>
+                  <AnimatedCounter value={stat.value} />
+                </div>
+                <div className="text-slate-400 font-medium">{stat.label}</div>
+              </div>
+              
+              {/* Shine effect */}
+              <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/5 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-1000" />
+            </motion.div>
+          ))}
+        </motion.div>
+      </motion.div>
+
+      {/* Scroll Indicator */}
+      <motion.div
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ delay: 2 }}
+        className="absolute bottom-10 left-1/2 -translate-x-1/2"
+      >
+        <motion.div
+          animate={{ y: [0, 10, 0] }}
+          transition={{ duration: 2, repeat: Infinity }}
+          className="w-6 h-10 border-2 border-white/20 rounded-full flex justify-center pt-2"
+        >
+          <motion.div className="w-1 h-2 bg-white/60 rounded-full" />
+        </motion.div>
+      </motion.div>
+    </section>
+  );
+};
+
+// ============================================
+// FEATURES SECTION - 3D CARDS
+// ============================================
+const Premium3DFeatureCard = ({ feature, index }) => {
+  const [rotateX, setRotateX] = useState(0);
+  const [rotateY, setRotateY] = useState(0);
+  const cardRef = useRef(null);
+  const isInView = useInView(cardRef, { once: true, margin: "-100px" });
+
+  const handleMouseMove = (e) => {
+    if (!cardRef.current) return;
+    const rect = cardRef.current.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+    const centerX = rect.width / 2;
+    const centerY = rect.height / 2;
+    setRotateX((y - centerY) / 10);
+    setRotateY((centerX - x) / 10);
+  };
+
+  const handleMouseLeave = () => {
+    setRotateX(0);
+    setRotateY(0);
+  };
+
+  const icons = {
+    "💡": Brain,
+    "💰": TrendingUp,
+    "⚡": Zap,
+    "🔒": Lock,
+    "🤖": Brain,
+    "🏛️": Users,
+  };
+
+  const IconComponent = icons[feature.icon] || Brain;
+
+  return (
+    <motion.div
+      ref={cardRef}
+      initial={{ opacity: 0, y: 50 }}
+      animate={isInView ? { opacity: 1, y: 0 } : {}}
+      transition={{ duration: 0.6, delay: index * 0.1 }}
+      onMouseMove={handleMouseMove}
+      onMouseLeave={handleMouseLeave}
+      style={{
+        transform: `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg)`,
+      }}
+      className="group relative h-full"
+    >
+      <div className="relative h-full bg-gradient-to-br from-white/10 to-white/[0.02] backdrop-blur-xl border border-white/10 rounded-3xl p-8 overflow-hidden transition-all duration-300 hover:border-purple-500/50">
+        {/* Animated gradient border */}
+        <div className="absolute inset-0 bg-gradient-to-r from-purple-500/0 via-purple-500/20 to-purple-500/0 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+        
+        {/* Icon with glow */}
+        <div className="relative mb-6">
+          <div className="absolute inset-0 bg-purple-500/20 blur-2xl rounded-full scale-150 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+          <div className="relative w-16 h-16 bg-gradient-to-br from-purple-500/20 to-blue-500/20 rounded-2xl flex items-center justify-center border border-purple-500/20 group-hover:scale-110 group-hover:rotate-6 transition-all duration-300">
+            <IconComponent className="w-8 h-8 text-purple-400" />
+          </div>
+        </div>
+
+        <h3 className="text-2xl font-bold mb-4 bg-gradient-to-r from-white to-slate-300 bg-clip-text text-transparent">
+          {feature.title}
+        </h3>
+        
+        <p className="text-slate-400 leading-relaxed mb-6">
+          {feature.description}
+        </p>
+
+        {/* Learn more link */}
+        <div className="flex items-center gap-2 text-purple-400 font-medium group-hover:gap-4 transition-all">
+          <span>Learn more</span>
+          <ArrowRight className="w-4 h-4" />
+        </div>
+
+        {/* Shine effect */}
+        <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/5 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-1000" />
+      </div>
+    </motion.div>
+  );
+};
+
+const PremiumFeaturesSection = () => {
+  const features = [
+    {
+      icon: "💡",
+      title: "AI Idea Validator",
+      description: "Instantly assess startup potential and success probability using our ML engine with Agent #01. Get comprehensive market analysis in seconds.",
+    },
+    {
+      icon: "💰",
+      title: "Auto Funding Engine",
+      description: "Connects verified investors to promising AI-evaluated startups in minutes with intelligent matching and automated deal flow.",
+    },
+    {
+      icon: "⚡",
+      title: "Smart Marketplace",
+      description: "Buy and sell startup equity — transparent, automated, and AI-driven with Agent #05 Market Maker providing instant liquidity.",
+    },
+    {
+      icon: "🔒",
+      title: "EscrowDAO Security",
+      description: "Smart contracts ensure funds are held securely on Ethereum network with Agent #02 multi-sig protection and automatic release.",
+    },
+    {
+      icon: "🤖",
+      title: "20 AI Agents",
+      description: "Autonomous intelligent agents handling everything from risk assessment to smart contract deployment, working 24/7.",
+    },
+    {
+      icon: "🏛️",
+      title: "DAO Governance",
+      description: "Community-driven dispute resolution and token-weighted voting for transparent decision-making and fair outcomes.",
+    },
+  ];
+
+  return (
+    <section className="relative py-32 px-6">
+      <div className="max-w-7xl mx-auto">
+        {/* Section Header */}
+        <motion.div
+          initial={{ opacity: 0, y: 30 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.6 }}
+          className="text-center mb-20"
+        >
+          <motion.div
+            initial={{ opacity: 0, scale: 0.5 }}
+            whileInView={{ opacity: 1, scale: 1 }}
+            viewport={{ once: true }}
+            className="inline-block mb-6"
+          >
+            <div className="px-6 py-3 bg-gradient-to-r from-purple-500/10 to-blue-500/10 border border-purple-500/20 rounded-full backdrop-blur-xl">
+              <span className="text-sm font-medium text-purple-400">Complete Investment Ecosystem</span>
+            </div>
+          </motion.div>
+          
+          <h2 className="text-5xl md:text-7xl font-black mb-6">
+            <span className="bg-gradient-to-r from-purple-400 via-blue-400 to-cyan-400 bg-clip-text text-transparent">
+              Everything You Need
+            </span>
+          </h2>
+          
+          <p className="text-xl text-slate-400 max-w-3xl mx-auto">
+            Validate, fund, and trade startup equity with our complete suite of AI-powered tools
+          </p>
+        </motion.div>
+
+        {/* Features Grid */}
+        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+          {features.map((feature, index) => (
+            <Premium3DFeatureCard key={feature.title} feature={feature} index={index} />
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+};
+
+// ============================================
+// TRUST INDICATORS
+// ============================================
+const TrustIndicators = () => {
+  return (
+    <motion.section
+      initial={{ opacity: 0 }}
+      whileInView={{ opacity: 1 }}
+      viewport={{ once: true }}
+      className="relative py-20 px-6"
+    >
+      <div className="max-w-7xl mx-auto">
+        <div className="bg-gradient-to-r from-purple-500/5 via-blue-500/5 to-cyan-500/5 backdrop-blur-xl border border-white/10 rounded-3xl p-12">
+          <div className="grid md:grid-cols-4 gap-8">
+            {[
+              { icon: Shield, text: "Bank-Grade Security", subtext: "256-bit encryption" },
+              { icon: CheckCircle, text: "Verified Investors", subtext: "KYC/AML compliant" },
+              { icon: Users, text: "Global Community", subtext: "150+ countries" },
+              { icon: Star, text: "5-Star Rated", subtext: "Trusted by 10,000+" },
+            ].map((item, i) => (
+              <motion.div
+                key={i}
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ delay: i * 0.1 }}
+                className="text-center"
+              >
+                <div className="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-br from-purple-500/20 to-blue-500/20 rounded-2xl mb-4">
+                  <item.icon className="w-8 h-8 text-purple-400" />
+                </div>
+                <div className="text-lg font-bold mb-1">{item.text}</div>
+                <div className="text-sm text-slate-400">{item.subtext}</div>
+              </motion.div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </motion.section>
+  );
+};
+
+// ============================================
+// MAIN APP
+// ============================================
+const App = () => {
+  return (
+    <div className="min-h-screen bg-slate-950 text-white overflow-x-hidden">
+      <GradientMesh />
+      <PremiumHeroSection />
+      <TrustIndicators />
+      <PremiumFeaturesSection />
+      
+      <style jsx global>{`
+        @keyframes gradient {
+          0%, 100% { background-position: 0% 50%; }
+          50% { background-position: 100% 50%; }
+        }
+        
+        .animate-gradient {
+          background-size: 200% auto;
+          animation: gradient 3s linear infinite;
+        }
+      `}</style>
+    </div>
+  );
+};
+
+export default App;

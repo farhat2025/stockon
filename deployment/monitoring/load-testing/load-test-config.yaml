@@ -1,0 +1,513 @@
+# Load Testing Configuration for 17-Agent Ecosystem
+# Comprehensive load testing scenarios and configurations
+
+# K6 Load Testing Scripts Configuration
+k6_options:
+  stages:
+    # Smoke Test - Quick validation
+    - duration: 2m
+      target: 10
+      name: "smoke_test"
+    # Ramp-up Test
+    - duration: 5m
+      target: 100
+      name: "ramp_up"
+    # Peak Load Test
+    - duration: 10m
+      target: 500
+      name: "peak_load"
+    # Stress Test
+    - duration: 5m
+      target: 1000
+      name: "stress_test"
+    # Ramp-down Test
+    - duration: 3m
+      target: 0
+      name: "ramp_down"
+
+# Service-specific load test configurations
+services:
+  agent-core:
+    base_url: "http://localhost:8000"
+    endpoints:
+      health:
+        path: "/health"
+        method: "GET"
+        weight: 20
+        expected_status: 200
+      agents:
+        path: "/api/agents"
+        method: "GET"
+        weight: 30
+        expected_status: 200
+      agent_detail:
+        path: "/api/agents/{id}"
+        method: "GET"
+        weight: 25
+        expected_status: 200
+      create_agent:
+        path: "/api/agents"
+        method: "POST"
+        weight: 15
+        expected_status: 201
+        payload: '{"name": "Test Agent", "type": "trading"}'
+      update_agent:
+        path: "/api/agents/{id}"
+        method: "PUT"
+        weight: 10
+        expected_status: 200
+        payload: '{"status": "active"}'
+    thresholds:
+      http_req_duration: ["p(95)<500", "p(99)<1000"]
+      http_req_failed: ["rate<0.01"]
+      checks: ["rate>0.95"]
+
+  api-gateway:
+    base_url: "http://localhost:8080"
+    endpoints:
+      health:
+        path: "/health"
+        method: "GET"
+        weight: 15
+        expected_status: 200
+      route:
+        path: "/api/{service}/{endpoint}"
+        method: "GET"
+        weight: 40
+        expected_status: 200
+      auth:
+        path: "/api/auth/validate"
+        method: "POST"
+        weight: 25
+        expected_status: 200
+        payload: '{"token": "test_token"}'
+      metrics:
+        path: "/api/metrics"
+        method: "GET"
+        weight: 20
+        expected_status: 200
+    thresholds:
+      http_req_duration: ["p(95)<300", "p(99)<600"]
+      http_req_failed: ["rate<0.005"]
+      checks: ["rate>0.98"]
+
+  auth-service:
+    base_url: "http://localhost:8001"
+    endpoints:
+      health:
+        path: "/health"
+        method: "GET"
+        weight: 10
+        expected_status: 200
+      login:
+        path: "/api/auth/login"
+        method: "POST"
+        weight: 40
+        expected_status: 200
+        payload: '{"username": "testuser", "password": "testpass"}'
+      validate:
+        path: "/api/auth/validate"
+        method: "POST"
+        weight: 30
+        expected_status: 200
+        payload: '{"token": "test_token"}'
+      refresh:
+        path: "/api/auth/refresh"
+        method: "POST"
+        weight: 20
+        expected_status: 200
+        payload: '{"refresh_token": "test_refresh_token"}'
+    thresholds:
+      http_req_duration: ["p(95)<200", "p(99)<400"]
+      http_req_failed: ["rate<0.001"]
+      checks: ["rate>0.99"]
+
+  agent-marketplace:
+    base_url: "http://localhost:8002"
+    endpoints:
+      health:
+        path: "/health"
+        method: "GET"
+        weight: 15
+        expected_status: 200
+      listings:
+        path: "/api/marketplace/listings"
+        method: "GET"
+        weight: 35
+        expected_status: 200
+      listing_detail:
+        path: "/api/marketplace/listings/{id}"
+        method: "GET"
+        weight: 25
+        expected_status: 200
+      purchase:
+        path: "/api/marketplace/purchase"
+        method: "POST"
+        weight: 15
+        expected_status: 200
+        payload: '{"listing_id": "test_id", "buyer_id": "test_buyer"}'
+      search:
+        path: "/api/marketplace/search"
+        method: "GET"
+        weight: 10
+        expected_status: 200
+    thresholds:
+      http_req_duration: ["p(95)<400", "p(99)<800"]
+      http_req_failed: ["rate<0.02"]
+      checks: ["rate>0.95"]
+
+  portfolio-manager:
+    base_url: "http://localhost:8003"
+    endpoints:
+      health:
+        path: "/health"
+        method: "GET"
+        weight: 10
+        expected_status: 200
+      portfolio:
+        path: "/api/portfolio/{user_id}"
+        method: "GET"
+        weight: 40
+        expected_status: 200
+      holdings:
+        path: "/api/portfolio/{user_id}/holdings"
+        method: "GET"
+        weight: 30
+        expected_status: 200
+      update_holding:
+        path: "/api/portfolio/{user_id}/holdings/{symbol}"
+        method: "PUT"
+        weight: 15
+        expected_status: 200
+        payload: '{"quantity": 100, "price": 150.50}'
+      rebalance:
+        path: "/api/portfolio/{user_id}/rebalance"
+        method: "POST"
+        weight: 5
+        expected_status: 200
+        payload: '{"strategy": "balanced"}'
+    thresholds:
+      http_req_duration: ["p(95)<600", "p(99)<1200"]
+      http_req_failed: ["rate<0.01"]
+      checks: ["rate>0.97"]
+
+  risk-analyzer:
+    base_url: "http://localhost:8004"
+    endpoints:
+      health:
+        path: "/health"
+        method: "GET"
+        weight: 10
+        expected_status: 200
+      analyze:
+        path: "/api/risk/analyze"
+        method: "POST"
+        weight: 50
+        expected_status: 200
+        payload: '{"portfolio": {"value": 100000, "risk_level": "moderate"}}'
+      calculate_var:
+        path: "/api/risk/var"
+        method: "POST"
+        weight: 25
+        expected_status: 200
+        payload: '{"confidence_level": 0.95, "time_horizon": 1}'
+      stress_test:
+        path: "/api/risk/stress-test"
+        method: "POST"
+        weight: 15
+        expected_status: 200
+        payload: '{"scenarios": ["market_crash", "volatility_spike"]}'
+    thresholds:
+      http_req_duration: ["p(95)<1000", "p(99)<2000"]
+      http_req_failed: ["rate<0.005"]
+      checks: ["rate>0.99"]
+
+  trade-executor:
+    base_url: "http://localhost:8005"
+    endpoints:
+      health:
+        path: "/health"
+        method: "GET"
+        weight: 5
+        expected_status: 200
+      execute_trade:
+        path: "/api/trades/execute"
+        method: "POST"
+        weight: 60
+        expected_status: 200
+        payload: '{"symbol": "AAPL", "quantity": 100, "side": "buy", "order_type": "market"}'
+      get_status:
+        path: "/api/trades/{trade_id}/status"
+        method: "GET"
+        weight: 25
+        expected_status: 200
+      cancel_trade:
+        path: "/api/trades/{trade_id}/cancel"
+        method: "POST"
+        weight: 10
+        expected_status: 200
+    thresholds:
+      http_req_duration: ["p(95)<200", "p(99)<500"]
+      http_req_failed: ["rate<0.001"]
+      checks: ["rate>0.999"]
+
+  blockchain-service:
+    base_url: "http://localhost:8006"
+    endpoints:
+      health:
+        path: "/health"
+        method: "GET"
+        weight: 10
+        expected_status: 200
+      balance:
+        path: "/api/blockchain/balance/{address}"
+        method: "GET"
+        weight: 40
+        expected_status: 200
+      transaction:
+        path: "/api/blockchain/transaction"
+        method: "POST"
+        weight: 30
+        expected_status: 200
+        payload: '{"from": "0x123", "to": "0x456", "value": "1000000000000000000"}'
+      block_info:
+        path: "/api/blockchain/block/{block_number}"
+        method: "GET"
+        weight: 20
+        expected_status: 200
+    thresholds:
+      http_req_duration: ["p(95)<800", "p(99)<1500"]
+      http_req_failed: ["rate<0.01"]
+      checks: ["rate>0.98"]
+
+  database:
+    connection_string: "postgresql://user:pass@localhost:5432/db"
+    pool_config:
+      min_connections: 5
+      max_connections: 20
+      timeout: 30
+    queries:
+      simple_select:
+        sql: "SELECT 1"
+        weight: 40
+      portfolio_query:
+        sql: "SELECT * FROM portfolios WHERE user_id = $1"
+        weight: 30
+      complex_join:
+        sql: "SELECT p.*, h.* FROM portfolios p JOIN holdings h ON p.id = h.portfolio_id"
+        weight: 20
+      aggregation:
+        sql: "SELECT COUNT(*), AVG(value) FROM transactions WHERE created_at > NOW() - INTERVAL '1 day'"
+        weight: 10
+    thresholds:
+      query_duration: ["p(95)<100", "p(99)<200"]
+      connection_errors: ["rate<0.001"]
+
+  cache-layer:
+    connection_string: "redis://localhost:6379"
+    operations:
+      get:
+        weight: 50
+      set:
+        weight: 30
+        payload_size: 1024
+      delete:
+        weight: 10
+      flush:
+        weight: 10
+    thresholds:
+      operation_duration: ["p(95)<10", "p(99)<50"]
+      connection_errors: ["rate<0.001"]
+
+  notification-service:
+    base_url: "http://localhost:8007"
+    endpoints:
+      health:
+        path: "/health"
+        method: "GET"
+        weight: 20
+        expected_status: 200
+      send_email:
+        path: "/api/notifications/email"
+        method: "POST"
+        weight: 40
+        expected_status: 200
+        payload: '{"to": "test@example.com", "subject": "Test", "body": "Test message"}'
+      send_push:
+        path: "/api/notifications/push"
+        method: "POST"
+        weight: 30
+        expected_status: 200
+        payload: '{"user_id": "test_user", "title": "Alert", "message": "Test notification"}'
+      preferences:
+        path: "/api/notifications/preferences/{user_id}"
+        method: "GET"
+        weight: 10
+        expected_status: 200
+    thresholds:
+      http_req_duration: ["p(95)<300", "p(99)<600"]
+      http_req_failed: ["rate<0.01"]
+      checks: ["rate>0.98"]
+
+# Load testing scenarios
+scenarios:
+  normal_operations:
+    description: "Simulate typical user operations"
+    duration: 30m
+    max_vus: 200
+    stages:
+      - duration: 5m
+        target: 50
+      - duration: 20m
+        target: 200
+      - duration: 5m
+        target: 0
+
+  peak_hours:
+    description: "Simulate peak trading hours"
+    duration: 2h
+    max_vus: 1000
+    stages:
+      - duration: 15m
+        target: 100
+      - duration: 60m
+        target: 1000
+      - duration: 30m
+        target: 100
+      - duration: 15m
+        target: 0
+
+  stress_test:
+    description: "Push system beyond normal capacity"
+    duration: 1h
+    max_vus: 2000
+    stages:
+      - duration: 10m
+        target: 100
+      - duration: 30m
+        target: 2000
+      - duration: 20m
+        target: 0
+
+  endurance_test:
+    description: "Extended duration stability test"
+    duration: 24h
+    max_vus: 300
+    stages:
+      - duration: 2h
+        target: 100
+      - duration: 20h
+        target: 300
+      - duration: 2h
+        target: 0
+
+  spike_test:
+    description: "Sudden traffic spikes"
+    duration: 30m
+    max_vus: 5000
+    stages:
+      - duration: 5m
+        target: 100
+      - duration: 1m
+        target: 5000
+      - duration: 5m
+        target: 100
+      - duration: 1m
+        target: 5000
+      - duration: 5m
+        target: 100
+      - duration: 1m
+        target: 5000
+      - duration: 12m
+        target: 0
+
+# Performance expectations and SLAs
+performance_targets:
+  response_time_sla:
+    critical: 100   # 100ms for critical operations
+    warning: 500    # 500ms for warning threshold
+    error: 2000     # 2000ms for error threshold
+
+  availability_sla:
+    target: 99.9    # 99.9% uptime
+    critical_threshold: 99.5
+
+  throughput_sla:
+    max_rps: 1000   # Maximum requests per second
+    sustained_rps: 500  # Sustained load capacity
+
+  error_rate_sla:
+    warning: 1      # 1% error rate warning
+    critical: 5     # 5% error rate critical
+
+# Test data configuration
+test_data:
+  users:
+    count: 10000
+    patterns:
+      - user_id_pattern: "user_{id}"
+        username_pattern: "testuser{id}"
+        email_pattern: "user{id}@test.com"
+  
+  portfolios:
+    count: 5000
+    patterns:
+      - portfolio_id_pattern: "portfolio_{id}"
+        user_id_pattern: "user_{id}"
+        value_range: [1000, 1000000]
+  
+  agents:
+    count: 1000
+    patterns:
+      - agent_id_pattern: "agent_{id}"
+        name_pattern: "Agent {id}"
+        type_pattern: "trading"
+        status_pattern: "active"
+
+# Monitoring and alerting
+monitoring:
+  metrics_endpoint: "http://localhost:9090/metrics"
+  log_level: "info"
+  alert_thresholds:
+    response_time_p95: 1000
+    error_rate: 5
+    cpu_usage: 80
+    memory_usage: 85
+
+# Environment-specific configurations
+environments:
+  development:
+    base_url: "http://localhost:8080"
+    concurrent_users: 50
+    duration: 10m
+    services:
+      - api-gateway
+      - agent-core
+
+  staging:
+    base_url: "https://staging-api.example.com"
+    concurrent_users: 200
+    duration: 30m
+    services:
+      - api-gateway
+      - agent-core
+      - auth-service
+      - portfolio-manager
+
+  production:
+    base_url: "https://api.example.com"
+    concurrent_users: 1000
+    duration: 2h
+    services:
+      - all
+
+# Integration with CI/CD
+cicd:
+  run_on_deploy: true
+  thresholds:
+    response_time_regression: 10  # 10% regression triggers failure
+    error_rate_regression: 1      # 1% regression triggers failure
+    availability_regression: 0.5  # 0.5% regression triggers failure
+  notifications:
+    slack_channel: "#performance-tests"
+    email_recipients: ["devops@example.com"]

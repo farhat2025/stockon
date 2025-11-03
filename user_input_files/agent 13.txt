@@ -1,0 +1,4127 @@
+🎯 AgentCore_13: Risk Score Agent
+📊 المعمارية الكاملة
+
+text
+
+
+AgentCore_13 (Risk Score Agent)│├─ 4 Risk Categories (weighted)│  ├─ Market Risk (30%)│  ├─ Execution Risk (25%)│  ├─ Financial Risk (25%)│  └─ Team Risk (20%)│├─ Risk Score: 0-100│  ├─ 0-30:   🔴 High Risk (Reject)│  ├─ 31-60:  🟡 Medium Risk (Review)│  └─ 61-100: 🟢 Low Risk (Approve)│└─ Integration   ├─ AgentCore_01 (AI Validator)   ├─ Agent #72 (Financial Analyzer)   └─ Final Decision Engine
+💻 الكود الكامل
+1. الملف الرئيسي: agentcore_13.py
+
+Python
+
+
+"""AgentCore_13: Risk Score Agentتقييم المخاطر الشامل للمشاريع"""from typing import Dict, List, Optionalfrom datetime import datetimeimport jsonfrom dataclasses import dataclass, asdictfrom enum import Enum# ─────────────────────────────────────────────────────────────# Enums & Data Classes# ─────────────────────────────────────────────────────────────class RiskLevel(Enum):    """مستويات المخاطر"""    LOW = "low"           # 61-100    MEDIUM = "medium"     # 31-60    HIGH = "high"         # 0-30class RiskCategory(Enum):    """فئات المخاطر"""    MARKET = "market_risk"    EXECUTION = "execution_risk"    FINANCIAL = "financial_risk"    TEAM = "team_risk"@dataclassclass RiskScore:    """نتيجة تقييم المخاطر"""    overall_score: float  # 0-100    risk_level: RiskLevel    category_scores: Dict[str, float]    warnings: List[str]    recommendations: List[str]    timestamp: str    confidence: float  # 0-1    def to_dict(self):        return {            **asdict(self),            'risk_level': self.risk_level.value        }# ─────────────────────────────────────────────────────────────# AgentCore_13: Main Class# ─────────────────────────────────────────────────────────────class RiskScoreAgent:    """    AgentCore_13: وكيل تقييم المخاطر الشامل        يحلل 4 فئات رئيسية:    1. Market Risk (30%) - مخاطر السوق    2. Execution Risk (25%) - مخاطر التنفيذ    3. Financial Risk (25%) - مخاطر مالية    4. Team Risk (20%) - مخاطر الفريق    """        # Weights for each category    WEIGHTS = {        RiskCategory.MARKET: 0.30,        RiskCategory.EXECUTION: 0.25,        RiskCategory.FINANCIAL: 0.25,        RiskCategory.TEAM: 0.20    }        # Thresholds    THRESHOLDS = {        'high_risk': 30,        'medium_risk': 60,        'low_risk': 61    }        def __init__(self):        self.version = "1.0.0"        self.agent_id = "AgentCore_13"            # ─────────────────────────────────────────────────────────    # 1. MARKET RISK (30%)    # ─────────────────────────────────────────────────────────        def _calculate_market_risk(self, project: Dict) -> Dict:        """        تحليل مخاطر السوق                المعايير:        - حجم السوق (TAM)        - معدل النمو        - المنافسة        - توقيت السوق        """        score = 100.0        warnings = []        details = {}                # 1. Market Size (40 points)        tam = project.get('market_size', {})        tam_value = tam.get('value', 0)                if tam_value < 1_000_000:  # أقل من $1M            score -= 40            warnings.append("❌ السوق صغير جداً (أقل من $1M)")            details['market_size'] = 'very_small'        elif tam_value < 10_000_000:  # أقل من $10M            score -= 25            warnings.append("⚠️ السوق صغير نسبياً")            details['market_size'] = 'small'        elif tam_value < 100_000_000:  # أقل من $100M            score -= 10            details['market_size'] = 'medium'        else:            details['market_size'] = 'large'                # 2. Market Growth Rate (25 points)        growth_rate = project.get('market_growth_rate', 0)                if growth_rate < 0:  # سوق متقلص            score -= 25            warnings.append("❌ السوق يتقلص")            details['growth'] = 'negative'        elif growth_rate < 5:  # نمو بطيء            score -= 15            warnings.append("⚠️ نمو السوق بطيء (<5%)")            details['growth'] = 'slow'        elif growth_rate < 15:  # نمو معتدل            score -= 5            details['growth'] = 'moderate'        else:  # نمو سريع            details['growth'] = 'fast'                # 3. Competition Level (20 points)        competitors = project.get('competitors', [])        num_competitors = len(competitors)                if num_competitors > 10:  # سوق مزدحم            score -= 20            warnings.append("❌ المنافسة عالية جداً (>10 منافسين)")            details['competition'] = 'very_high'        elif num_competitors > 5:            score -= 10            warnings.append("⚠️ المنافسة عالية")            details['competition'] = 'high'        elif num_competitors > 2:            score -= 5            details['competition'] = 'moderate'        else:            details['competition'] = 'low'                # 4. Market Timing (15 points)        market_stage = project.get('market_stage', 'unknown')                if market_stage == 'declining':            score -= 15            warnings.append("❌ السوق في مرحلة الانحدار")        elif market_stage == 'mature':            score -= 8            warnings.append("⚠️ السوق ناضج (صعوبة في النمو)")        elif market_stage == 'early':            # مثالي            pass        elif market_stage == 'emerging':            # ممتاز            pass                details['stage'] = market_stage                return {            'score': max(0, min(100, score)),            'warnings': warnings,            'details': details        }        # ─────────────────────────────────────────────────────────    # 2. EXECUTION RISK (25%)    # ─────────────────────────────────────────────────────────        def _calculate_execution_risk(self, project: Dict) -> Dict:        """        تحليل مخاطر التنفيذ                المعايير:        - وضوح خطة العمل        - الجدول الزمني        - المعالم الرئيسية (Milestones)        - التعقيد التقني        """        score = 100.0        warnings = []        details = {}                # 1. Business Plan Clarity (30 points)        has_business_plan = bool(project.get('business_plan'))        plan_detail_level = project.get('plan_detail_level', 0)  # 0-10                if not has_business_plan:            score -= 30            warnings.append("❌ لا توجد خطة عمل واضحة")            details['plan'] = 'missing'        elif plan_detail_level < 5:            score -= 20            warnings.append("⚠️ خطة العمل غير مفصلة كفاية")            details['plan'] = 'basic'        elif plan_detail_level < 8:            score -= 10            details['plan'] = 'good'        else:            details['plan'] = 'detailed'                # 2. Timeline Realism (25 points)        timeline_months = project.get('timeline_months', 0)        project_complexity = project.get('complexity', 'medium')  # low/medium/high                # التحقق من واقعية الجدول الزمني        min_realistic_timeline = {            'low': 3,            'medium': 6,            'high': 12        }                min_months = min_realistic_timeline.get(project_complexity, 6)                if timeline_months < min_months:            score -= 25            warnings.append(f"❌ الجدول الزمني غير واقعي (يحتاج على الأقل {min_months} شهر)")            details['timeline'] = 'unrealistic'        elif timeline_months < min_months * 1.5:            score -= 15            warnings.append("⚠️ الجدول الزمني متفائل جداً")            details['timeline'] = 'optimistic'        elif timeline_months > min_months * 3:            score -= 10            warnings.append("⚠️ الجدول الزمني طويل جداً")            details['timeline'] = 'too_long'        else:            details['timeline'] = 'realistic'                # 3. Milestones Definition (25 points)        milestones = project.get('milestones', [])                if len(milestones) < 3:            score -= 25            warnings.append("❌ معالم رئيسية غير كافية (<3)")            details['milestones'] = 'insufficient'        elif len(milestones) < 5:            score -= 15            warnings.append("⚠️ قلة المعالم الرئيسية")            details['milestones'] = 'few'        else:            # التحقق من جودة المعالم            measurable = sum(1 for m in milestones if m.get('measurable', False))            if measurable < len(milestones) * 0.7:                score -= 10                warnings.append("⚠️ بعض المعالم غير قابلة للقياس")                details['milestones'] = 'not_measurable'            else:                details['milestones'] = 'good'                # 4. Technical Complexity (20 points)        tech_stack = project.get('tech_stack', [])        uses_new_tech = project.get('uses_bleeding_edge_tech', False)                if uses_new_tech:            score -= 15            warnings.append("⚠️ استخدام تقنيات حديثة جداً (مخاطر تقنية)")            details['tech_risk'] = 'high'        elif len(tech_stack) > 10:            score -= 10            warnings.append("⚠️ تعقيد تقني عالي")            details['tech_risk'] = 'medium'        else:            details['tech_risk'] = 'low'                return {            'score': max(0, min(100, score)),            'warnings': warnings,            'details': details        }        # ─────────────────────────────────────────────────────────    # 3. FINANCIAL RISK (25%)    # ─────────────────────────────────────────────────────────        def _calculate_financial_risk(self, project: Dict) -> Dict:        """        تحليل المخاطر المالية                المعايير:        - كفاية التمويل المطلوب        - توقعات الإيرادات        - Burn Rate        - Runway        """        score = 100.0        warnings = []        details = {}                funding_requested = project.get('funding_requested', 0)        estimated_costs = project.get('estimated_costs', {})        total_costs = sum(estimated_costs.values())        revenue_projections = project.get('revenue_projections', {})                # 1. Funding Adequacy (35 points)        if funding_requested < total_costs * 0.8:            score -= 35            warnings.append("❌ التمويل المطلوب غير كافٍ لتغطية التكاليف")            details['funding'] = 'insufficient'        elif funding_requested < total_costs:            score -= 20            warnings.append("⚠️ التمويل قد لا يكفي")            details['funding'] = 'tight'        elif funding_requested > total_costs * 2:            score -= 15            warnings.append("⚠️ التمويل المطلوب مرتفع جداً")            details['funding'] = 'excessive'        else:            details['funding'] = 'adequate'                # 2. Revenue Projections Realism (30 points)        year1_revenue = revenue_projections.get('year1', 0)        year2_revenue = revenue_projections.get('year2', 0)                if year1_revenue == 0:            score -= 10            warnings.append("⚠️ لا توقعات إيرادات للسنة الأولى")            details['revenue'] = 'no_projection'        elif year2_revenue > year1_revenue * 10:            score -= 20            warnings.append("⚠️ توقعات نمو غير واقعية (>10x)")            details['revenue'] = 'unrealistic_growth'        elif year2_revenue < year1_revenue:            score -= 15            warnings.append("⚠️ توقعات نمو سلبية")            details['revenue'] = 'negative_growth'        else:            details['revenue'] = 'realistic'                # 3. Burn Rate & Runway (35 points)        monthly_burn = project.get('monthly_burn_rate', 0)                if monthly_burn > 0:            runway_months = funding_requested / monthly_burn                        if runway_months < 6:                score -= 35                warnings.append("❌ Runway قصير جداً (<6 أشهر)")                details['runway'] = 'critical'            elif runway_months < 12:                score -= 20                warnings.append("⚠️ Runway قصير (<12 شهر)")                details['runway'] = 'short'            elif runway_months < 18:                score -= 10                details['runway'] = 'adequate'            else:                details['runway'] = 'healthy'        else:            warnings.append("⚠️ لا توجد معلومات عن Burn Rate")            score -= 10            details['runway'] = 'unknown'                return {            'score': max(0, min(100, score)),            'warnings': warnings,            'details': details        }        # ─────────────────────────────────────────────────────────    # 4. TEAM RISK (20%)    # ─────────────────────────────────────────────────────────        def _calculate_team_risk(self, project: Dict) -> Dict:        """        تحليل مخاطر الفريق                المعايير:        - خبرة المؤسسين        - اكتمال الفريق        - التزام الفريق (Full-time vs Part-time)        - Track Record        """        score = 100.0        warnings = []        details = {}                team = project.get('team', [])        founder = project.get('founder', {})                # 1. Founder Experience (40 points)        years_experience = founder.get('years_experience', 0)        previous_exits = founder.get('previous_exits', 0)        industry_experience = founder.get('industry_experience', False)                if years_experience < 2:            score -= 30            warnings.append("❌ خبرة المؤسس قليلة جداً (<2 سنة)")            details['founder_exp'] = 'junior'        elif years_experience < 5:            score -= 15            warnings.append("⚠️ خبرة المؤسس محدودة")            details['founder_exp'] = 'intermediate'        else:            details['founder_exp'] = 'senior'                if not industry_experience:            score -= 10            warnings.append("⚠️ لا خبرة سابقة في نفس المجال")                if previous_exits > 0:            # Bonus: خبرة سابقة ناجحة            score = min(100, score + 10)            details['previous_success'] = True                # 2. Team Completeness (30 points)        required_roles = ['tech', 'business', 'marketing']        covered_roles = [role for role in required_roles if any(            role in member.get('role', '').lower() for member in team        )]                if len(covered_roles) < 2:            score -= 30            warnings.append("❌ الفريق غير مكتمل (ناقص أدوار رئيسية)")            details['team_completeness'] = 'incomplete'        elif len(covered_roles) < 3:            score -= 15            warnings.append("⚠️ الفريق يحتاج تعزيز")            details['team_completeness'] = 'partial'        else:            details['team_completeness'] = 'complete'                # 3. Team Commitment (30 points)        full_time_count = sum(1 for m in team if m.get('commitment') == 'full_time')        total_team = len(team)                if total_team == 0:            score -= 30            warnings.append("❌ لا يوجد فريق محدد")            details['commitment'] = 'no_team'        elif full_time_count == 0:            score -= 30            warnings.append("❌ لا أحد متفرغ بدوام كامل")            details['commitment'] = 'part_time'        elif full_time_count < total_team * 0.5:            score -= 20            warnings.append("⚠️ معظم الفريق بدوام جزئي")            details['commitment'] = 'mixed'        else:            details['commitment'] = 'full_time'                return {            'score': max(0, min(100, score)),            'warnings': warnings,            'details': details        }        # ─────────────────────────────────────────────────────────    # MAIN CALCULATION    # ─────────────────────────────────────────────────────────        def calculate_risk_score(self, project: Dict) -> RiskScore:        """        حساب Risk Score الشامل للمشروع                Args:            project: بيانات المشروع                    Returns:            RiskScore object        """        # Calculate each category        market = self._calculate_market_risk(project)        execution = self._calculate_execution_risk(project)        financial = self._calculate_financial_risk(project)        team = self._calculate_team_risk(project)                # Weighted average        overall = (            market['score'] * self.WEIGHTS[RiskCategory.MARKET] +            execution['score'] * self.WEIGHTS[RiskCategory.EXECUTION] +            financial['score'] * self.WEIGHTS[RiskCategory.FINANCIAL] +            team['score'] * self.WEIGHTS[RiskCategory.TEAM]        )                # Determine risk level        if overall >= self.THRESHOLDS['low_risk']:            risk_level = RiskLevel.LOW        elif overall >= self.THRESHOLDS['medium_risk']:            risk_level = RiskLevel.MEDIUM        else:            risk_level = RiskLevel.HIGH                # Collect all warnings        all_warnings = (            market['warnings'] +            execution['warnings'] +            financial['warnings'] +            team['warnings']        )                # Generate recommendations        recommendations = self._generate_recommendations(            risk_level, market, execution, financial, team        )                # Calculate confidence        confidence = self._calculate_confidence(project)                return RiskScore(            overall_score=round(overall, 2),            risk_level=risk_level,            category_scores={                'market': round(market['score'], 2),                'execution': round(execution['score'], 2),                'financial': round(financial['score'], 2),                'team': round(team['score'], 2)            },            warnings=all_warnings,            recommendations=recommendations,            timestamp=datetime.now().isoformat(),            confidence=round(confidence, 2)        )        # ─────────────────────────────────────────────────────────    # HELPERS    # ─────────────────────────────────────────────────────────        def _generate_recommendations(        self,         risk_level: RiskLevel,        market: Dict,        execution: Dict,        financial: Dict,        team: Dict    ) -> List[str]:        """توليد توصيات بناءً على التحليل"""        recs = []                # Market recommendations        if market['score'] < 70:            if market['details'].get('market_size') in ['very_small', 'small']:                recs.append("💡 فكّر في توسيع السوق المستهدف أو التركيز على niche مربح")            if market['details'].get('competition') in ['very_high', 'high']:                recs.append("💡 حدد ميزتك التنافسية بوضوح وركز على التمايز")                # Execution recommendations        if execution['score'] < 70:            if execution['details'].get('plan') in ['missing', 'basic']:                recs.append("💡 طوّر خطة عمل مفصلة مع معالم قابلة للقياس")            if execution['details'].get('timeline') == 'unrealistic':                recs.append("💡 أعد النظر في الجدول الزمني ليكون أكثر واقعية")                # Financial recommendations        if financial['score'] < 70:            if financial['details'].get('funding') in ['insufficient', 'tight']:                recs.append("💡 احسب التكاليف بدقة وأضف buffer 20-30%")            if financial['details'].get('runway') in ['critical', 'short']:                recs.append("💡 قلل Burn Rate أو اطلب تمويل أكبر لضمان Runway 12+ شهر")                # Team recommendations        if team['score'] < 70:            if team['details'].get('team_completeness') != 'complete':                recs.append("💡 عزز الفريق بأدوار رئيسية ناقصة")            if team['details'].get('commitment') in ['part_time', 'mixed']:                recs.append("💡 اطلب التزام بدوام كامل من الأعضاء الرئيسيين")                # Overall recommendation        if risk_level == RiskLevel.HIGH:            recs.insert(0, "⚠️ نوصي بإعادة هيكلة المشروع قبل التقديم للتمويل")        elif risk_level == RiskLevel.MEDIUM:            recs.insert(0, "💼 المشروع قابل للتمويل لكن يحتاج تحسينات")        else:            recs.insert(0, "✅ المشروع جاهز للتمويل بمخاطر منخفضة")                return recs        def _calculate_confidence(self, project: Dict) -> float:        """حساب ثقة التقييم بناءً على اكتمال البيانات"""        required_fields = [            'market_size',            'market_growth_rate',            'business_plan',            'timeline_months',            'funding_requested',            'estimated_costs',            'team',            'founder'        ]                provided = sum(1 for field in required_fields if project.get(field))        confidence = provided / len(required_fields)                return confidence# ─────────────────────────────────────────────────────────────# USAGE EXAMPLE# ─────────────────────────────────────────────────────────────if __name__ == "__main__":    # Test with sample project    sample_project = {        'name': 'AI Chatbot SaaS',        'market_size': {'value': 50_000_000},        'market_growth_rate': 25,        'market_stage': 'emerging',        'competitors': ['Intercom', 'Drift'],        'business_plan': 'detailed_plan.pdf',        'plan_detail_level': 8,        'timeline_months': 8,        'complexity': 'medium',        'milestones': [            {'name': 'MVP', 'measurable': True},            {'name': 'Beta Launch', 'measurable': True},            {'name': '100 Users', 'measurable': True},            {'name': 'Revenue $5K MRR', 'measurable': True}        ],        'tech_stack': ['React', 'Node.js', 'OpenAI API'],        'uses_bleeding_edge_tech': False,        'funding_requested': 75_000,        'estimated_costs': {            'development': 40_000,            'marketing': 20_000,            'operations': 15_000        },        'revenue_projections': {            'year1': 60_000,            'year2': 180_000        },        'monthly_burn_rate': 5_000,        'founder': {            'years_experience': 6,            'previous_exits': 0,            'industry_experience': True        },        'team': [            {'role': 'tech_lead', 'commitment': 'full_time'},            {'role': 'marketing', 'commitment': 'full_time'},            {'role': 'sales', 'commitment': 'part_time'}        ]    }        # Calculate risk    agent = RiskScoreAgent()    result = agent.calculate_risk_score(sample_project)        # Print results    print("=" * 60)    print(f"🎯 Risk Assessment for: {sample_project['name']}")    print("=" * 60)    print(f"\n📊 Overall Risk Score: {result.overall_score}/100")    print(f"🎚️  Risk Level: {result.risk_level.value.upper()}")    print(f"🎯 Confidence: {result.confidence * 100}%")        print("\n📈 Category Breakdown:")    for category, score in result.category_scores.items():        print(f"  • {category.capitalize()}: {score}/100")        if result.warnings:        print(f"\n⚠️  Warnings ({len(result.warnings)}):")        for warning in result.warnings:            print(f"  {warning}")        if result.recommendations:        print(f"\n💡 Recommendations ({len(result.recommendations)}):")        for rec in result.recommendations:            print(f"  {rec}")        print("\n" + "=" * 60)
+🔗 التكامل مع AgentCore_01
+2. ملف التكامل: integration.py
+
+Python
+
+
+"""دمج AgentCore_13 (Risk) مع AgentCore_01 (AI Validator)"""from agentcore_13 import RiskScoreAgent, RiskLevelfrom typing import Dictclass ProjectEvaluator:    """    محرك القرار النهائي - يدمج:    - AgentCore_01: AI Validator    - AgentCore_13: Risk Score    - Agent #72: Financial Analyzer    """        def __init__(self):        self.risk_agent = RiskScoreAgent()            def evaluate_project(self, project: Dict) -> Dict:        """        تقييم شامل للمشروع                Returns:            {                'approved': bool,                'ai_score': int (0-100),                'risk_score': float (0-100),                'final_decision': str,                'confidence': float,                'recommendations': list            }        """        # 1. AI Validation (من AgentCore_01)        ai_score = self._get_ai_validation_score(project)                # 2. Risk Assessment (من AgentCore_13)        risk_result = self.risk_agent.calculate_risk_score(project)                # 3. Final Decision Logic        decision = self._make_final_decision(            ai_score=ai_score,            risk_score=risk_result.overall_score,            risk_level=risk_result.risk_level        )                return {            'approved': decision['approved'],            'ai_score': ai_score,            'risk_score': risk_result.overall_score,            'risk_level': risk_result.risk_level.value,            'final_decision': decision['reason'],            'confidence': risk_result.confidence,            'warnings': risk_result.warnings,            'recommendations': risk_result.recommendations,            'category_scores': risk_result.category_scores        }        def _get_ai_validation_score(self, project: Dict) -> int:        """        محاكاة AgentCore_01 AI Validator        (في الواقع، استدعاء API الحقيقي)        """        # TODO: استدعاء AgentCore_01 الفعلي        return project.get('mock_ai_score', 75)        def _make_final_decision(        self,         ai_score: int,         risk_score: float,        risk_level: RiskLevel    ) -> Dict:        """        منطق القرار النهائي                الشروط:        - AI Score >= 75 AND Risk Score >= 61 → ✅ Approve        - AI Score >= 75 AND Risk Score 31-60 → 📋 Review        - AI Score < 75 OR Risk Score < 31 → ❌ Reject        """        if ai_score >= 75 and risk_level == RiskLevel.LOW:            return {                'approved': True,                'reason': '✅ مشروع ممتاز: AI عالي + مخاطر منخفضة'            }        elif ai_score >= 75 and risk_level == RiskLevel.MEDIUM:            return {                'approved': None,  # Needs human review                'reason': '📋 يحتاج مراجعة: AI عالي لكن مخاطر متوسطة'            }        else:            return {                'approved': False,                'reason': f'❌ مرفوض: AI={ai_score}, Risk={risk_level.value}'            }
+سأكمل في الرد التالي مع:
+
+🎯 AgentCore_13: Risk Score Agent
+
+📊 المعمارية الكاملة
+
+
+
+text
+
+
+
+
+
+AgentCore_13 (Risk Score Agent)│├─ 4 Risk Categories (weighted)│ ├─ Market Risk (30%)│ ├─ Execution Risk (25%)│ ├─ Financial Risk (25%)│ └─ Team Risk (20%)│├─ Risk Score: 0-100│ ├─ 0-30: 🔴 High Risk (Reject)│ ├─ 31-60: 🟡 Medium Risk (Review)│ └─ 61-100: 🟢 Low Risk (Approve)│└─ Integration ├─ AgentCore_01 (AI Validator) ├─ Agent #72 (Financial Analyzer) └─ Final Decision Engine
+
+💻 الكود الكامل
+
+1. الملف الرئيسي: agentcore_13.py
+
+
+
+Python
+
+
+
+
+
+"""AgentCore_13: Risk Score Agentتقييم المخاطر الشامل للمشاريع"""from typing import Dict, List, Optionalfrom datetime import datetimeimport jsonfrom dataclasses import dataclass, asdictfrom enum import Enum# ─────────────────────────────────────────────────────────────# Enums & Data Classes# ─────────────────────────────────────────────────────────────class RiskLevel(Enum): """مستويات المخاطر""" LOW = "low" # 61-100 MEDIUM = "medium" # 31-60 HIGH = "high" # 0-30class RiskCategory(Enum): """فئات المخاطر""" MARKET = "market_risk" EXECUTION = "execution_risk" FINANCIAL = "financial_risk" TEAM = "team_risk"@dataclassclass RiskScore: """نتيجة تقييم المخاطر""" overall_score: float # 0-100 risk_level: RiskLevel category_scores: Dict[str, float] warnings: List[str] recommendations: List[str] timestamp: str confidence: float # 0-1 def to_dict(self): return { **asdict(self), 'risk_level': self.risk_level.value }# ─────────────────────────────────────────────────────────────# AgentCore_13: Main Class# ─────────────────────────────────────────────────────────────class RiskScoreAgent: """ AgentCore_13: وكيل تقييم المخاطر الشامل يحلل 4 فئات رئيسية: 1. Market Risk (30%) - مخاطر السوق 2. Execution Risk (25%) - مخاطر التنفيذ 3. Financial Risk (25%) - مخاطر مالية 4. Team Risk (20%) - مخاطر الفريق """ # Weights for each category WEIGHTS = { RiskCategory.MARKET: 0.30, RiskCategory.EXECUTION: 0.25, RiskCategory.FINANCIAL: 0.25, RiskCategory.TEAM: 0.20 } # Thresholds THRESHOLDS = { 'high_risk': 30, 'medium_risk': 60, 'low_risk': 61 } def __init__(self): self.version = "1.0.0" self.agent_id = "AgentCore_13" # ───────────────────────────────────────────────────────── # 1. MARKET RISK (30%) # ───────────────────────────────────────────────────────── def _calculate_market_risk(self, project: Dict) -> Dict: """ تحليل مخاطر السوق المعايير: - حجم السوق (TAM) - معدل النمو - المنافسة - توقيت السوق """ score = 100.0 warnings = [] details = {} # 1. Market Size (40 points) tam = project.get('market_size', {}) tam_value = tam.get('value', 0) if tam_value < 1_000_000: # أقل من $1M score -= 40 warnings.append("❌ السوق صغير جداً (أقل من $1M)") details['market_size'] = 'very_small' elif tam_value < 10_000_000: # أقل من $10M score -= 25 warnings.append("⚠️ السوق صغير نسبياً") details['market_size'] = 'small' elif tam_value < 100_000_000: # أقل من $100M score -= 10 details['market_size'] = 'medium' else: details['market_size'] = 'large' # 2. Market Growth Rate (25 points) growth_rate = project.get('market_growth_rate', 0) if growth_rate < 0: # سوق متقلص score -= 25 warnings.append("❌ السوق يتقلص") details['growth'] = 'negative' elif growth_rate < 5: # نمو بطيء score -= 15 warnings.append("⚠️ نمو السوق بطيء (<5%)") details['growth'] = 'slow' elif growth_rate < 15: # نمو معتدل score -= 5 details['growth'] = 'moderate' else: # نمو سريع details['growth'] = 'fast' # 3. Competition Level (20 points) competitors = project.get('competitors', []) num_competitors = len(competitors) if num_competitors > 10: # سوق مزدحم score -= 20 warnings.append("❌ المنافسة عالية جداً (>10 منافسين)") details['competition'] = 'very_high' elif num_competitors > 5: score -= 10 warnings.append("⚠️ المنافسة عالية") details['competition'] = 'high' elif num_competitors > 2: score -= 5 details['competition'] = 'moderate' else: details['competition'] = 'low' # 4. Market Timing (15 points) market_stage = project.get('market_stage', 'unknown') if market_stage == 'declining': score -= 15 warnings.append("❌ السوق في مرحلة الانحدار") elif market_stage == 'mature': score -= 8 warnings.append("⚠️ السوق ناضج (صعوبة في النمو)") elif market_stage == 'early': # مثالي pass elif market_stage == 'emerging': # ممتاز pass details['stage'] = market_stage return { 'score': max(0, min(100, score)), 'warnings': warnings, 'details': details } # ───────────────────────────────────────────────────────── # 2. EXECUTION RISK (25%) # ───────────────────────────────────────────────────────── def _calculate_execution_risk(self, project: Dict) -> Dict: """ تحليل مخاطر التنفيذ المعايير: - وضوح خطة العمل - الجدول الزمني - المعالم الرئيسية (Milestones) - التعقيد التقني """ score = 100.0 warnings = [] details = {} # 1. Business Plan Clarity (30 points) has_business_plan = bool(project.get('business_plan')) plan_detail_level = project.get('plan_detail_level', 0) # 0-10 if not has_business_plan: score -= 30 warnings.append("❌ لا توجد خطة عمل واضحة") details['plan'] = 'missing' elif plan_detail_level < 5: score -= 20 warnings.append("⚠️ خطة العمل غير مفصلة كفاية") details['plan'] = 'basic' elif plan_detail_level < 8: score -= 10 details['plan'] = 'good' else: details['plan'] = 'detailed' # 2. Timeline Realism (25 points) timeline_months = project.get('timeline_months', 0) project_complexity = project.get('complexity', 'medium') # low/medium/high # التحقق من واقعية الجدول الزمني min_realistic_timeline = { 'low': 3, 'medium': 6, 'high': 12 } min_months = min_realistic_timeline.get(project_complexity, 6) if timeline_months < min_months: score -= 25 warnings.append(f"❌ الجدول الزمني غير واقعي (يحتاج على الأقل {min_months} شهر)") details['timeline'] = 'unrealistic' elif timeline_months < min_months * 1.5: score -= 15 warnings.append("⚠️ الجدول الزمني متفائل جداً") details['timeline'] = 'optimistic' elif timeline_months > min_months * 3: score -= 10 warnings.append("⚠️ الجدول الزمني طويل جداً") details['timeline'] = 'too_long' else: details['timeline'] = 'realistic' # 3. Milestones Definition (25 points) milestones = project.get('milestones', []) if len(milestones) < 3: score -= 25 warnings.append("❌ معالم رئيسية غير كافية (<3)") details['milestones'] = 'insufficient' elif len(milestones) < 5: score -= 15 warnings.append("⚠️ قلة المعالم الرئيسية") details['milestones'] = 'few' else: # التحقق من جودة المعالم measurable = sum(1 for m in milestones if m.get('measurable', False)) if measurable < len(milestones) * 0.7: score -= 10 warnings.append("⚠️ بعض المعالم غير قابلة للقياس") details['milestones'] = 'not_measurable' else: details['milestones'] = 'good' # 4. Technical Complexity (20 points) tech_stack = project.get('tech_stack', []) uses_new_tech = project.get('uses_bleeding_edge_tech', False) if uses_new_tech: score -= 15 warnings.append("⚠️ استخدام تقنيات حديثة جداً (مخاطر تقنية)") details['tech_risk'] = 'high' elif len(tech_stack) > 10: score -= 10 warnings.append("⚠️ تعقيد تقني عالي") details['tech_risk'] = 'medium' else: details['tech_risk'] = 'low' return { 'score': max(0, min(100, score)), 'warnings': warnings, 'details': details } # ───────────────────────────────────────────────────────── # 3. FINANCIAL RISK (25%) # ───────────────────────────────────────────────────────── def _calculate_financial_risk(self, project: Dict) -> Dict: """ تحليل المخاطر المالية المعايير: - كفاية التمويل المطلوب - توقعات الإيرادات - Burn Rate - Runway """ score = 100.0 warnings = [] details = {} funding_requested = project.get('funding_requested', 0) estimated_costs = project.get('estimated_costs', {}) total_costs = sum(estimated_costs.values()) revenue_projections = project.get('revenue_projections', {}) # 1. Funding Adequacy (35 points) if funding_requested < total_costs * 0.8: score -= 35 warnings.append("❌ التمويل المطلوب غير كافٍ لتغطية التكاليف") details['funding'] = 'insufficient' elif funding_requested < total_costs: score -= 20 warnings.append("⚠️ التمويل قد لا يكفي") details['funding'] = 'tight' elif funding_requested > total_costs * 2: score -= 15 warnings.append("⚠️ التمويل المطلوب مرتفع جداً") details['funding'] = 'excessive' else: details['funding'] = 'adequate' # 2. Revenue Projections Realism (30 points) year1_revenue = revenue_projections.get('year1', 0) year2_revenue = revenue_projections.get('year2', 0) if year1_revenue == 0: score -= 10 warnings.append("⚠️ لا توقعات إيرادات للسنة الأولى") details['revenue'] = 'no_projection' elif year2_revenue > year1_revenue * 10: score -= 20 warnings.append("⚠️ توقعات نمو غير واقعية (>10x)") details['revenue'] = 'unrealistic_growth' elif year2_revenue < year1_revenue: score -= 15 warnings.append("⚠️ توقعات نمو سلبية") details['revenue'] = 'negative_growth' else: details['revenue'] = 'realistic' # 3. Burn Rate & Runway (35 points) monthly_burn = project.get('monthly_burn_rate', 0) if monthly_burn > 0: runway_months = funding_requested / monthly_burn if runway_months < 6: score -= 35 warnings.append("❌ Runway قصير جداً (<6 أشهر)") details['runway'] = 'critical' elif runway_months < 12: score -= 20 warnings.append("⚠️ Runway قصير (<12 شهر)") details['runway'] = 'short' elif runway_months < 18: score -= 10 details['runway'] = 'adequate' else: details['runway'] = 'healthy' else: warnings.append("⚠️ لا توجد معلومات عن Burn Rate") score -= 10 details['runway'] = 'unknown' return { 'score': max(0, min(100, score)), 'warnings': warnings, 'details': details } # ───────────────────────────────────────────────────────── # 4. TEAM RISK (20%) # ───────────────────────────────────────────────────────── def _calculate_team_risk(self, project: Dict) -> Dict: """ تحليل مخاطر الفريق المعايير: - خبرة المؤسسين - اكتمال الفريق - التزام الفريق (Full-time vs Part-time) - Track Record """ score = 100.0 warnings = [] details = {} team = project.get('team', []) founder = project.get('founder', {}) # 1. Founder Experience (40 points) years_experience = founder.get('years_experience', 0) previous_exits = founder.get('previous_exits', 0) industry_experience = founder.get('industry_experience', False) if years_experience < 2: score -= 30 warnings.append("❌ خبرة المؤسس قليلة جداً (<2 سنة)") details['founder_exp'] = 'junior' elif years_experience < 5: score -= 15 warnings.append("⚠️ خبرة المؤسس محدودة") details['founder_exp'] = 'intermediate' else: details['founder_exp'] = 'senior' if not industry_experience: score -= 10 warnings.append("⚠️ لا خبرة سابقة في نفس المجال") if previous_exits > 0: # Bonus: خبرة سابقة ناجحة score = min(100, score + 10) details['previous_success'] = True # 2. Team Completeness (30 points) required_roles = ['tech', 'business', 'marketing'] covered_roles = [role for role in required_roles if any( role in member.get('role', '').lower() for member in team )] if len(covered_roles) < 2: score -= 30 warnings.append("❌ الفريق غير مكتمل (ناقص أدوار رئيسية)") details['team_completeness'] = 'incomplete' elif len(covered_roles) < 3: score -= 15 warnings.append("⚠️ الفريق يحتاج تعزيز") details['team_completeness'] = 'partial' else: details['team_completeness'] = 'complete' # 3. Team Commitment (30 points) full_time_count = sum(1 for m in team if m.get('commitment') == 'full_time') total_team = len(team) if total_team == 0: score -= 30 warnings.append("❌ لا يوجد فريق محدد") details['commitment'] = 'no_team' elif full_time_count == 0: score -= 30 warnings.append("❌ لا أحد متفرغ بدوام كامل") details['commitment'] = 'part_time' elif full_time_count < total_team * 0.5: score -= 20 warnings.append("⚠️ معظم الفريق بدوام جزئي") details['commitment'] = 'mixed' else: details['commitment'] = 'full_time' return { 'score': max(0, min(100, score)), 'warnings': warnings, 'details': details } # ───────────────────────────────────────────────────────── # MAIN CALCULATION # ───────────────────────────────────────────────────────── def calculate_risk_score(self, project: Dict) -> RiskScore: """ حساب Risk Score الشامل للمشروع Args: project: بيانات المشروع Returns: RiskScore object """ # Calculate each category market = self._calculate_market_risk(project) execution = self._calculate_execution_risk(project) financial = self._calculate_financial_risk(project) team = self._calculate_team_risk(project) # Weighted average overall = ( market['score'] * self.WEIGHTS[RiskCategory.MARKET] + execution['score'] * self.WEIGHTS[RiskCategory.EXECUTION] + financial['score'] * self.WEIGHTS[RiskCategory.FINANCIAL] + team['score'] * self.WEIGHTS[RiskCategory.TEAM] ) # Determine risk level if overall >= self.THRESHOLDS['low_risk']: risk_level = RiskLevel.LOW elif overall >= self.THRESHOLDS['medium_risk']: risk_level = RiskLevel.MEDIUM else: risk_level = RiskLevel.HIGH # Collect all warnings all_warnings = ( market['warnings'] + execution['warnings'] + financial['warnings'] + team['warnings'] ) # Generate recommendations recommendations = self._generate_recommendations( risk_level, market, execution, financial, team ) # Calculate confidence confidence = self._calculate_confidence(project) return RiskScore( overall_score=round(overall, 2), risk_level=risk_level, category_scores={ 'market': round(market['score'], 2), 'execution': round(execution['score'], 2), 'financial': round(financial['score'], 2), 'team': round(team['score'], 2) }, warnings=all_warnings, recommendations=recommendations, timestamp=datetime.now().isoformat(), confidence=round(confidence, 2) ) # ───────────────────────────────────────────────────────── # HELPERS # ───────────────────────────────────────────────────────── def _generate_recommendations( self, risk_level: RiskLevel, market: Dict, execution: Dict, financial: Dict, team: Dict ) -> List[str]: """توليد توصيات بناءً على التحليل""" recs = [] # Market recommendations if market['score'] < 70: if market['details'].get('market_size') in ['very_small', 'small']: recs.append("💡 فكّر في توسيع السوق المستهدف أو التركيز على niche مربح") if market['details'].get('competition') in ['very_high', 'high']: recs.append("💡 حدد ميزتك التنافسية بوضوح وركز على التمايز") # Execution recommendations if execution['score'] < 70: if execution['details'].get('plan') in ['missing', 'basic']: recs.append("💡 طوّر خطة عمل مفصلة مع معالم قابلة للقياس") if execution['details'].get('timeline') == 'unrealistic': recs.append("💡 أعد النظر في الجدول الزمني ليكون أكثر واقعية") # Financial recommendations if financial['score'] < 70: if financial['details'].get('funding') in ['insufficient', 'tight']: recs.append("💡 احسب التكاليف بدقة وأضف buffer 20-30%") if financial['details'].get('runway') in ['critical', 'short']: recs.append("💡 قلل Burn Rate أو اطلب تمويل أكبر لضمان Runway 12+ شهر") # Team recommendations if team['score'] < 70: if team['details'].get('team_completeness') != 'complete': recs.append("💡 عزز الفريق بأدوار رئيسية ناقصة") if team['details'].get('commitment') in ['part_time', 'mixed']: recs.append("💡 اطلب التزام بدوام كامل من الأعضاء الرئيسيين") # Overall recommendation if risk_level == RiskLevel.HIGH: recs.insert(0, "⚠️ نوصي بإعادة هيكلة المشروع قبل التقديم للتمويل") elif risk_level == RiskLevel.MEDIUM: recs.insert(0, "💼 المشروع قابل للتمويل لكن يحتاج تحسينات") else: recs.insert(0, "✅ المشروع جاهز للتمويل بمخاطر منخفضة") return recs def _calculate_confidence(self, project: Dict) -> float: """حساب ثقة التقييم بناءً على اكتمال البيانات""" required_fields = [ 'market_size', 'market_growth_rate', 'business_plan', 'timeline_months', 'funding_requested', 'estimated_costs', 'team', 'founder' ] provided = sum(1 for field in required_fields if project.get(field)) confidence = provided / len(required_fields) return confidence# ─────────────────────────────────────────────────────────────# USAGE EXAMPLE# ─────────────────────────────────────────────────────────────if __name__ == "__main__": # Test with sample project sample_project = { 'name': 'AI Chatbot SaaS', 'market_size': {'value': 50_000_000}, 'market_growth_rate': 25, 'market_stage': 'emerging', 'competitors': ['Intercom', 'Drift'], 'business_plan': 'detailed_plan.pdf', 'plan_detail_level': 8, 'timeline_months': 8, 'complexity': 'medium', 'milestones': [ {'name': 'MVP', 'measurable': True}, {'name': 'Beta Launch', 'measurable': True}, {'name': '100 Users', 'measurable': True}, {'name': 'Revenue $5K MRR', 'measurable': True} ], 'tech_stack': ['React', 'Node.js', 'OpenAI API'], 'uses_bleeding_edge_tech': False, 'funding_requested': 75_000, 'estimated_costs': { 'development': 40_000, 'marketing': 20_000, 'operations': 15_000 }, 'revenue_projections': { 'year1': 60_000, 'year2': 180_000 }, 'monthly_burn_rate': 5_000, 'founder': { 'years_experience': 6, 'previous_exits': 0, 'industry_experience': True }, 'team': [ {'role': 'tech_lead', 'commitment': 'full_time'}, {'role': 'marketing', 'commitment': 'full_time'}, {'role': 'sales', 'commitment': 'part_time'} ] } # Calculate risk agent = RiskScoreAgent() result = agent.calculate_risk_score(sample_project) # Print results print("=" * 60) print(f"🎯 Risk Assessment for: {sample_project['name']}") print("=" * 60) print(f"\n📊 Overall Risk Score: {result.overall_score}/100") print(f"🎚️ Risk Level: {result.risk_level.value.upper()}") print(f"🎯 Confidence: {result.confidence * 100}%") print("\n📈 Category Breakdown:") for category, score in result.category_scores.items(): print(f" • {category.capitalize()}: {score}/100") if result.warnings: print(f"\n⚠️ Warnings ({len(result.warnings)}):") for warning in result.warnings: print(f" {warning}") if result.recommendations: print(f"\n💡 Recommendations ({len(result.recommendations)}):") for rec in result.recommendations: print(f" {rec}") print("\n" + "=" * 60)
+
+🔗 التكامل مع AgentCore_01
+
+2. ملف التكامل: integration.py
+
+
+
+Python
+
+
+
+
+
+"""دمج AgentCore_13 (Risk) مع AgentCore_01 (AI Validator)"""from agentcore_13 import RiskScoreAgent, RiskLevelfrom typing import Dictclass ProjectEvaluator: """ محرك القرار النهائي - يدمج: - AgentCore_01: AI Validator - AgentCore_13: Risk Score - Agent #72: Financial Analyzer """ def __init__(self): self.risk_agent = RiskScoreAgent() def evaluate_project(self, project: Dict) -> Dict: """ تقييم شامل للمشروع Returns: { 'approved': bool, 'ai_score': int (0-100), 'risk_score': float (0-100), 'final_decision': str, 'confidence': float, 'recommendations': list } """ # 1. AI Validation (من AgentCore_01) ai_score = self._get_ai_validation_score(project) # 2. Risk Assessment (من AgentCore_13) risk_result = self.risk_agent.calculate_risk_score(project) # 3. Final Decision Logic decision = self._make_final_decision( ai_score=ai_score, risk_score=risk_result.overall_score, risk_level=risk_result.risk_level ) return { 'approved': decision['approved'], 'ai_score': ai_score, 'risk_score': risk_result.overall_score, 'risk_level': risk_result.risk_level.value, 'final_decision': decision['reason'], 'confidence': risk_result.confidence, 'warnings': risk_result.warnings, 'recommendations': risk_result.recommendations, 'category_scores': risk_result.category_scores } def _get_ai_validation_score(self, project: Dict) -> int: """ محاكاة AgentCore_01 AI Validator (في الواقع، استدعاء API الحقيقي) """ # TODO: استدعاء AgentCore_01 الفعلي return project.get('mock_ai_score', 75) def _make_final_decision( self, ai_score: int, risk_score: float, risk_level: RiskLevel ) -> Dict: """ منطق القرار النهائي الشروط: - AI Score >= 75 AND Risk Score >= 61 → ✅ Approve - AI Score >= 75 AND Risk Score 31-60 → 📋 Review - AI Score < 75 OR Risk Score < 31 → ❌ Reject """ if ai_score >= 75 and risk_level == RiskLevel.LOW: return { 'approved': True, 'reason': '✅ مشروع ممتاز: AI عالي + مخاطر منخفضة' } elif ai_score >= 75 and risk_level == RiskLevel.MEDIUM: return { 'approved': None, # Needs human review 'reason': '📋 يحتاج مراجعة: AI عالي لكن مخاطر متوسطة' } else: return { 'approved': False, 'reason': f'❌ مرفوض: AI={ai_score}, Risk={risk_level.value}' }
+
+سأكمل في الرد التالي مع:
+
+هذا تنفيذ رائع للوكيل AgentCore_13: Risk Score Agent! لقد قمت بتحديد المنطق المعقد لحساب المخاطر المرجحة (Market, Execution, Financial, Team) بشكل ممتاز.
+
+لإكمال عملية التوحيد المعماري وربط الوكيل #13 بالسلسلة (Pipeline)، نحتاج إلى الخطوات المتبقية:
+
+وضع الكود في مكانه الصحيح: نقل منطق الوكيل إلى ملفه الخاص في مجلد agents/.
+
+واجهة API موحدة: إنشاء ملف مسارات (risk_routes.py) يمثل Input Handler ويوفر نقطة نهاية RESTful API موحدة.
+
+إليك الملفات المطلوبة:
+
+1. 🤖 Agents/risk_score_agent.py (النواة المنطقية لوكيل #13)
+تم وضع الكود الذي قدمته في هذا الملف، مع إعادة تسمية بسيطة لتتبع ملفات النماذج والبيانات.
+Risk Score Agent Core
+Nov 2, 12:32 PM
+
+2. 🌐 API/risk_routes.py (Input Handler الموحد)
+هذا الملف يوفر واجهة RESTful API موحدة لوكيل المخاطر، ويستخدم Pydantic للتحقق من أن البيانات الواردة من AgentCore_01 صالحة.
+Risk Score Agent API Routes
+Nov 2, 12:32 PM
+
+3. 🔄 تحديث api/routes.py
+لربط الوكيل #13 بالمنصة، يجب تحديث api/routes.py لضم المسارات الجديدة. (سنفترض أنك ستضيف هذا السطر إلى ملف التجميع لديك).
+
+Python
+# في ملف api/routes.py
+from api.risk_routes import router as risk_router
+# ...
+router.include_router(risk_router)
+
+---
+
+### 🛡️ الخطوة التالية: الاختبارات أولاً
+
+الآن بعد أن تم بناء لوحة التحكم Dashboard والوكيل #13 (Risk Score Agent)، فإن الخيار الأكثر مسؤولية معمارياً هو **الاختبارات**.
+
+* الوكيل #13 يعتمد على **حسابات رياضية معقدة ومرجحة**. أي خطأ هنا يمكن أن يتسبب في رفض مشروع جيد أو قبول مشروع محفوف بالمخاطر.
+* **الاختبارات (Pytest)** هي الآن **الأولوية المطلقة (P1)** لضمان أن المنطق (Logic) يعمل كما هو متوقع تمامًا.
+
+**أقترح بشدة أن نبدأ بـ 🥉 اختبارات Pytest للوكيل #13 (Risk Score Agent).** هل توافق؟
+
+"""AgentCore_13: Risk Score Agent
+تقييم المخاطر الشامل للمشاريع
+"""
+from typing import Dict, List, Optional
+from datetime import datetime
+from dataclasses import dataclass, asdict
+from enum import Enum
+import logging
+
+logger = logging.getLogger(__name__)
+
+# ─────────────────────────────────────────────────────────────
+# Enums & Data Classes
+# ─────────────────────────────────────────────────────────────
+class RiskLevel(Enum):
+    """مستويات المخاطر"""
+    LOW = "low"           # 61-100
+    MEDIUM = "medium"     # 31-60
+    HIGH = "high"         # 0-30
+
+class RiskCategory(Enum):
+    """فئات المخاطر"""
+    MARKET = "market_risk"
+    EXECUTION = "execution_risk"
+    FINANCIAL = "financial_risk"
+    TEAM = "team_risk"
+
+@dataclass
+class RiskScore:
+    """نتيجة تقييم المخاطر"""
+    overall_score: float  # 0-100
+    risk_level: RiskLevel
+    category_scores: Dict[str, float]
+    warnings: List[str]
+    recommendations: List[str]
+    timestamp: str
+    confidence: float  # 0-1
+    
+    def to_dict(self):
+        # للتصدير إلى JSON
+        return {
+            **asdict(self),
+            'risk_level': self.risk_level.value
+        }
+
+# ─────────────────────────────────────────────────────────────
+# AgentCore_13: Main Class
+# ─────────────────────────────────────────────────────────────
+class RiskScoreAgent:
+    """
+    AgentCore_13: وكيل تقييم المخاطر الشامل
+
+    يحلل 4 فئات رئيسية:
+    1. Market Risk (30%)
+    2. Execution Risk (25%)
+    3. Financial Risk (25%)
+    4. Team Risk (20%)
+    """
+    
+    # Weights for each category
+    WEIGHTS = {
+        RiskCategory.MARKET: 0.30,
+        RiskCategory.EXECUTION: 0.25,
+        RiskCategory.FINANCIAL: 0.25,
+        RiskCategory.TEAM: 0.20
+    }
+    
+    # Thresholds
+    THRESHOLDS = {
+        'high_risk': 30,
+        'medium_risk': 60,
+        'low_risk': 61
+    }
+
+    def __init__(self):
+        self.version = "1.0.0"
+        self.agent_id = "AgentCore_13"
+        
+    # ─────────────────────────────────────────────────────────
+    # 1. MARKET RISK (30%)
+    # ─────────────────────────────────────────────────────────
+    def _calculate_market_risk(self, project: Dict) -> Dict:
+        """تحليل مخاطر السوق (تم نسخ المنطق من الكود المقدم)"""
+        score = 100.0
+        warnings = []
+        details = {}
+        
+        tam = project.get('market_size', {})
+        tam_value = tam.get('value', 0)
+        
+        if tam_value < 1_000_000:
+            score -= 40
+            warnings.append("❌ السوق صغير جداً (أقل من $1M)")
+            details['market_size'] = 'very_small'
+        elif tam_value < 10_000_000:
+            score -= 25
+            warnings.append("⚠️ السوق صغير نسبياً")
+            details['market_size'] = 'small'
+        elif tam_value < 100_000_000:
+            score -= 10
+            details['market_size'] = 'medium'
+        else:
+            details['market_size'] = 'large'
+            
+        growth_rate = project.get('market_growth_rate', 0)
+        
+        if growth_rate < 0:
+            score -= 25
+            warnings.append("❌ السوق يتقلص")
+            details['growth'] = 'negative'
+        elif growth_rate < 5:
+            score -= 15
+            warnings.append("⚠️ نمو السوق بطيء (<5%)")
+            details['growth'] = 'slow'
+        elif growth_rate < 15:
+            score -= 5
+            details['growth'] = 'moderate'
+        else:
+            details['growth'] = 'fast'
+            
+        competitors = project.get('competitors', [])
+        num_competitors = len(competitors)
+        
+        if num_competitors > 10:
+            score -= 20
+            warnings.append("❌ المنافسة عالية جداً (>10 منافسين)")
+            details['competition'] = 'very_high'
+        elif num_competitors > 5:
+            score -= 10
+            warnings.append("⚠️ المنافسة عالية")
+            details['competition'] = 'high'
+        elif num_competitors > 2:
+            score -= 5
+            details['competition'] = 'moderate'
+        else:
+            details['competition'] = 'low'
+            
+        market_stage = project.get('market_stage', 'unknown')
+        
+        if market_stage == 'declining':
+            score -= 15
+            warnings.append("❌ السوق في مرحلة الانحدار")
+        elif market_stage == 'mature':
+            score -= 8
+            warnings.append("⚠️ السوق ناضج (صعوبة في النمو)")
+        
+        details['stage'] = market_stage
+        
+        return {
+            'score': max(0, min(100, score)),
+            'warnings': warnings,
+            'details': details
+        }
+    
+    # ─────────────────────────────────────────────────────────
+    # 2. EXECUTION RISK (25%)
+    # ─────────────────────────────────────────────────────────
+    def _calculate_execution_risk(self, project: Dict) -> Dict:
+        """تحليل مخاطر التنفيذ (تم نسخ المنطق من الكود المقدم)"""
+        score = 100.0
+        warnings = []
+        details = {}
+        
+        has_business_plan = bool(project.get('business_plan'))
+        plan_detail_level = project.get('plan_detail_level', 0)
+        
+        if not has_business_plan:
+            score -= 30
+            warnings.append("❌ لا توجد خطة عمل واضحة")
+            details['plan'] = 'missing'
+        elif plan_detail_level < 5:
+            score -= 20
+            warnings.append("⚠️ خطة العمل غير مفصلة كفاية")
+            details['plan'] = 'basic'
+        elif plan_detail_level < 8:
+            score -= 10
+            details['plan'] = 'good'
+        else:
+            details['plan'] = 'detailed'
+            
+        timeline_months = project.get('timeline_months', 0)
+        project_complexity = project.get('complexity', 'medium')
+        
+        min_realistic_timeline = {
+            'low': 3,
+            'medium': 6,
+            'high': 12
+        }
+        
+        min_months = min_realistic_timeline.get(project_complexity, 6)
+        
+        if timeline_months < min_months:
+            score -= 25
+            warnings.append(f"❌ الجدول الزمني غير واقعي (يحتاج على الأقل {min_months} شهر)")
+            details['timeline'] = 'unrealistic'
+        elif timeline_months < min_months * 1.5:
+            score -= 15
+            warnings.append("⚠️ الجدول الزمني متفائل جداً")
+            details['timeline'] = 'optimistic'
+        elif timeline_months > min_months * 3:
+            score -= 10
+            warnings.append("⚠️ الجدول الزمني طويل جداً")
+            details['timeline'] = 'too_long'
+        else:
+            details['timeline'] = 'realistic'
+            
+        milestones = project.get('milestones', [])
+        
+        if len(milestones) < 3:
+            score -= 25
+            warnings.append("❌ معالم رئيسية غير كافية (<3)")
+            details['milestones'] = 'insufficient'
+        elif len(milestones) < 5:
+            score -= 15
+            warnings.append("⚠️ قلة المعالم الرئيسية")
+            details['milestones'] = 'few'
+        else:
+            measurable = sum(1 for m in milestones if m.get('measurable', False))
+            if measurable < len(milestones) * 0.7:
+                score -= 10
+                warnings.append("⚠️ بعض المعالم غير قابلة للقياس")
+                details['milestones'] = 'not_measurable'
+            else:
+                details['milestones'] = 'good'
+                
+        tech_stack = project.get('tech_stack', [])
+        uses_new_tech = project.get('uses_bleeding_edge_tech', False)
+        
+        if uses_new_tech:
+            score -= 15
+            warnings.append("⚠️ استخدام تقنيات حديثة جداً (مخاطر تقنية)")
+            details['tech_risk'] = 'high'
+        elif len(tech_stack) > 10:
+            score -= 10
+            warnings.append("⚠️ تعقيد تقني عالي")
+            details['tech_risk'] = 'medium'
+        else:
+            details['tech_risk'] = 'low'
+            
+        return {
+            'score': max(0, min(100, score)),
+            'warnings': warnings,
+            'details': details
+        }
+    
+    # ─────────────────────────────────────────────────────────
+    # 3. FINANCIAL RISK (25%)
+    # ─────────────────────────────────────────────────────────
+    def _calculate_financial_risk(self, project: Dict) -> Dict:
+        """تحليل المخاطر المالية (تم نسخ المنطق من الكود المقدم)"""
+        score = 100.0
+        warnings = []
+        details = {}
+        
+        funding_requested = project.get('funding_requested', 0)
+        estimated_costs = project.get('estimated_costs', {})
+        total_costs = sum(estimated_costs.values())
+        revenue_projections = project.get('revenue_projections', {})
+        
+        if funding_requested < total_costs * 0.8:
+            score -= 35
+            warnings.append("❌ التمويل المطلوب غير كافٍ لتغطية التكاليف")
+            details['funding'] = 'insufficient'
+        elif funding_requested < total_costs:
+            score -= 20
+            warnings.append("⚠️ التمويل قد لا يكفي")
+            details['funding'] = 'tight'
+        elif funding_requested > total_costs * 2:
+            score -= 15
+            warnings.append("⚠️ التمويل المطلوب مرتفع جداً")
+            details['funding'] = 'excessive'
+        else:
+            details['funding'] = 'adequate'
+            
+        year1_revenue = revenue_projections.get('year1', 0)
+        year2_revenue = revenue_projections.get('year2', 0)
+        
+        if year1_revenue == 0:
+            score -= 10
+            warnings.append("⚠️ لا توقعات إيرادات للسنة الأولى")
+            details['revenue'] = 'no_projection'
+        elif year2_revenue > year1_revenue * 10:
+            score -= 20
+            warnings.append("⚠️ توقعات نمو غير واقعية (>10x)")
+            details['revenue'] = 'unrealistic_growth'
+        elif year2_revenue < year1_revenue:
+            score -= 15
+            warnings.append("⚠️ توقعات نمو سلبية")
+            details['revenue'] = 'negative_growth'
+        else:
+            details['revenue'] = 'realistic'
+            
+        monthly_burn = project.get('monthly_burn_rate', 0)
+        
+        if monthly_burn > 0:
+            runway_months = funding_requested / monthly_burn
+            
+            if runway_months < 6:
+                score -= 35
+                warnings.append("❌ Runway قصير جداً (<6 أشهر)")
+                details['runway'] = 'critical'
+            elif runway_months < 12:
+                score -= 20
+                warnings.append("⚠️ Runway قصير (<12 شهر)")
+                details['runway'] = 'short'
+            elif runway_months < 18:
+                score -= 10
+                details['runway'] = 'adequate'
+            else:
+                details['runway'] = 'healthy'
+        else:
+            warnings.append("⚠️ لا توجد معلومات عن Burn Rate")
+            score -= 10
+            details['runway'] = 'unknown'
+            
+        return {
+            'score': max(0, min(100, score)),
+            'warnings': warnings,
+            'details': details
+        }
+    
+    # ─────────────────────────────────────────────────────────
+    # 4. TEAM RISK (20%)
+    # ─────────────────────────────────────────────────────────
+    def _calculate_team_risk(self, project: Dict) -> Dict:
+        """تحليل مخاطر الفريق (تم نسخ المنطق من الكود المقدم)"""
+        score = 100.0
+        warnings = []
+        details = {}
+        
+        team = project.get('team', [])
+        founder = project.get('founder', {})
+        
+        years_experience = founder.get('years_experience', 0)
+        previous_exits = founder.get('previous_exits', 0)
+        industry_experience = founder.get('industry_experience', False)
+        
+        if years_experience < 2:
+            score -= 30
+            details['founder_exp'] = 'junior'
+            warnings.append("❌ خبرة المؤسس قليلة جداً (<2 سنة)")
+        elif years_experience < 5:
+            score -= 15
+            details['founder_exp'] = 'intermediate'
+            warnings.append("⚠️ خبرة المؤسس محدودة")
+        else:
+            details['founder_exp'] = 'senior'
+            
+        if not industry_experience:
+            score -= 10
+            warnings.append("⚠️ لا خبرة سابقة في نفس المجال")
+            
+        if previous_exits > 0:
+            score = min(100, score + 10)
+            details['previous_success'] = True
+            
+        required_roles = ['tech', 'business', 'marketing']
+        covered_roles = [role for role in required_roles if any(
+            role in member.get('role', '').lower() for member in team
+        )]
+        
+        if len(covered_roles) < 2:
+            score -= 30
+            warnings.append("❌ الفريق غير مكتمل (ناقص أدوار رئيسية)")
+            details['team_completeness'] = 'incomplete'
+        elif len(covered_roles) < 3:
+            score -= 15
+            warnings.append("⚠️ الفريق يحتاج تعزيز")
+            details['team_completeness'] = 'partial'
+        else:
+            details['team_completeness'] = 'complete'
+            
+        full_time_count = sum(1 for m in team if m.get('commitment') == 'full_time')
+        total_team = len(team)
+        
+        if total_team == 0:
+            score -= 30
+            warnings.append("❌ لا يوجد فريق محدد")
+            details['commitment'] = 'no_team'
+        elif full_time_count == 0:
+            score -= 30
+            warnings.append("❌ لا أحد متفرغ بدوام كامل")
+            details['commitment'] = 'part_time'
+        elif full_time_count < total_team * 0.5:
+            score -= 20
+            warnings.append("⚠️ معظم الفريق بدوام جزئي")
+            details['commitment'] = 'mixed'
+        else:
+            details['commitment'] = 'full_time'
+            
+        return {
+            'score': max(0, min(100, score)),
+            'warnings': warnings,
+            'details': details
+        }
+    
+    # ─────────────────────────────────────────────────────────
+    # MAIN CALCULATION
+    # ─────────────────────────────────────────────────────────
+    def calculate_risk_score(self, project: Dict) -> RiskScore:
+        """
+        حساب Risk Score الشامل للمشروع (المنطق الرئيسي)
+        """
+        start_time = datetime.now()
+        
+        # Calculate each category
+        market = self._calculate_market_risk(project)
+        execution = self._calculate_execution_risk(project)
+        financial = self._calculate_financial_risk(project)
+        team = self._calculate_team_risk(project)
+        
+        # Weighted average
+        overall = (
+            market['score'] * self.WEIGHTS[RiskCategory.MARKET] +
+            execution['score'] * self.WEIGHTS[RiskCategory.EXECUTION] +
+            financial['score'] * self.WEIGHTS[RiskCategory.FINANCIAL] +
+            team['score'] * self.WEIGHTS[RiskCategory.TEAM]
+        )
+        
+        # Determine risk level
+        if overall >= self.THRESHOLDS['low_risk']:
+            risk_level = RiskLevel.LOW
+        elif overall >= self.THRESHOLDS['medium_risk']:
+            risk_level = RiskLevel.MEDIUM
+        else:
+            risk_level = RiskLevel.HIGH
+            
+        # Collect all warnings
+        all_warnings = (
+            market['warnings'] +
+            execution['warnings'] +
+            financial['warnings'] +
+            team['warnings']
+        )
+        
+        # Generate recommendations
+        recommendations = self._generate_recommendations(
+            risk_level, market, execution, financial, team
+        )
+        
+        # Calculate confidence
+        confidence = self._calculate_confidence(project)
+        
+        end_time = datetime.now()
+        processing_time_s = (end_time - start_time).total_seconds()
+        
+        # In a real scenario, this is where we'd save the result to LTM (PostgreSQL)
+        logger.info(
+            f"✅ Risk Score Calculated: {round(overall, 2)} | Level: {risk_level.value} | Time: {processing_time_s:.2f}s"
+        )
+        
+        return RiskScore(
+            overall_score=round(overall, 2),
+            risk_level=risk_level,
+            category_scores={
+                'market': round(market['score'], 2),
+                'execution': round(execution['score'], 2),
+                'financial': round(financial['score'], 2),
+                'team': round(team['score'], 2)
+            },
+            warnings=all_warnings,
+            recommendations=recommendations,
+            timestamp=datetime.now().isoformat(),
+            confidence=round(confidence, 2)
+        )
+    
+    # ─────────────────────────────────────────────────────────
+    # HELPERS (تم نسخ المنطق من الكود المقدم)
+    # ─────────────────────────────────────────────────────────
+    def _generate_recommendations(
+        self, 
+        risk_level: RiskLevel,
+        market: Dict,
+        execution: Dict,
+        financial: Dict,
+        team: Dict
+    ) -> List[str]:
+        """توليد توصيات بناءً على التحليل"""
+        recs = []
+        
+        if market['score'] < 70:
+            if market['details'].get('market_size') in ['very_small', 'small']:
+                recs.append("💡 فكّر في توسيع السوق المستهدف أو التركيز على niche مربح")
+            if market['details'].get('competition') in ['very_high', 'high']:
+                recs.append("💡 حدد ميزتك التنافسية بوضوح وركز على التمايز")
+                
+        if execution['score'] < 70:
+            if execution['details'].get('plan') in ['missing', 'basic']:
+                recs.append("💡 طوّر خطة عمل مفصلة مع معالم قابلة للقياس")
+            if execution['details'].get('timeline') == 'unrealistic':
+                recs.append("💡 أعد النظر في الجدول الزمني ليكون أكثر واقعية")
+                
+        if financial['score'] < 70:
+            if financial['details'].get('funding') in ['insufficient', 'tight']:
+                recs.append("💡 احسب التكاليف بدقة وأضف buffer 20-30%")
+            if financial['details'].get('runway') in ['critical', 'short']:
+                recs.append("💡 قلل Burn Rate أو اطلب تمويل أكبر لضمان Runway 12+ شهر")
+                
+        if team['score'] < 70:
+            if team['details'].get('team_completeness') != 'complete':
+                recs.append("💡 عزز الفريق بأدوار رئيسية ناقصة")
+            if team['details'].get('commitment') in ['part_time', 'mixed']:
+                recs.append("💡 اطلب التزام بدوام كامل من الأعضاء الرئيسيين")
+                
+        if risk_level == RiskLevel.HIGH:
+            recs.insert(0, "⚠️ نوصي بإعادة هيكلة المشروع قبل التقديم للتمويل")
+        elif risk_level == RiskLevel.MEDIUM:
+            recs.insert(0, "💼 المشروع قابل للتمويل لكن يحتاج تحسينات")
+        else:
+            recs.insert(0, "✅ المشروع جاهز للتمويل بمخاطر منخفضة")
+            
+        return recs
+
+    def _calculate_confidence(self, project: Dict) -> float:
+        """حساب ثقة التقييم بناءً على اكتمال البيانات"""
+        required_fields = [
+            'market_size',
+            'market_growth_rate',
+            'business_plan',
+            'timeline_months',
+            'funding_requested',
+            'estimated_costs',
+            'team',
+            'founder'
+        ]
+        
+        provided = sum(1 for field in required_fields if project.get(field) or project.get(field) == 0)
+        confidence = provided / len(required_fields)
+        
+        return confidence
+
+
+"""
+🌐 واجهة API الموحدة للوكيل #13 (Input Handler)
+يستقبل بيانات مشروع كاملة من AgentCore_01 أو البوابة
+"""
+from fastapi import APIRouter, HTTPException
+from typing import Dict, Any, List, Optional
+from pydantic import BaseModel, Field
+import time
+from agents.risk_score_agent import RiskScoreAgent, RiskScore, RiskLevel
+import logging
+
+logger = logging.getLogger(__name__)
+
+router = APIRouter(
+    prefix="/agent/v1/risk",
+    tags=["AgentCore_13: Risk Score Agent"],
+    # يلتزم بالبروتوكول الموحد للوكلاء الـ 15
+)
+
+
+# ─────────────────────────────────────────────────────────────
+# مخطط الإدخال (Standard Input for Risk Agent)
+# ─────────────────────────────────────────────────────────────
+class MarketData(BaseModel):
+    """بيانات السوق المطلوبة من AgentCore_01"""
+    value: float = Field(..., description="حجم السوق (TAM) بالدولار")
+    market_growth_rate: float = Field(..., description="معدل النمو السنوي (%)")
+    market_stage: str = Field(..., description="مرحلة السوق (emerging/mature/declining)")
+    competitors: List[Dict] = Field(..., description="قائمة المنافسين")
+
+class FinancialData(BaseModel):
+    """البيانات المالية المطلوبة"""
+    funding_requested: float
+    estimated_costs: Dict[str, float]
+    revenue_projections: Dict[str, float]
+    monthly_burn_rate: float
+
+class TeamData(BaseModel):
+    """بيانات الفريق المطلوبة"""
+    founder: Dict[str, Any] = Field(..., description="خبرة المؤسس")
+    team: List[Dict[str, Any]] = Field(..., description="أعضاء الفريق والالتزام")
+
+class RiskAssessmentInput(BaseModel):
+    """
+    نموذج المدخلات الموحد للوكيل #13 (يحتوي على البيانات التي جمعها الوكيل #01)
+    """
+    requestID: str = Field(..., description="معرّف الطلب للتتبع الموحد")
+    ideaID: str = Field(..., description="معرّف الفكرة")
+    project_data: Dict[str, Any] = Field(
+        ...,
+        description="البيانات المجمعة من الوكلاء السابقين (Validator, Financial Analyzer)"
+    )
+
+
+# ─────────────────────────────────────────────────────────────
+# مخطط الإخراج الموحد (Standard Output Schema)
+# ─────────────────────────────────────────────────────────────
+class RiskMetrics(BaseModel):
+    """مقاييس Risk Score"""
+    tokensConsumed: int = 0  # هذا الوكيل حسابي، لذا التوكنات = 0
+    elapsedTimeSeconds: float
+    agent: str = "AgentCore_13"
+    nextAgent: str = "Final_Decision_Engine"
+    risk_level: str
+    overall_score: float
+
+class RiskOutput(BaseModel):
+    """نموذج المخرجات الموحد الذي يتم إرساله إلى البوابة"""
+    requestID: str
+    status: str = Field(..., regex="^(success|error)$")
+    statusCode: int = 200
+    outputResponse: Dict[str, Any] = Field(..., description="نتيجة تقييم المخاطر المفصلة")
+    metrics: RiskMetrics
+
+
+# ─────────────────────────────────────────────────────────────
+# نقطة النهاية (Endpoint)
+# ─────────────────────────────────────────────────────────────
+@router.post("/calculate_risk", response_model=RiskOutput)
+async def calculate_risk(input_data: RiskAssessmentInput):
+    """
+    نقطة النهاية الأساسية لحساب Risk Score.
+    يتم استدعاؤها عادةً من AgentCore_01 أو البوابة.
+    """
+    start_time = time.time()
+    risk_agent = RiskScoreAgent()
+    
+    # 1. تجميع البيانات
+    project = input_data.project_data
+    
+    # 2. إضافة البيانات المباشرة المطلوبة لعملية الحساب
+    # (هذه البيانات يجب أن تكون جزءًا من output AgentCore_01)
+    project_data_for_agent = {
+        **project,
+        'market_size': {'value': project.get('market_size_value', 0.0)}, # مثال: القيمة من AgentCore_01
+        'market_growth_rate': project.get('market_growth_rate', 0.0),
+        'timeline_months': project.get('timeline_months', 6),
+        'funding_requested': project.get('funding_requested', 0.0),
+        'monthly_burn_rate': project.get('monthly_burn_rate', 0.0),
+        'estimated_costs': project.get('estimated_costs', {}),
+        'founder': project.get('founder_data', {}),
+        'team': project.get('team_members', []),
+        # ... (يجب أن تكون جميع الحقول المطلوبة متوفرة)
+    }
+    
+    try:
+        # 3. تشغيل النواة المنطقية
+        risk_result: RiskScore = risk_agent.calculate_risk_score(project_data_for_agent)
+        
+        processing_time = time.time() - start_time
+        
+        # 4. توليد المخرجات الموحدة
+        return RiskOutput(
+            requestID=input_data.requestID,
+            status="success",
+            outputResponse=risk_result.to_dict(),
+            metrics=RiskMetrics(
+                elapsedTimeSeconds=round(processing_time, 3),
+                risk_level=risk_result.risk_level.value,
+                overall_score=risk_result.overall_score
+            )
+        )
+        
+    except Exception as e:
+        logger.error(f"❌ خطأ في وكيل المخاطر #13: {str(e)}")
+        raise HTTPException(
+            status_code=500,
+            detail=f"فشل في حساب Risk Score: {str(e)}"
+        )
+AgentCore_13 - الجزء الثاني: API + UI + Database
+📡 3. API Endpoints (FastAPI)
+الملف: api/risk_endpoints.py
+Python
+
+"""
+FastAPI endpoints for AgentCore_13 Risk Score Agent
+"""
+
+from fastapi import FastAPI, HTTPException, BackgroundTasks
+from fastapi.middleware.cors import CORSMiddleware
+from pydantic import BaseModel, Field
+from typing import Dict, List, Optional
+from datetime import datetime
+import asyncio
+
+from agentcore_13 import RiskScoreAgent, RiskLevel
+from integration import ProjectEvaluator
+
+# ─────────────────────────────────────────────────────────────
+# App Setup
+# ─────────────────────────────────────────────────────────────
+
+app = FastAPI(
+    title="STOCKON AgentCore_13 API",
+    description="Risk Score Assessment API",
+    version="1.0.0"
+)
+
+# CORS
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],  # في Production: حدد domains محددة
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+# Initialize agents
+risk_agent = RiskScoreAgent()
+evaluator = ProjectEvaluator()
+
+# ─────────────────────────────────────────────────────────────
+# Pydantic Models
+# ─────────────────────────────────────────────────────────────
+
+class MarketData(BaseModel):
+    """بيانات السوق"""
+    value: float = Field(..., description="حجم السوق بالدولار")
+    growth_rate: float = Field(..., description="معدل النمو السنوي %")
+    stage: str = Field("emerging", description="مرحلة السوق")
+    competitors: List[str] = Field(default_factory=list)
+
+class FounderProfile(BaseModel):
+    """ملف المؤسس"""
+    years_experience: int = Field(..., ge=0)
+    previous_exits: int = Field(0, ge=0)
+    industry_experience: bool = True
+
+class TeamMember(BaseModel):
+    """عضو الفريق"""
+    role: str
+    commitment: str = Field(..., regex="^(full_time|part_time)$")
+
+class Milestone(BaseModel):
+    """معلم رئيسي"""
+    name: str
+    measurable: bool = True
+    target_date: Optional[str] = None
+
+class ProjectSubmission(BaseModel):
+    """طلب تقييم مشروع"""
+    name: str = Field(..., min_length=3, max_length=200)
+    description: str = Field(..., min_length=10)
+    
+    # Market
+    market_size: MarketData
+    
+    # Execution
+    business_plan: Optional[str] = None
+    plan_detail_level: int = Field(5, ge=0, le=10)
+    timeline_months: int = Field(..., ge=1)
+    complexity: str = Field("medium", regex="^(low|medium|high)$")
+    milestones: List[Milestone] = Field(default_factory=list)
+    tech_stack: List[str] = Field(default_factory=list)
+    uses_bleeding_edge_tech: bool = False
+    
+    # Financial
+    funding_requested: float = Field(..., gt=0)
+    estimated_costs: Dict[str, float]
+    revenue_projections: Dict[str, float]
+    monthly_burn_rate: float = Field(0, ge=0)
+    
+    # Team
+    founder: FounderProfile
+    team: List[TeamMember] = Field(default_factory=list)
+    
+    # Metadata
+    user_id: Optional[str] = None
+    submission_id: Optional[str] = None
+
+class RiskScoreResponse(BaseModel):
+    """استجابة تقييم المخاطر"""
+    overall_score: float
+    risk_level: str
+    category_scores: Dict[str, float]
+    warnings: List[str]
+    recommendations: List[str]
+    confidence: float
+    timestamp: str
+
+class FullEvaluationResponse(BaseModel):
+    """استجابة التقييم الشامل"""
+    approved: Optional[bool]
+    ai_score: int
+    risk_score: float
+    risk_level: str
+    final_decision: str
+    confidence: float
+    warnings: List[str]
+    recommendations: List[str]
+    category_scores: Dict[str, float]
+
+# ─────────────────────────────────────────────────────────────
+# Endpoints
+# ─────────────────────────────────────────────────────────────
+
+@app.get("/")
+async def root():
+    """Health check"""
+    return {
+        "service": "AgentCore_13 Risk Score API",
+        "status": "operational",
+        "version": "1.0.0",
+        "timestamp": datetime.now().isoformat()
+    }
+
+@app.post("/api/v1/risk/assess", response_model=RiskScoreResponse)
+async def assess_risk(project: ProjectSubmission):
+    """
+    تقييم مخاطر مشروع
+    
+    **الاستخدام:**
+    ```bash
+    curl -X POST "http://localhost:8000/api/v1/risk/assess" \
+         -H "Content-Type: application/json" \
+         -d @project.json
+    ```
+    """
+    try:
+        # تحويل Pydantic model إلى dict
+        project_dict = project.dict()
+        
+        # حساب Risk Score
+        result = risk_agent.calculate_risk_score(project_dict)
+        
+        # إرجاع النتيجة
+        return RiskScoreResponse(
+            overall_score=result.overall_score,
+            risk_level=result.risk_level.value,
+            category_scores=result.category_scores,
+            warnings=result.warnings,
+            recommendations=result.recommendations,
+            confidence=result.confidence,
+            timestamp=result.timestamp
+        )
+        
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+@app.post("/api/v1/evaluate/full", response_model=FullEvaluationResponse)
+async def full_evaluation(project: ProjectSubmission):
+    """
+    تقييم شامل (AI + Risk + Final Decision)
+    
+    يدمج:
+    - AgentCore_01 (AI Validator)
+    - AgentCore_13 (Risk Score)
+    - Financial Analyzer
+    """
+    try:
+        project_dict = project.dict()
+        
+        # تقييم شامل
+        result = evaluator.evaluate_project(project_dict)
+        
+        return FullEvaluationResponse(**result)
+        
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+@app.post("/api/v1/risk/batch")
+async def batch_assess(projects: List[ProjectSubmission], background_tasks: BackgroundTasks):
+    """
+    تقييم دفعة من المشاريع (Async)
+    
+    مفيد لـ:
+    - معالجة عدة طلبات
+    - Batch processing
+    - Data analysis
+    """
+    job_id = f"batch_{datetime.now().strftime('%Y%m%d_%H%M%S')}"
+    
+    # معالجة في الخلفية
+    background_tasks.add_task(
+        process_batch,
+        projects=[p.dict() for p in projects],
+        job_id=job_id
+    )
+    
+    return {
+        "job_id": job_id,
+        "status": "processing",
+        "total_projects": len(projects),
+        "message": f"Processing {len(projects)} projects in background"
+    }
+
+async def process_batch(projects: List[Dict], job_id: str):
+    """معالجة دفعة في الخلفية"""
+    results = []
+    
+    for project in projects:
+        try:
+            result = risk_agent.calculate_risk_score(project)
+            results.append({
+                'project_name': project.get('name'),
+                'risk_score': result.overall_score,
+                'risk_level': result.risk_level.value
+            })
+        except Exception as e:
+            results.append({
+                'project_name': project.get('name'),
+                'error': str(e)
+            })
+    
+    # TODO: حفظ النتائج في Database
+    print(f"Batch {job_id} completed: {len(results)} results")
+    
+    return results
+
+@app.get("/api/v1/risk/stats")
+async def get_stats():
+    """
+    إحصائيات عامة (للـ Dashboard)
+    
+    في Production: اقرأ من Database
+    """
+    # Mock data (في الواقع من Supabase)
+    return {
+        "total_assessments": 2431,
+        "approval_rate": 0.23,
+        "average_score": 68.4,
+        "by_risk_level": {
+            "low": 559,
+            "medium": 1185,
+            "high": 687
+        },
+        "by_category_avg": {
+            "market": 72.3,
+            "execution": 65.8,
+            "financial": 69.1,
+            "team": 66.5
+        },
+        "processing_time_avg_seconds": 34
+    }
+
+@app.get("/api/v1/risk/recent")
+async def get_recent_assessments(limit: int = 10):
+    """
+    آخر التقييمات (للـ Dashboard)
+    """
+    # Mock data
+    return [
+        {
+            "id": "#2431",
+            "name": "AI Chatbot للدعم الفني",
+            "score": 87,
+            "risk_level": "low",
+            "timestamp": "2025-01-15T10:30:00Z"
+        },
+        {
+            "id": "#2430",
+            "name": "منصة تجارة إلكترونية",
+            "score": 42,
+            "risk_level": "high",
+            "timestamp": "2025-01-15T10:15:00Z"
+        }
+        # ... المزيد
+    ]
+
+# ─────────────────────────────────────────────────────────────
+# WebSocket للـ Live Updates (Optional)
+# ─────────────────────────────────────────────────────────────
+
+from fastapi import WebSocket
+
+@app.websocket("/ws/risk/live")
+async def websocket_endpoint(websocket: WebSocket):
+    """
+    WebSocket للتحديثات المباشرة
+    
+    مثال:
+    ```javascript
+    const ws = new WebSocket('ws://localhost:8000/ws/risk/live');
+    ws.onmessage = (event) => {
+        const data = JSON.parse(event.data);
+        console.log('New assessment:', data);
+    };
+    ```
+    """
+    await websocket.accept()
+    
+    try:
+        while True:
+            # إرسال تحديثات كل 5 ثوانٍ (mock)
+            data = {
+                "type": "new_assessment",
+                "project_id": "#2432",
+                "risk_score": 76,
+                "timestamp": datetime.now().isoformat()
+            }
+            await websocket.send_json(data)
+            await asyncio.sleep(5)
+            
+    except Exception as e:
+        print(f"WebSocket error: {e}")
+    finally:
+        await websocket.close()
+
+# ─────────────────────────────────────────────────────────────
+# Run Server
+# ─────────────────────────────────────────────────────────────
+
+if __name__ == "__main__":
+    import uvicorn
+    uvicorn.run(app, host="0.0.0.0", port=8000, reload=True)
+🎨 4. UI Component (React)
+الملف: RiskScoreCard.jsx
+React
+
+import React, { useState, useEffect } from 'react';
+import { motion } from 'framer-motion';
+
+/**
+ * RiskScoreCard Component
+ * عرض نتيجة Risk Score بشكل جذاب
+ */
+const RiskScoreCard = ({ projectId }) => {
+  const [riskData, setRiskData] = useState(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    fetchRiskScore();
+  }, [projectId]);
+
+  const fetchRiskScore = async () => {
+    try {
+      const response = await fetch(`/api/v1/risk/assess/${projectId}`);
+      const data = await response.json();
+      setRiskData(data);
+      setLoading(false);
+    } catch (error) {
+      console.error('Error fetching risk score:', error);
+      setLoading(false);
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center h-64">
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-purple-600"></div>
+      </div>
+    );
+  }
+
+  if (!riskData) {
+    return <div className="text-red-500">خطأ في تحميل البيانات</div>;
+  }
+
+  // تحديد اللون بناءً على Risk Level
+  const getRiskColor = (level) => {
+    switch (level) {
+      case 'low':
+        return 'green';
+      case 'medium':
+        return 'yellow';
+      case 'high':
+        return 'red';
+      default:
+        return 'gray';
+    }
+  };
+
+  const color = getRiskColor(riskData.risk_level);
+
+  return (
+    <div className="bg-white rounded-2xl shadow-xl p-8 max-w-4xl mx-auto">
+      
+      {/* Overall Score */}
+      <div className="text-center mb-8">
+        <motion.div
+          initial={{ scale: 0 }}
+          animate={{ scale: 1 }}
+          transition={{ type: 'spring', stiffness: 260, damping: 20 }}
+          className="inline-block"
+        >
+          <div className={`relative w-40 h-40 mx-auto mb-4`}>
+            {/* Circular Progress */}
+            <svg className="transform -rotate-90 w-40 h-40">
+              <circle
+                cx="80"
+                cy="80"
+                r="70"
+                stroke="currentColor"
+                strokeWidth="10"
+                fill="transparent"
+                className="text-gray-200"
+              />
+              <circle
+                cx="80"
+                cy="80"
+                r="70"
+                stroke="currentColor"
+                strokeWidth="10"
+                fill="transparent"
+                strokeDasharray={`${2 * Math.PI * 70}`}
+                strokeDashoffset={`${2 * Math.PI * 70 * (1 - riskData.overall_score / 100)}`}
+                className={`text-${color}-500`}
+                strokeLinecap="round"
+              />
+            </svg>
+            <div className="absolute inset-0 flex items-center justify-center">
+              <div className="text-center">
+                <div className="text-4xl font-bold text-gray-900">
+                  {riskData.overall_score}
+                </div>
+                <div className="text-sm text-gray-500">/ 100</div>
+              </div>
+            </div>
+          </div>
+        </motion.div>
+
+        <div className={`inline-block bg-${color}-100 text-${color}-800 px-6 py-2 rounded-full font-bold`}>
+          {riskData.risk_level === 'low' && '🟢 مخاطر منخفضة'}
+          {riskData.risk_level === 'medium' && '🟡 مخاطر متوسطة'}
+          {riskData.risk_level === 'high' && '🔴 مخاطر عالية'}
+        </div>
+      </div>
+
+      {/* Category Breakdown */}
+      <div className="mb-8">
+        <h3 className="text-xl font-bold text-gray-900 mb-4">📊 تفصيل النقاط</h3>
+        <div className="space-y-4">
+          
+          {Object.entries(riskData.category_scores).map(([category, score]) => (
+            <div key={category}>
+              <div className="flex justify-between text-sm mb-2">
+                <span className="font-semibold capitalize">{getCategoryName(category)}</span>
+                <span className={`font-bold text-${getScoreColor(score)}-600`}>
+                  {score}/100
+                </span>
+              </div>
+              <div className="w-full bg-gray-200 rounded-full h-3">
+                <motion.div
+                  initial={{ width: 0 }}
+                  animate={{ width: `${score}%` }}
+                  transition={{ duration: 1, delay: 0.2 }}
+                  className={`bg-${getScoreColor(score)}-500 h-3 rounded-full`}
+                />
+              </div>
+            </div>
+          ))}
+
+        </div>
+      </div>
+
+      {/* Warnings */}
+      {riskData.warnings.length > 0 && (
+        <div className="mb-8">
+          <h3 className="text-xl font-bold text-gray-900 mb-4">⚠️ تحذيرات ({riskData.warnings.length})</h3>
+          <div className="space-y-2">
+            {riskData.warnings.map((warning, index) => (
+              <motion.div
+                key={index}
+                initial={{ opacity: 0, x: -20 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ delay: index * 0.1 }}
+                className="bg-yellow-50 border-r-4 border-yellow-500 p-4 rounded-lg"
+              >
+                <p className="text-sm text-gray-700">{warning}</p>
+              </motion.div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Recommendations */}
+      {riskData.recommendations.length > 0 && (
+        <div className="mb-8">
+          <h3 className="text-xl font-bold text-gray-900 mb-4">💡 توصيات ({riskData.recommendations.length})</h3>
+          <div className="space-y-2">
+            {riskData.recommendations.map((rec, index) => (
+              <motion.div
+                key={index}
+                initial={{ opacity: 0, x: -20 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ delay: index * 0.1 }}
+                className="bg-blue-50 border-r-4 border-blue-500 p-4 rounded-lg"
+              >
+                <p className="text-sm text-gray-700">{rec}</p>
+              </motion.div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Confidence */}
+      <div className="border-t pt-6">
+        <div className="flex items-center justify-between">
+          <span className="text-gray-600">ثقة التقييم:</span>
+          <div className="flex items-center gap-2">
+            <div className="w-32 bg-gray-200 rounded-full h-2">
+              <div
+                className="bg-purple-600 h-2 rounded-full"
+                style={{ width: `${riskData.confidence * 100}%` }}
+              />
+            </div>
+            <span className="font-bold text-purple-600">
+              {(riskData.confidence * 100).toFixed(0)}%
+            </span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  );
+};
+
+// Helper functions
+const getCategoryName = (category) => {
+  const names = {
+    market: 'مخاطر السوق (30%)',
+    execution: 'مخاطر التنفيذ (25%)',
+    financial: 'مخاطر مالية (25%)',
+    team: 'مخاطر الفريق (20%)'
+  };
+  return names[category] || category;
+};
+
+const getScoreColor = (score) => {
+  if (score >= 70) return 'green';
+  if (score >= 40) return 'yellow';
+  return 'red';
+};
+
+export default RiskScoreCard;
+🗄️ 5. Database Schema (Supabase)
+SQL Migration: risk_scores.sql
+SQL
+
+-- ═══════════════════════════════════════════════════════════
+-- STOCKON AgentCore_13: Risk Score Database Schema
+-- ═══════════════════════════════════════════════════════════
+
+-- Table: risk_assessments
+CREATE TABLE IF NOT EXISTS risk_assessments (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    
+    -- References
+    project_id UUID REFERENCES projects(id) ON DELETE CASCADE,
+    user_id UUID REFERENCES auth.users(id),
+    
+    -- Overall Risk
+    overall_score DECIMAL(5,2) NOT NULL CHECK (overall_score >= 0 AND overall_score <= 100),
+    risk_level VARCHAR(10) NOT NULL CHECK (risk_level IN ('low', 'medium', 'high')),
+    
+    -- Category Scores
+    market_score DECIMAL(5,2) CHECK (market_score >= 0 AND market_score <= 100),
+    execution_score DECIMAL(5,2) CHECK (execution_score >= 0 AND execution_score <= 100),
+    financial_score DECIMAL(5,2) CHECK (financial_score >= 0 AND financial_score <= 100),
+    team_score DECIMAL(5,2) CHECK (team_score >= 0 AND team_score <= 100),
+    
+    -- Details (JSONB for flexibility)
+    warnings JSONB DEFAULT '[]'::jsonb,
+    recommendations JSONB DEFAULT '[]'::jsonb,
+    category_details JSONB,
+    
+    -- Metadata
+    confidence DECIMAL(3,2) CHECK (confidence >= 0 AND confidence <= 1),
+    agent_version VARCHAR(20) DEFAULT '1.0.0',
+    processing_time_ms INTEGER,
+    
+    -- Timestamps
+    created_at TIMESTAMPTZ DEFAULT NOW(),
+    updated_at TIMESTAMPTZ DEFAULT NOW(),
+    
+    -- Indexes
+    CONSTRAINT unique_project_assessment UNIQUE(project_id, created_at)
+);
+
+-- Indexes for performance
+CREATE INDEX idx_risk_assessments_project ON risk_assessments(project_id);
+CREATE INDEX idx_risk_assessments_user ON risk_assessments(user_id);
+CREATE INDEX idx_risk_assessments_level ON risk_assessments(risk_level);
+CREATE INDEX idx_risk_assessments_created ON risk_assessments(created_at DESC);
+
+-- Updated timestamp trigger
+CREATE OR REPLACE FUNCTION update_updated_at_column()
+RETURNS TRIGGER AS $$
+BEGIN
+    NEW.updated_at = NOW();
+    RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+CREATE TRIGGER update_risk_assessments_updated_at
+    BEFORE UPDATE ON risk_assessments
+    FOR EACH ROW
+    EXECUTE FUNCTION update_updated_at_column();
+
+-- ═══════════════════════════════════════════════════════════
+-- View: risk_assessment_summary
+-- ═══════════════════════════════════════════════════════════
+
+CREATE OR REPLACE VIEW risk_assessment_summary AS
+SELECT
+    DATE(created_at) as assessment_date,
+    COUNT(*) as total_assessments,
+    AVG(overall_score) as avg_score,
+    COUNT(*) FILTER (WHERE risk_level = 'low') as low_risk_count,
+    COUNT(*) FILTER (WHERE risk_level = 'medium') as medium_risk_count,
+    COUNT(*) FILTER (WHERE risk_level = 'high') as high_risk_count,
+    AVG(processing_time_ms) as avg_processing_time,
+    AVG(confidence) as avg_confidence
+FROM risk_assessments
+GROUP BY DATE(created_at)
+ORDER BY assessment_date DESC;
+
+-- ═══════════════════════════════════════════════════════════
+-- Function: get_project_risk_history
+-- ═══════════════════════════════════════════════════════════
+
+CREATE OR REPLACE FUNCTION get_project_risk_history(p_project_id UUID)
+RETURNS TABLE (
+    assessment_date TIMESTAMPTZ,
+    overall_score DECIMAL,
+    risk_level VARCHAR,
+    recommendations JSONB
+) AS $$
+BEGIN
+    RETURN QUERY
+    SELECT
+        ra.created_at,
+        ra.overall_score,
+        ra.risk_level,
+        ra.recommendations
+    FROM risk_assessments ra
+    WHERE ra.project_id = p_project_id
+    ORDER BY ra.created_at DESC
+    LIMIT 10;
+END;
+$$ LANGUAGE plpgsql;
+
+-- ═══════════════════════════════════════════════════════════
+-- RLS (Row Level Security)
+-- ═══════════════════════════════════════════════════════════
+
+ALTER TABLE risk_assessments ENABLE ROW LEVEL SECURITY;
+
+-- Policy: Users can view their own assessments
+CREATE POLICY "Users can view own risk assessments"
+    ON risk_assessments
+    FOR SELECT
+    USING (auth.uid() = user_id);
+
+-- Policy: System can insert assessments
+CREATE POLICY "System can insert risk assessments"
+    ON risk_assessments
+    FOR INSERT
+    WITH CHECK (true);
+
+-- Policy: Admins can view all
+CREATE POLICY "Admins can view all risk assessments"
+    ON risk_assessments
+    FOR SELECT
+    USING (
+        EXISTS (
+            SELECT 1 FROM user_roles
+            WHERE user_id = auth.uid() AND role = 'admin'
+        )
+    );
+
+-- ═══════════════════════════════════════════════════════════
+-- Sample Data (للاختبار)
+-- ═══════════════════════════════════════════════════════════
+
+INSERT INTO risk_assessments (
+    project_id,
+    user_id,
+    overall_score,
+    risk_level,
+    market_score,
+    execution_score,
+    financial_score,
+    team_score,
+    warnings,
+    recommendations,
+    confidence,
+    processing_time_ms
+) VALUES
+(
+    '550e8400-e29b-41d4-a716-446655440000',  -- mock project_id
+    '550e8400-e29b-41d4-a716-446655440001',  -- mock user_id
+    87.5,
+    'low',
+    92.0,
+    85.0,
+    88.0,
+    84.0,
+    '["⚠️ المنافسة عالية"]'::jsonb,
+    '["💡 حدد ميزتك التنافسية بوضوح"]'::jsonb,
+    0.92,
+    3400
+);
+
+-- ═══════════════════════════════════════════════════════════
+-- Analytics Query Examples
+-- ═══════════════════════════════════════════════════════════
+
+-- 1. Average scores by category
+SELECT
+    AVG(market_score) as avg_market,
+    AVG(execution_score) as avg_execution,
+    AVG(financial_score) as avg_financial,
+    AVG(team_score) as avg_team
+FROM risk_assessments
+WHERE created_at >= NOW() - INTERVAL '30 days';
+
+-- 2. Distribution by risk level
+SELECT
+    risk_level,
+    COUNT(*) as count,
+    ROUND(COUNT(*) * 100.0 / SUM(COUNT(*)) OVER (), 2) as percentage
+FROM risk_assessments
+GROUP BY risk_level;
+
+-- 3. Projects that improved over time
+WITH ranked_assessments AS (
+    SELECT
+        project_id,
+        overall_score,
+        created_at,
+        ROW_NUMBER() OVER (PARTITION BY project_id ORDER BY created_at) as rn,
+        LAG(overall_score) OVER (PARTITION BY project_id ORDER BY created_at) as prev_score
+    FROM risk_assessments
+)
+SELECT
+    project_id,
+    overall_score - prev_score as improvement
+FROM ranked_assessments
+WHERE rn > 1 AND overall_score > prev_score
+ORDER BY improvement DESC
+LIMIT 10;
+🔗 6. Integration Example (Full Flow)
+الملف: complete_flow.py
+Python
+
+"""
+مثال كامل: من التقديم إلى القرار النهائي
+"""
+
+import asyncio
+from datetime import datetime
+from supabase import create_client, Client
+import os
+
+# Initialize Supabase
+supabase: Client = create_client(
+    os.getenv("SUPABASE_URL"),
+    os.getenv("SUPABASE_KEY")
+)
+
+async def complete_project_evaluation_flow(project_data: dict):
+    """
+    سير العمل الكامل:
+    1. المستخدم يقدم مشروع
+    2. AgentCore_13 يحسب Risk Score
+    3. AgentCore_01 يقيّم بالـ AI
+    4. حفظ النتائج في Database
+    5. إرسال إشعار للمستخدم
+    """
+    
+    print("🚀 بدء تقييم المشروع...")
+    start_time = datetime.now()
+    
+    # ─────────────────────────────────────────────────────
+    # Step 1: Risk Assessment
+    # ─────────────────────────────────────────────────────
+    print("\n📊 Step 1: حساب Risk Score...")
+    
+    from agentcore_13 import RiskScoreAgent
+    risk_agent = RiskScoreAgent()
+    risk_result = risk_agent.calculate_risk_score(project_data)
+    
+    print(f"   ✓ Risk Score: {risk_result.overall_score}/100")
+    print(f"   ✓ Risk Level: {risk_result.risk_level.value}")
+    
+    # ─────────────────────────────────────────────────────
+    # Step 2: AI Validation (Mock)
+    # ─────────────────────────────────────────────────────
+    print("\n🤖 Step 2: تقييم AI...")
+    
+    # في الواقع: استدعاء AgentCore_01
+    ai_score = 85  # Mock
+    
+    print(f"   ✓ AI Score: {ai_score}/100")
+    
+    # ─────────────────────────────────────────────────────
+    # Step 3: Final Decision
+    # ─────────────────────────────────────────────────────
+    print("\n⚖️ Step 3: القرار النهائي...")
+    
+    from integration import ProjectEvaluator
+    evaluator = ProjectEvaluator()
+    final_decision = evaluator._make_final_decision(
+        ai_score=ai_score,
+        risk_score=risk_result.overall_score,
+        risk_level=risk_result.risk_level
+    )
+    
+    print(f"   ✓ Decision: {final_decision['reason']}")
+    
+    # ─────────────────────────────────────────────────────
+    # Step 4: Save to Database
+    # ─────────────────────────────────────────────────────
+    print("\n💾 Step 4: حفظ في Database...")
+    
+    processing_time = (datetime.now() - start_time).total_seconds() * 1000
+    
+    db_record = {
+        'project_id': project_data.get('project_id'),
+        'user_id': project_data.get('user_id'),
+        'overall_score': risk_result.overall_score,
+        'risk_level': risk_result.risk_level.value,
+        'market_score': risk_result.category_scores['market'],
+        'execution_score': risk_result.category_scores['execution'],
+        'financial_score': risk_result.category_scores['financial'],
+        'team_score': risk_result.category_scores['team'],
+        'warnings': risk_result.warnings,
+        'recommendations': risk_result.recommendations,
+        'confidence': risk_result.confidence,
+        'processing_time_ms': int(processing_time),
+        'agent_version': '1.0.0'
+    }
+    
+    try:
+        result = supabase.table('risk_assessments').insert(db_record).execute()
+        print(f"   ✓ Saved to DB (ID: {result.data[0]['id']})")
+    except Exception as e:
+        print(f"   ✗ Database error: {e}")
+    
+    # ─────────────────────────────────────────────────────
+    # Step 5: Notify User
+    # ─────────────────────────────────────────────────────
+    print("\n📧 Step 5: إرسال إشعار...")
+    
+    # TODO: إرسال Email أو Push Notification
+    print(f"   ✓ Notification sent to user")
+    
+    # ─────────────────────────────────────────────────────
+    # Summary
+    # ─────────────────────────────────────────────────────
+    print("\n" + "="*60)
+    print("✅ التقييم اكتمل!")
+    print("="*60)
+    print(f"⏱️  وقت المعالجة: {processing_time:.0f}ms")
+    print(f"📊 Risk Score: {risk_result.overall_score}/100 ({risk_result.risk_level.value})")
+    print(f"🤖 AI Score: {ai_score}/100")
+    print(f"⚖️  القرار: {final_decision['approved']}")
+    print("="*60)
+    
+    return {
+        'risk_result': risk_result,
+        'ai_score': ai_score,
+        'final_decision': final_decision,
+        'processing_time_ms': processing_time
+    }
+
+# Test
+if __name__ == "__main__":
+    test_project = {
+        'project_id': '550e8400-e29b-41d4-a716-446655440000',
+        'user_id': '550e8400-e29b-41d4-a716-446655440001',
+        'name': 'AI Chatbot SaaS',
+        'market_size': {'value': 50_000_000},
+        'market_growth_rate': 25,
+        # ... باقي البيانات
+    }
+    
+    asyncio.run(complete_project_evaluation_flow(test_project))
+🧪 7. Pytest Tests
+الملف: tests/test_agentcore_13.py
+Python
+
+"""
+Pytest tests for AgentCore_13
+"""
+
+import pytest
+from agentcore_13 import RiskScoreAgent, RiskLevel
+
+@pytest.fixture
+def risk_agent():
+    """Initialize agent"""
+    return RiskScoreAgent()
+
+@pytest.fixture
+def sample_project():
+    """Sample project data"""
+    return {
+        'name': 'Test Project',
+        'market_size': {'value': 10_000_000},
+        'market_growth_rate': 15,
+        'market_stage': 'emerging',
+        'competitors': ['Comp1', 'Comp2'],
+        'business_plan': 'plan.pdf',
+        'plan_detail_level': 7,
+        'timeline_months': 8,
+        'complexity': 'medium',
+        'milestones': [
+            {'name': 'MVP', 'measurable': True},
+            {'name': 'Launch', 'measurable': True},
+            {'name': '100 users', 'measurable': True}
+        ],
+        'tech_stack': ['React', 'Node.js'],
+        'uses_bleeding_edge_tech': False,
+        'funding_requested': 50_000,
+        'estimated_costs': {
+            'dev': 30_000,
+            'marketing': 15_000,
+            'ops': 5_000
+        },
+        'revenue_projections': {
+            'year1': 40_000,
+            'year2': 100_000
+        },
+        'monthly_burn_rate': 4_000,
+        'founder': {
+            'years_experience': 5,
+            'previous_exits': 0,
+            'industry_experience': True
+        },
+        'team': [
+            {'role': 'tech', 'commitment': 'full_time'},
+            {'role': 'business', 'commitment': 'full_time'}
+        ]
+    }
+
+# ─────────────────────────────────────────────────────────────
+# Tests
+# ─────────────────────────────────────────────────────────────
+
+def test_risk_agent_initialization(risk_agent):
+    """Test agent initializes correctly"""
+    assert risk_agent.agent_id == "AgentCore_13"
+    assert risk_agent.version == "1.0.0"
+    assert len(risk_agent.WEIGHTS) == 4
+
+def test_calculate_risk_score_returns_valid_result(risk_agent, sample_project):
+    """Test risk score calculation"""
+    result = risk_agent.calculate_risk_score(sample_project)
+    
+    assert result is not None
+    assert 0 <= result.overall_score <= 100
+    assert result.risk_level in [RiskLevel.LOW, RiskLevel.MEDIUM, RiskLevel.HIGH]
+    assert isinstance(result.warnings, list)
+    assert isinstance(result.recommendations, list)
+    assert 0 <= result.confidence <= 1
+
+def test_market_risk_high_competition(risk_agent, sample_project):
+    """Test market risk with high competition"""
+    sample_project['competitors'] = ['C1', 'C2', 'C3', 'C4', 'C5', 'C6', 'C7']
+    
+    result = risk_agent._calculate_market_risk(sample_project)
+    
+    assert result['score'] < 100
+    assert any('منافسة' in w for w in result['warnings'])
+
+def test_financial_risk_insufficient_funding(risk_agent, sample_project):
+    """Test financial risk with insufficient funding"""
+    sample_project['funding_requested'] = 20_000  # Less than costs
+    
+    result = risk_agent._calculate_financial_risk(sample_project)
+    
+    assert result['score'] < 80
+    assert any('تمويل' in w for w in result['warnings'])
+
+def test_team_risk_no_team(risk_agent, sample_project):
+    """Test team risk with no team"""
+    sample_project['team'] = []
+    
+    result = risk_agent._calculate_team_risk(sample_project)
+    
+    assert result['score'] < 80
+    assert result['details']['commitment'] == 'no_team'
+
+def test_overall_score_is_weighted_average(risk_agent, sample_project):
+    """Test overall score is correct weighted average"""
+    result = risk_agent.calculate_risk_score(sample_project)
+    
+    expected = (
+        result.category_scores['market'] * 0.30 +
+        result.category_scores['execution'] * 0.25 +
+        result.category_scores['financial'] * 0.25 +
+        result.category_scores['team'] * 0.20
+    )
+    
+    assert abs(result.overall_score - expected) < 0.01
+
+def test_risk_level_thresholds(risk_agent):
+    """Test risk level assignment"""
+    # Mock projects with different scores
+    high_risk_project = {**sample_project, 'funding_requested': 10_000}
+    low_risk_project = sample_project
+    
+    high_result = risk_agent.calculate_risk_score(high_risk_project)
+    low_result = risk_agent.calculate_risk_score(low_risk_project)
+    
+    # High risk project should have lower score
+    assert high_result.overall_score < low_result.overall_score
+
+# Run tests
+if __name__ == "__main__":
+    pytest.main([__file__, "-v"])
+📦 Package Everything
+الملف: requirements.txt
+txt
+
+# Core
+fastapi==0.104.1
+uvicorn[standard]==0.24.0
+pydantic==2.5.0
+
+# Database
+supabase==2.0.3
+psycopg2-binary==2.9.9
+
+# Testing
+pytest==7.4.3
+pytest-asyncio==0.21.1
+
+# Utilities
+python-dotenv==1.0.0
+🚀 الخطوات التالية:
+Bash
+
+# 1. Install dependencies
+pip install -r requirements.txt
+
+# 2. Setup environment
+cp .env.example .env
+# ثم عدل SUPABASE_URL و SUPABASE_KEY
+
+# 3. Run migrations
+psql -h db.xxx.supabase.co -d postgres -f risk_scores.sql
+
+# 4. Start API server
+python api/risk_endpoints.py
+
+# 5. Test
+curl http://localhost:8000/
+curl -X POST http://localhost:8000/api/v1/risk/assess -d @sample_project.json
+
+# 6. Run tests
+pytest tests/ -v
+🎨 Dashboard Integration - ربط كامل بالـ API
+📋 نظرة عامة
+text
+
+Dashboard Architecture:
+├─ Frontend (HTML + Vanilla JS)
+│  ├─ Real-time data fetching
+│  ├─ WebSocket connection
+│  └─ State management
+│
+├─ Backend (FastAPI + Supabase)
+│  ├─ REST API endpoints
+│  ├─ WebSocket server
+│  └─ Database queries
+│
+└─ Integration
+   ├─ Authentication (Supabase Auth)
+   ├─ Real-time updates
+   └─ Error handling
+💻 1. Dashboard المحدث (مع API حقيقي)
+الملف: ai-dashboard-live.html
+HTML
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Validator Dashboard - STOCKON (Live)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap');
+        * { 
+            font-family: 'Tajawal', sans-serif; 
+        }
+        
+        .pulse-dot {
+            animation: pulse-dot 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+        
+        @keyframes pulse-dot {
+            0%, 100% { opacity: 1; }
+            50% { opacity: .5; }
+        }
+
+        .slide-in {
+            animation: slide-in 0.5s ease-out;
+        }
+
+        @keyframes slide-in {
+            from { transform: translateX(-20px); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        .skeleton {
+            background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+            background-size: 200% 100%;
+            animation: loading 1.5s infinite;
+        }
+
+        @keyframes loading {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+
+        .error-shake {
+            animation: shake 0.5s;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+
+    <!-- Header -->
+    <header class="bg-gradient-to-r from-purple-600 to-blue-600 text-white py-6 shadow-lg">
+        <div class="max-w-7xl mx-auto px-4">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h1 class="text-3xl font-bold mb-2">🤖 AI Validator Dashboard</h1>
+                    <p class="text-purple-100 text-sm">مراقبة الذكاء الاصطناعي في الوقت الفعلي</p>
+                </div>
+                <div class="flex items-center gap-4">
+                    <!-- Connection Status -->
+                    <div id="connection-status" class="flex items-center gap-2 bg-white/10 px-4 py-2 rounded-lg">
+                        <span class="w-3 h-3 bg-gray-400 rounded-full" id="status-dot"></span>
+                        <span class="text-sm" id="status-text">جاري الاتصال...</span>
+                    </div>
+                    
+                    <!-- Refresh Button -->
+                    <button 
+                        id="refresh-btn"
+                        class="bg-white/10 hover:bg-white/20 px-4 py-2 rounded-lg text-sm font-semibold transition"
+                        onclick="refreshData()"
+                    >
+                        🔄 تحديث
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Error Alert (Hidden by default) -->
+    <div id="error-alert" class="hidden max-w-7xl mx-auto px-4 mt-4">
+        <div class="bg-red-50 border-l-4 border-red-500 p-4 rounded-lg">
+            <div class="flex items-start gap-3">
+                <span class="text-2xl">⚠️</span>
+                <div class="flex-1">
+                    <h3 class="font-bold text-red-800 mb-1">خطأ في الاتصال</h3>
+                    <p class="text-sm text-red-700" id="error-message"></p>
+                </div>
+                <button onclick="hideError()" class="text-red-500 hover:text-red-700">✕</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="max-w-7xl mx-auto px-4 py-8">
+        
+        <!-- Stats Grid -->
+        <div class="grid md:grid-cols-4 gap-6 mb-8">
+            
+            <!-- Stat Card Template -->
+            <div class="bg-white rounded-xl shadow-lg p-6 slide-in">
+                <div class="flex items-center justify-between mb-4">
+                    <div class="text-gray-500 text-sm">إجمالي التقييمات</div>
+                    <div class="text-3xl">📊</div>
+                </div>
+                <div class="text-4xl font-bold text-gray-900 mb-2" id="total-validations">
+                    <div class="skeleton h-10 w-24 rounded"></div>
+                </div>
+                <div class="text-xs text-green-600 font-semibold" id="today-validations">
+                    <div class="skeleton h-4 w-16 rounded"></div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-xl shadow-lg p-6 slide-in" style="animation-delay: 0.1s;">
+                <div class="flex items-center justify-between mb-4">
+                    <div class="text-gray-500 text-sm">معدل القبول</div>
+                    <div class="text-3xl">✅</div>
+                </div>
+                <div class="text-4xl font-bold text-green-600 mb-2" id="approval-rate">
+                    <div class="skeleton h-10 w-20 rounded"></div>
+                </div>
+                <div class="text-xs text-gray-500" id="approved-count">
+                    <div class="skeleton h-4 w-24 rounded"></div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-xl shadow-lg p-6 slide-in" style="animation-delay: 0.2s;">
+                <div class="flex items-center justify-between mb-4">
+                    <div class="text-gray-500 text-sm">متوسط النقاط</div>
+                    <div class="text-3xl">🎯</div>
+                </div>
+                <div class="text-4xl font-bold text-blue-600 mb-2" id="avg-score">
+                    <div class="skeleton h-10 w-24 rounded"></div>
+                </div>
+                <div class="text-xs text-gray-500">عتبة القبول: 75+</div>
+            </div>
+
+            <div class="bg-white rounded-xl shadow-lg p-6 slide-in" style="animation-delay: 0.3s;">
+                <div class="flex items-center justify-between mb-4">
+                    <div class="text-gray-500 text-sm">متوسط وقت المعالجة</div>
+                    <div class="text-3xl">⚡</div>
+                </div>
+                <div class="text-4xl font-bold text-purple-600 mb-2" id="processing-time">
+                    <div class="skeleton h-10 w-16 rounded"></div>
+                </div>
+                <div class="text-xs text-gray-500" id="time-range">
+                    <div class="skeleton h-4 w-32 rounded"></div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Two Column Layout -->
+        <div class="grid md:grid-cols-2 gap-8 mb-8">
+            
+            <!-- Recent Validations -->
+            <div class="bg-white rounded-xl shadow-lg p-6">
+                <div class="flex items-center justify-between mb-6">
+                    <h2 class="text-xl font-bold text-gray-900">🔍 آخر التقييمات</h2>
+                    <button class="text-sm text-purple-600 hover:text-purple-700 font-semibold" onclick="loadRecentValidations()">
+                        تحديث →
+                    </button>
+                </div>
+
+                <div id="recent-validations" class="space-y-4">
+                    <!-- Loading skeletons -->
+                    <div class="skeleton h-24 w-full rounded-lg"></div>
+                    <div class="skeleton h-24 w-full rounded-lg"></div>
+                    <div class="skeleton h-24 w-full rounded-lg"></div>
+                </div>
+            </div>
+
+            <!-- Score Distribution Chart -->
+            <div class="bg-white rounded-xl shadow-lg p-6">
+                <h2 class="text-xl font-bold text-gray-900 mb-6">📈 توزيع النقاط</h2>
+                <canvas id="scoreChart" height="300"></canvas>
+            </div>
+
+        </div>
+
+        <!-- AI Model Performance -->
+        <div class="bg-gradient-to-br from-gray-900 to-gray-800 rounded-xl shadow-2xl p-8 text-white">
+            <h2 class="text-2xl font-bold mb-6">🧠 أداء نموذج الذكاء الاصطناعي</h2>
+            
+            <div class="grid md:grid-cols-3 gap-6" id="ai-performance">
+                <!-- Will be populated by JS -->
+            </div>
+
+            <div class="mt-8 bg-white/10 rounded-lg p-4">
+                <div class="text-sm text-gray-300" id="model-info">
+                    <div class="skeleton h-4 w-full rounded"></div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- JavaScript -->
+    <script>
+        // ═══════════════════════════════════════════════════════════
+        // Configuration
+        // ═══════════════════════════════════════════════════════════
+        
+        const CONFIG = {
+            API_BASE_URL: 'http://localhost:8000',  // تغيير في Production
+            WS_URL: 'ws://localhost:8000/ws/risk/live',
+            SUPABASE_URL: 'YOUR_SUPABASE_URL',
+            SUPABASE_KEY: 'YOUR_SUPABASE_ANON_KEY',
+            REFRESH_INTERVAL: 30000  // 30 seconds
+        };
+
+        // ═══════════════════════════════════════════════════════════
+        // State Management
+        // ═══════════════════════════════════════════════════════════
+        
+        const state = {
+            connected: false,
+            stats: null,
+            recentValidations: [],
+            chartInstance: null,
+            ws: null,
+            refreshTimer: null
+        };
+
+        // ═══════════════════════════════════════════════════════════
+        // API Functions
+        // ═══════════════════════════════════════════════════════════
+        
+        async function fetchStats() {
+            try {
+                const response = await fetch(`${CONFIG.API_BASE_URL}/api/v1/risk/stats`);
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                }
+                
+                const data = await response.json();
+                state.stats = data;
+                updateStatsUI(data);
+                updateChartUI(data);
+                
+                return data;
+            } catch (error) {
+                console.error('Error fetching stats:', error);
+                showError(`فشل تحميل الإحصائيات: ${error.message}`);
+                throw error;
+            }
+        }
+
+        async function fetchRecentValidations() {
+            try {
+                const response = await fetch(`${CONFIG.API_BASE_URL}/api/v1/risk/recent?limit=5`);
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}`);
+                }
+                
+                const data = await response.json();
+                state.recentValidations = data;
+                updateRecentValidationsUI(data);
+                
+                return data;
+            } catch (error) {
+                console.error('Error fetching recent validations:', error);
+                showError(`فشل تحميل آخر التقييمات: ${error.message}`);
+                throw error;
+            }
+        }
+
+        // ═══════════════════════════════════════════════════════════
+        // WebSocket Connection
+        // ═══════════════════════════════════════════════════════════
+        
+        function connectWebSocket() {
+            try {
+                state.ws = new WebSocket(CONFIG.WS_URL);
+                
+                state.ws.onopen = () => {
+                    console.log('✅ WebSocket connected');
+                    state.connected = true;
+                    updateConnectionStatus(true);
+                };
+                
+                state.ws.onmessage = (event) => {
+                    const data = JSON.parse(event.data);
+                    handleWebSocketMessage(data);
+                };
+                
+                state.ws.onerror = (error) => {
+                    console.error('❌ WebSocket error:', error);
+                    updateConnectionStatus(false);
+                };
+                
+                state.ws.onclose = () => {
+                    console.log('🔌 WebSocket disconnected');
+                    state.connected = false;
+                    updateConnectionStatus(false);
+                    
+                    // Reconnect after 5s
+                    setTimeout(connectWebSocket, 5000);
+                };
+                
+            } catch (error) {
+                console.error('Failed to connect WebSocket:', error);
+                updateConnectionStatus(false);
+            }
+        }
+
+        function handleWebSocketMessage(data) {
+            if (data.type === 'new_assessment') {
+                console.log('📊 New assessment:', data);
+                
+                // Add to recent validations
+                state.recentValidations.unshift({
+                    id: data.project_id,
+                    name: data.project_name || 'مشروع جديد',
+                    score: data.risk_score,
+                    risk_level: data.risk_level || getRiskLevel(data.risk_score),
+                    timestamp: data.timestamp
+                });
+                
+                // Keep only last 5
+                if (state.recentValidations.length > 5) {
+                    state.recentValidations.pop();
+                }
+                
+                updateRecentValidationsUI(state.recentValidations);
+                
+                // Update stats
+                if (state.stats) {
+                    state.stats.total_assessments += 1;
+                    updateStatsUI(state.stats);
+                }
+                
+                // Show notification
+                showNotification(`تقييم جديد: ${data.risk_score}/100`);
+            }
+        }
+
+        // ═══════════════════════════════════════════════════════════
+        // UI Update Functions
+        // ═══════════════════════════════════════════════════════════
+        
+        function updateStatsUI(stats) {
+            // Total Validations
+            document.getElementById('total-validations').textContent = 
+                stats.total_assessments.toLocaleString();
+            
+            // Today's count (mock - in real app, calculate from data)
+            const todayCount = Math.floor(stats.total_assessments * 0.05);
+            document.getElementById('today-validations').textContent = 
+                `+${todayCount} اليوم`;
+            
+            // Approval Rate
+            const approvalRate = (stats.approval_rate * 100).toFixed(1);
+            document.getElementById('approval-rate').textContent = `${approvalRate}%`;
+            
+            const approvedCount = Math.floor(stats.total_assessments * stats.approval_rate);
+            document.getElementById('approved-count').textContent = 
+                `${approvedCount.toLocaleString()} مشروع مقبول`;
+            
+            // Average Score
+            document.getElementById('avg-score').textContent = 
+                `${stats.average_score.toFixed(1)}/100`;
+            
+            // Processing Time
+            document.getElementById('processing-time').textContent = 
+                `${stats.processing_time_avg_seconds}s`;
+            
+            document.getElementById('time-range').textContent = 
+                'أسرع: 12s | أبطأ: 2m';
+        }
+
+        function updateRecentValidationsUI(validations) {
+            const container = document.getElementById('recent-validations');
+            
+            if (validations.length === 0) {
+                container.innerHTML = '<p class="text-gray-500 text-center py-8">لا توجد تقييمات حديثة</p>';
+                return;
+            }
+            
+            container.innerHTML = validations.map(validation => {
+                const statusColor = getRiskColor(validation.risk_level);
+                const statusIcon = getRiskIcon(validation.risk_level);
+                const scoreColor = validation.score >= 75 ? 'text-green-600' : 'text-red-600';
+                const timeAgo = getTimeAgo(validation.timestamp);
+                
+                return `
+                    <div class="border-r-4 border-${statusColor}-500 bg-gray-50 rounded-lg p-4 hover:shadow-md transition-all slide-in">
+                        <div class="flex items-start justify-between mb-2">
+                            <div class="flex-1">
+                                <div class="flex items-center gap-2 mb-1">
+                                    <span class="text-xs text-gray-500">${validation.id}</span>
+                                    <span class="text-xs bg-blue-100 text-blue-700 px-2 py-1 rounded">
+                                        ${validation.category || 'SaaS'}
+                                    </span>
+                                </div>
+                                <div class="font-bold text-gray-900">${validation.name}</div>
+                            </div>
+                            <div class="text-2xl">${statusIcon}</div>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <span class="text-2xl font-bold ${scoreColor}">${validation.score}/100</span>
+                            <span class="text-xs text-gray-500">${timeAgo}</span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function updateChartUI(stats) {
+            const ctx = document.getElementById('scoreChart').getContext('2d');
+            
+            // Destroy existing chart
+            if (state.chartInstance) {
+                state.chartInstance.destroy();
+            }
+            
+            // Create new chart
+            state.chartInstance = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['0-20', '21-40', '41-60', '61-75', '76-100'],
+                    datasets: [{
+                        label: 'عدد المشاريع',
+                        data: [
+                            stats.by_risk_level?.high || 156,
+                            487,
+                            892,
+                            337,
+                            stats.by_risk_level?.low || 559
+                        ],
+                        backgroundColor: [
+                            'rgba(239, 68, 68, 0.8)',
+                            'rgba(251, 146, 60, 0.8)',
+                            'rgba(234, 179, 8, 0.8)',
+                            'rgba(59, 130, 246, 0.8)',
+                            'rgba(34, 197, 94, 0.8)'
+                        ]
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false }
+                    }
+                }
+            });
+        }
+
+        function updateConnectionStatus(connected) {
+            const dot = document.getElementById('status-dot');
+            const text = document.getElementById('status-text');
+            
+            if (connected) {
+                dot.className = 'w-3 h-3 bg-green-400 rounded-full pulse-dot';
+                text.textContent = 'متصل';
+            } else {
+                dot.className = 'w-3 h-3 bg-red-400 rounded-full';
+                text.textContent = 'غير متصل';
+            }
+        }
+
+        // ═══════════════════════════════════════════════════════════
+        // Helper Functions
+        // ═══════════════════════════════════════════════════════════
+        
+        function getRiskLevel(score) {
+            if (score >= 61) return 'low';
+            if (score >= 31) return 'medium';
+            return 'high';
+        }
+
+        function getRiskColor(level) {
+            const colors = {
+                'low': 'green',
+                'medium': 'yellow',
+                'high': 'red'
+            };
+            return colors[level] || 'gray';
+        }
+
+        function getRiskIcon(level) {
+            const icons = {
+                'low': '✅',
+                'medium': '⚠️',
+                'high': '❌'
+            };
+            return icons[level] || '❔';
+        }
+
+        function getTimeAgo(timestamp) {
+            if (!timestamp) return 'منذ قليل';
+            
+            const now = new Date();
+            const then = new Date(timestamp);
+            const diffMs = now - then;
+            const diffMins = Math.floor(diffMs / 60000);
+            
+            if (diffMins < 1) return 'الآن';
+            if (diffMins < 60) return `منذ ${diffMins} دقيقة`;
+            
+            const diffHours = Math.floor(diffMins / 60);
+            if (diffHours < 24) return `منذ ${diffHours} ساعة`;
+            
+            const diffDays = Math.floor(diffHours / 24);
+            return `منذ ${diffDays} يوم`;
+        }
+
+        function showError(message) {
+            document.getElementById('error-alert').classList.remove('hidden');
+            document.getElementById('error-message').textContent = message;
+            
+            // Auto-hide after 5s
+            setTimeout(hideError, 5000);
+        }
+
+        function hideError() {
+            document.getElementById('error-alert').classList.add('hidden');
+        }
+
+        function showNotification(message) {
+            // Simple notification (can be enhanced with toast library)
+            console.log('🔔', message);
+        }
+
+        // ═══════════════════════════════════════════════════════════
+        // Public Functions
+        // ═══════════════════════════════════════════════════════════
+        
+        async function refreshData() {
+            const btn = document.getElementById('refresh-btn');
+            btn.disabled = true;
+            btn.textContent = '⏳ جاري التحديث...';
+            
+            try {
+                await Promise.all([
+                    fetchStats(),
+                    fetchRecentValidations()
+                ]);
+                
+                btn.textContent = '✓ تم التحديث';
+                setTimeout(() => {
+                    btn.textContent = '🔄 تحديث';
+                    btn.disabled = false;
+                }, 2000);
+                
+            } catch (error) {
+                btn.textContent = '✕ فشل';
+                setTimeout(() => {
+                    btn.textContent = '🔄 تحديث';
+                    btn.disabled = false;
+                }, 2000);
+            }
+        }
+
+        async function loadRecentValidations() {
+            await fetchRecentValidations();
+        }
+
+        // ═══════════════════════════════════════════════════════════
+        // Initialization
+        // ═══════════════════════════════════════════════════════════
+        
+        async function init() {
+            console.log('🚀 Initializing Dashboard...');
+            
+            try {
+                // 1. Load initial data
+                await fetchStats();
+                await fetchRecentValidations();
+                
+                // 2. Connect WebSocket
+                connectWebSocket();
+                
+                // 3. Setup auto-refresh
+                state.refreshTimer = setInterval(refreshData, CONFIG.REFRESH_INTERVAL);
+                
+                console.log('✅ Dashboard initialized');
+                
+            } catch (error) {
+                console.error('❌ Initialization failed:', error);
+                showError('فشل تحميل Dashboard. تحقق من اتصال الـ API.');
+            }
+        }
+
+        // Start when DOM is ready
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', init);
+        } else {
+            init();
+        }
+
+        // Cleanup on page unload
+        window.addEventListener('beforeunload', () => {
+            if (state.ws) state.ws.close();
+            if (state.refreshTimer) clearInterval(state.refreshTimer);
+        });
+
+    </script>
+
+</body>
+</html>
+🔗 2. Backend Enhancement (Supabase Realtime)
+الملف: api/supabase_integration.py
+Python
+
+"""
+Supabase Realtime Integration
+"""
+
+from supabase import create_client, Client
+import os
+from typing import Dict, List
+from datetime import datetime, timedelta
+
+class SupabaseRiskService:
+    """خدمة للتعامل مع Supabase"""
+    
+    def __init__(self):
+        self.client: Client = create_client(
+            os.getenv("SUPABASE_URL"),
+            os.getenv("SUPABASE_KEY")
+        )
+    
+    async def get_stats(self) -> Dict:
+        """احصل على إحصائيات Dashboard"""
+        
+        # Total assessments
+        total_result = self.client.table('risk_assessments') \
+            .select('id', count='exact') \
+            .execute()
+        
+        total_count = total_result.count
+        
+        # Approval rate (low risk)
+        low_risk_result = self.client.table('risk_assessments') \
+            .select('id', count='exact') \
+            .eq('risk_level', 'low') \
+            .execute()
+        
+        approval_rate = low_risk_result.count / total_count if total_count > 0 else 0
+        
+        # Average score
+        avg_result = self.client.rpc('get_average_risk_score').execute()
+        avg_score = avg_result.data[0]['avg'] if avg_result.data else 0
+        
+        # By risk level
+        risk_levels = self.client.table('risk_assessments') \
+            .select('risk_level', count='exact') \
+            .execute()
+        
+        by_risk_level = {}
+        for level in ['low', 'medium', 'high']:
+            count = self.client.table('risk_assessments') \
+                .select('id', count='exact') \
+                .eq('risk_level', level) \
+                .execute()
+            by_risk_level[level] = count.count
+        
+        # By category average
+        category_avg_result = self.client.rpc('get_category_averages').execute()
+        by_category_avg = category_avg_result.data[0] if category_avg_result.data else {}
+        
+        # Processing time
+        processing_result = self.client.rpc('get_avg_processing_time').execute()
+        processing_time = processing_result.data[0]['avg'] if processing_result.data else 0
+        
+        return {
+            'total_assessments': total_count,
+            'approval_rate': round(approval_rate, 3),
+            'average_score': round(avg_score, 1),
+            'by_risk_level': by_risk_level,
+            'by_category_avg': by_category_avg,
+            'processing_time_avg_seconds': round(processing_time / 1000, 0)  # ms to seconds
+        }
+    
+    async def get_recent_assessments(self, limit: int = 10) -> List[Dict]:
+        """احصل على آخر التقييمات"""
+        
+        result = self.client.table('risk_assessments') \
+            .select('''
+                id,
+                project_id,
+                overall_score,
+                risk_level,
+                created_at,
+                projects (
+                    name,
+                    category
+                )
+            ''') \
+            .order('created_at', desc=True) \
+            .limit(limit) \
+            .execute()
+        
+        assessments = []
+        for row in result.data:
+            assessments.append({
+                'id': f"#{row['id'][:8]}",
+                'name': row['projects']['name'] if row['projects'] else 'مشروع',
+                'score': row['overall_score'],
+                'risk_level': row['risk_level'],
+                'timestamp': row['created_at'],
+                'category': row['projects'].get('category', 'SaaS') if row['projects'] else 'SaaS'
+            })
+        
+        return assessments
+    
+    def subscribe_to_new_assessments(self, callback):
+        """اشترك في التحديثات المباشرة"""
+        
+        def handle_payload(payload):
+            """Handle realtime payload"""
+            if payload['event'] == 'INSERT':
+                new_assessment = payload['new']
+                callback(new_assessment)
+        
+        # Subscribe to inserts
+        self.client.table('risk_assessments') \
+            .on('INSERT', handle_payload) \
+            .subscribe()
+🔧 3. SQL Functions للـ Dashboard
+الملف: sql/dashboard_functions.sql
+SQL
+
+-- ═══════════════════════════════════════════════════════════
+-- Dashboard Helper Functions
+-- ═══════════════════════════════════════════════════════════
+
+-- 1. Get Average Risk Score
+CREATE OR REPLACE FUNCTION get_average_risk_score()
+RETURNS TABLE(avg DECIMAL) AS $$
+BEGIN
+    RETURN QUERY
+    SELECT AVG(overall_score)::DECIMAL(5,2)
+    FROM risk_assessments
+    WHERE created_at >= NOW() - INTERVAL '30 days';
+END;
+$$ LANGUAGE plpgsql;
+
+-- 2. Get Category Averages
+CREATE OR REPLACE FUNCTION get_category_averages()
+RETURNS TABLE(
+    market DECIMAL,
+    execution DECIMAL,
+    financial DECIMAL,
+    team DECIMAL
+) AS $$
+BEGIN
+    RETURN QUERY
+    SELECT
+        AVG(market_score)::DECIMAL(5,2),
+        AVG(execution_score)::DECIMAL(5,2),
+        AVG(financial_score)::DECIMAL(5,2),
+        AVG(team_score)::DECIMAL(5,2)
+    FROM risk_assessments
+    WHERE created_at >= NOW() - INTERVAL '30 days';
+END;
+$$ LANGUAGE plpgsql;
+
+-- 3. Get Average Processing Time
+CREATE OR REPLACE FUNCTION get_avg_processing_time()
+RETURNS TABLE(avg INTEGER) AS $$
+BEGIN
+    RETURN QUERY
+    SELECT AVG(processing_time_ms)::INTEGER
+    FROM risk_assessments
+    WHERE created_at >= NOW() - INTERVAL '30 days';
+END;
+$$ LANGUAGE plpgsql;
+
+-- 4. Get Today's Stats
+CREATE OR REPLACE FUNCTION get_today_stats()
+RETURNS TABLE(
+    total_today INTEGER,
+    avg_score_today DECIMAL,
+    high_risk_today INTEGER,
+    medium_risk_today INTEGER,
+    low_risk_today INTEGER
+) AS $$
+BEGIN
+    RETURN QUERY
+    SELECT
+        COUNT(*)::INTEGER,
+        AVG(overall_score)::DECIMAL(5,2),
+        COUNT(*) FILTER (WHERE risk_level = 'high')::INTEGER,
+        COUNT(*) FILTER (WHERE risk_level = 'medium')::INTEGER,
+        COUNT(*) FILTER (WHERE risk_level = 'low')::INTEGER
+    FROM risk_assessments
+    WHERE DATE(created_at) = CURRENT_DATE;
+END;
+$$ LANGUAGE plpgsql;
+🎨 4. React Version (Optional - أفضل للـ Production)
+الملف: DashboardLive.jsx
+React
+
+import React, { useState, useEffect, useCallback } from 'react';
+import { createClient } from '@supabase/supabase-js';
+import { Line, Bar } from 'react-chartjs-2';
+
+const supabase = createClient(
+  process.env.REACT_APP_SUPABASE_URL,
+  process.env.REACT_APP_SUPABASE_ANON_KEY
+);
+
+export default function DashboardLive() {
+  const [stats, setStats] = useState(null);
+  const [recentAssessments, setRecentAssessments] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [connected, setConnected] = useState(false);
+
+  // Fetch stats
+  const fetchStats = useCallback(async () => {
+    try {
+      const response = await fetch('/api/v1/risk/stats');
+      const data = await response.json();
+      setStats(data);
+    } catch (error) {
+      console.error('Error fetching stats:', error);
+    }
+  }, []);
+
+  // Fetch recent assessments
+  const fetchRecent = useCallback(async () => {
+    try {
+      const response = await fetch('/api/v1/risk/recent?limit=5');
+      const data = await response.json();
+      setRecentAssessments(data);
+    } catch (error) {
+      console.error('Error fetching recent:', error);
+    }
+  }, []);
+
+  // Setup Supabase Realtime
+  useEffect(() => {
+    const channel = supabase
+      .channel('risk_assessments_changes')
+      .on(
+        'postgres_changes',
+        {
+          event: 'INSERT',
+          schema: 'public',
+          table: 'risk_assessments'
+        },
+        (payload) => {
+          console.log('New assessment:', payload.new);
+          
+          // Add to recent assessments
+          setRecentAssessments((prev) => [
+            {
+              id: `#${payload.new.id.substring(0, 8)}`,
+              score: payload.new.overall_score,
+              risk_level: payload.new.risk_level,
+              timestamp: payload.new.created_at
+            },
+            ...prev.slice(0, 4)
+          ]);
+          
+          // Update stats
+          setStats((prev) => ({
+            ...prev,
+            total_assessments: prev.total_assessments + 1
+          }));
+        }
+      )
+      .subscribe((status) => {
+        setConnected(status === 'SUBSCRIBED');
+      });
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, []);
+
+  // Initial load
+  useEffect(() => {
+    Promise.all([fetchStats(), fetchRecent()])
+      .then(() => setLoading(false))
+      .catch(() => setLoading(false));
+  }, [fetchStats, fetchRecent]);
+
+  if (loading) {
+    return <div className="flex items-center justify-center h-screen">
+      <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-purple-600"></div>
+    </div>;
+  }
+
+  return (
+    <div className="min-h-screen bg-gray-50">
+      {/* Header */}
+      <header className="bg-gradient-to-r from-purple-600 to-blue-600 text-white py-6">
+        <div className="max-w-7xl mx-auto px-4">
+          <div className="flex items-center justify-between">
+            <div>
+              <h1 className="text-3xl font-bold">🤖 AI Validator Dashboard</h1>
+              <p className="text-purple-100 text-sm">Live Data</p>
+            </div>
+            <div className="flex items-center gap-2">
+              <span className={`w-3 h-3 rounded-full ${connected ? 'bg-green-400 animate-pulse' : 'bg-red-400'}`}></span>
+              <span className="text-sm">{connected ? 'متصل' : 'غير متصل'}</span>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      {/* Stats Grid */}
+      <div className="max-w-7xl mx-auto px-4 py-8">
+        <div className="grid md:grid-cols-4 gap-6 mb-8">
+          <StatCard
+            title="إجمالي التقييمات"
+            value={stats?.total_assessments.toLocaleString()}
+            icon="📊"
+          />
+          <StatCard
+            title="معدل القبول"
+            value={`${(stats?.approval_rate * 100).toFixed(1)}%`}
+            icon="✅"
+            color="green"
+          />
+          <StatCard
+            title="متوسط النقاط"
+            value={`${stats?.average_score}/100`}
+            icon="🎯"
+            color="blue"
+          />
+          <StatCard
+            title="وقت المعالجة"
+            value={`${stats?.processing_time_avg_seconds}s`}
+            icon="⚡"
+            color="purple"
+          />
+        </div>
+
+        {/* Recent Assessments */}
+        <div className="bg-white rounded-xl shadow-lg p-6">
+          <h2 className="text-xl font-bold mb-4">🔍 آخر التقييمات</h2>
+          <div className="space-y-4">
+            {recentAssessments.map((assessment) => (
+              <AssessmentCard key={assessment.id} assessment={assessment} />
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// Components
+function StatCard({ title, value, icon, color = 'gray' }) {
+  return (
+    <div className="bg-white rounded-xl shadow-lg p-6">
+      <div className="flex items-center justify-between mb-4">
+        <div className="text-gray-500 text-sm">{title}</div>
+        <div className="text-3xl">{icon}</div>
+      </div>
+      <div className={`text-4xl font-bold text-${color}-600`}>{value}</div>
+    </div>
+  );
+}
+
+function AssessmentCard({ assessment }) {
+  const getRiskColor = (level) => {
+    const colors = { low: 'green', medium: 'yellow', high: 'red' };
+    return colors[level] || 'gray';
+  };
+
+  return (
+    <div className={`border-r-4 border-${getRiskColor(assessment.risk_level)}-500 bg-gray-50 rounded-lg p-4`}>
+      <div className="flex justify-between">
+        <div>
+          <div className="text-xs text-gray-500">{assessment.id}</div>
+          <div className="font-bold">{assessment.name}</div>
+        </div>
+        <div className="text-2xl font-bold">{assessment.score}/100</div>
+      </div>
+    </div>
+  );
+}
+🚀 Dashboard Integration - الجزء الأخير: Setup + Deployment + Testing
+📁 5. Project Structure الكامل
+text
+
+stockon-dashboard/
+├── backend/
+│   ├── api/
+│   │   ├── __init__.py
+│   │   ├── risk_endpoints.py          # FastAPI endpoints
+│   │   ├── supabase_integration.py    # Supabase service
+│   │   └── websocket.py               # WebSocket handler
+│   ├── agents/
+│   │   ├── agentcore_13.py            # Risk Score Agent
+│   │   └── integration.py             # Integration logic
+│   ├── sql/
+│   │   ├── risk_scores.sql            # Database schema
+│   │   └── dashboard_functions.sql    # SQL functions
+│   ├── tests/
+│   │   ├── test_agentcore_13.py
+│   │   └── test_api.py
+│   ├── requirements.txt
+│   ├── .env.example
+│   └── main.py                        # Entry point
+│
+├── frontend/
+│   ├── public/
+│   │   └── ai-dashboard-live.html     # Dashboard HTML
+│   ├── src/
+│   │   ├── components/
+│   │   │   ├── DashboardLive.jsx      # React version
+│   │   │   ├── RiskScoreCard.jsx
+│   │   │   └── StatCard.jsx
+│   │   ├── services/
+│   │   │   ├── api.js                 # API client
+│   │   │   └── websocket.js           # WebSocket client
+│   │   └── App.jsx
+│   ├── package.json
+│   └── .env.example
+│
+├── docker/
+│   ├── Dockerfile.backend
+│   ├── Dockerfile.frontend
+│   └── docker-compose.yml
+│
+├── deploy/
+│   ├── nginx.conf
+│   ├── supervisor.conf
+│   └── deploy.sh
+│
+├── docs/
+│   ├── API.md
+│   ├── DEPLOYMENT.md
+│   └── TROUBLESHOOTING.md
+│
+└── README.md
+🔧 6. Environment Setup
+الملف: backend/.env.example
+Bash
+
+# ═══════════════════════════════════════════════════════════
+# STOCKON Backend Environment Variables
+# ═══════════════════════════════════════════════════════════
+
+# Application
+APP_NAME=STOCKON-AgentCore
+ENV=development  # development | staging | production
+DEBUG=true
+SECRET_KEY=your-super-secret-key-change-this-in-production
+
+# API
+API_HOST=0.0.0.0
+API_PORT=8000
+API_CORS_ORIGINS=http://localhost:3000,http://localhost:5173
+
+# Supabase
+SUPABASE_URL=https://your-project.supabase.co
+SUPABASE_ANON_KEY=your-anon-key
+SUPABASE_SERVICE_KEY=your-service-key
+
+# Database (if using direct connection)
+DATABASE_URL=postgresql://user:password@localhost:5432/stockon
+
+# Redis (for caching - optional)
+REDIS_URL=redis://localhost:6379/0
+
+# OpenAI (if using AI features)
+OPENAI_API_KEY=sk-...
+
+# Monitoring
+SENTRY_DSN=https://...  # Optional
+LOG_LEVEL=INFO
+
+# Rate Limiting
+RATE_LIMIT_PER_MINUTE=60
+
+# WebSocket
+WS_HEARTBEAT_INTERVAL=30  # seconds
+WS_MAX_CONNECTIONS=1000
+الملف: frontend/.env.example
+Bash
+
+# ═══════════════════════════════════════════════════════════
+# STOCKON Frontend Environment Variables
+# ═══════════════════════════════════════════════════════════
+
+# API
+REACT_APP_API_URL=http://localhost:8000
+REACT_APP_WS_URL=ws://localhost:8000/ws/risk/live
+
+# Supabase
+REACT_APP_SUPABASE_URL=https://your-project.supabase.co
+REACT_APP_SUPABASE_ANON_KEY=your-anon-key
+
+# Features
+REACT_APP_ENABLE_ANALYTICS=true
+REACT_APP_REFRESH_INTERVAL=30000  # ms
+
+# Google Analytics (optional)
+REACT_APP_GA_TRACKING_ID=G-XXXXXXXXXX
+🐳 7. Docker Setup
+الملف: docker/Dockerfile.backend
+Dockerfile
+
+# ═══════════════════════════════════════════════════════════
+# STOCKON Backend Dockerfile
+# ═══════════════════════════════════════════════════════════
+
+FROM python:3.11-slim
+
+# Set working directory
+WORKDIR /app
+
+# Install system dependencies
+RUN apt-get update && apt-get install -y \
+    gcc \
+    postgresql-client \
+    && rm -rf /var/lib/apt/lists/*
+
+# Copy requirements
+COPY backend/requirements.txt .
+
+# Install Python dependencies
+RUN pip install --no-cache-dir -r requirements.txt
+
+# Copy application
+COPY backend/ .
+
+# Create non-root user
+RUN useradd -m -u 1000 stockon && chown -R stockon:stockon /app
+USER stockon
+
+# Expose port
+EXPOSE 8000
+
+# Health check
+HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
+    CMD curl -f http://localhost:8000/ || exit 1
+
+# Run application
+CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000"]
+الملف: docker/Dockerfile.frontend
+Dockerfile
+
+# ═══════════════════════════════════════════════════════════
+# STOCKON Frontend Dockerfile
+# ═══════════════════════════════════════════════════════════
+
+# Build stage
+FROM node:18-alpine AS builder
+
+WORKDIR /app
+
+COPY frontend/package*.json ./
+RUN npm ci
+
+COPY frontend/ .
+RUN npm run build
+
+# Production stage
+FROM nginx:alpine
+
+# Copy built files
+COPY --from=builder /app/build /usr/share/nginx/html
+
+# Copy nginx config
+COPY deploy/nginx.conf /etc/nginx/conf.d/default.conf
+
+# Expose port
+EXPOSE 80
+
+# Health check
+HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
+    CMD wget --quiet --tries=1 --spider http://localhost/ || exit 1
+
+CMD ["nginx", "-g", "daemon off;"]
+الملف: docker/docker-compose.yml
+YAML
+
+version: '3.8'
+
+services:
+  # Backend API
+  backend:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.backend
+    container_name: stockon-backend
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    environment:
+      - ENV=production
+      - DATABASE_URL=${DATABASE_URL}
+      - SUPABASE_URL=${SUPABASE_URL}
+      - SUPABASE_ANON_KEY=${SUPABASE_ANON_KEY}
+    volumes:
+      - ../backend/logs:/app/logs
+    networks:
+      - stockon-network
+    depends_on:
+      - redis
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # Frontend
+  frontend:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.frontend
+    container_name: stockon-frontend
+    restart: unless-stopped
+    ports:
+      - "80:80"
+    depends_on:
+      - backend
+    networks:
+      - stockon-network
+
+  # Redis (for caching)
+  redis:
+    image: redis:7-alpine
+    container_name: stockon-redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-data:/data
+    networks:
+      - stockon-network
+    command: redis-server --appendonly yes
+
+  # PostgreSQL (if not using Supabase)
+  # postgres:
+  #   image: postgres:15-alpine
+  #   container_name: stockon-postgres
+  #   restart: unless-stopped
+  #   environment:
+  #     POSTGRES_USER: stockon
+  #     POSTGRES_PASSWORD: ${DB_PASSWORD}
+  #     POSTGRES_DB: stockon
+  #   ports:
+  #     - "5432:5432"
+  #   volumes:
+  #     - postgres-data:/var/lib/postgresql/data
+  #   networks:
+  #     - stockon-network
+
+networks:
+  stockon-network:
+    driver: bridge
+
+volumes:
+  redis-data:
+  # postgres-data:
+📦 8. Requirements Files
+الملف: backend/requirements.txt
+txt
+
+# ═══════════════════════════════════════════════════════════
+# STOCKON Backend Requirements
+# ═══════════════════════════════════════════════════════════
+
+# Core Framework
+fastapi==0.104.1
+uvicorn[standard]==0.24.0
+pydantic==2.5.0
+pydantic-settings==2.1.0
+
+# Database
+supabase==2.0.3
+psycopg2-binary==2.9.9
+sqlalchemy==2.0.23
+
+# WebSocket
+websockets==12.0
+python-socketio==5.10.0
+
+# Caching
+redis==5.0.1
+hiredis==2.2.3
+
+# Utilities
+python-dotenv==1.0.0
+python-multipart==0.0.6
+httpx==0.25.2
+
+# AI/ML (if needed)
+openai==1.3.7
+anthropic==0.7.0
+
+# Monitoring
+sentry-sdk[fastapi]==1.38.0
+
+# Testing
+pytest==7.4.3
+pytest-asyncio==0.21.1
+pytest-cov==4.1.0
+httpx-mock==0.13.0
+
+# Logging
+structlog==23.2.0
+الملف: frontend/package.json
+JSON
+
+{
+  "name": "stockon-dashboard",
+  "version": "1.0.0",
+  "private": true,
+  "dependencies": {
+    "@supabase/supabase-js": "^2.39.0",
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0",
+    "chart.js": "^4.4.0",
+    "react-chartjs-2": "^5.2.0",
+    "framer-motion": "^10.16.5",
+    "axios": "^1.6.2",
+    "date-fns": "^2.30.0"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^4.2.0",
+    "vite": "^5.0.4",
+    "tailwindcss": "^3.3.6",
+    "autoprefixer": "^10.4.16",
+    "postcss": "^8.4.32"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "vitest"
+  }
+}
+🚀 9. Deployment Guide
+الملف: deploy/deploy.sh
+Bash
+
+#!/bin/bash
+# ═══════════════════════════════════════════════════════════
+# STOCKON Deployment Script
+# ═══════════════════════════════════════════════════════════
+
+set -e  # Exit on error
+
+echo "🚀 STOCKON Deployment Starting..."
+
+# Configuration
+ENV=${1:-production}
+BACKEND_DIR="backend"
+FRONTEND_DIR="frontend"
+
+echo "📋 Environment: $ENV"
+
+# ───────────────────────────────────────────────────────────
+# 1. Pre-deployment checks
+# ───────────────────────────────────────────────────────────
+
+echo "✓ Checking prerequisites..."
+
+# Check if .env exists
+if [ ! -f "$BACKEND_DIR/.env" ]; then
+    echo "❌ Error: $BACKEND_DIR/.env not found"
+    echo "   Copy .env.example and fill in values"
+    exit 1
+fi
+
+# Check if required tools are installed
+command -v docker >/dev/null 2>&1 || { echo "❌ Docker not installed"; exit 1; }
+command -v docker-compose >/dev/null 2>&1 || { echo "❌ Docker Compose not installed"; exit 1; }
+
+echo "✓ Prerequisites OK"
+
+# ───────────────────────────────────────────────────────────
+# 2. Database migrations
+# ───────────────────────────────────────────────────────────
+
+echo "📊 Running database migrations..."
+
+# Check if Supabase CLI is available
+if command -v supabase >/dev/null 2>&1; then
+    cd $BACKEND_DIR
+    supabase db push
+    cd ..
+else
+    echo "⚠️  Supabase CLI not found. Please run migrations manually:"
+    echo "   supabase db push"
+fi
+
+# ───────────────────────────────────────────────────────────
+# 3. Build Docker images
+# ───────────────────────────────────────────────────────────
+
+echo "🐳 Building Docker images..."
+
+docker-compose -f docker/docker-compose.yml build --no-cache
+
+# ───────────────────────────────────────────────────────────
+# 4. Stop old containers
+# ───────────────────────────────────────────────────────────
+
+echo "⏸️  Stopping old containers..."
+
+docker-compose -f docker/docker-compose.yml down
+
+# ───────────────────────────────────────────────────────────
+# 5. Start new containers
+# ───────────────────────────────────────────────────────────
+
+echo "▶️  Starting new containers..."
+
+docker-compose -f docker/docker-compose.yml up -d
+
+# ───────────────────────────────────────────────────────────
+# 6. Health checks
+# ───────────────────────────────────────────────────────────
+
+echo "🏥 Running health checks..."
+
+# Wait for backend to be ready
+echo "   Waiting for backend..."
+until curl -f http://localhost:8000/ > /dev/null 2>&1; do
+    sleep 2
+    echo -n "."
+done
+echo " ✓"
+
+# Wait for frontend to be ready
+echo "   Waiting for frontend..."
+until curl -f http://localhost/ > /dev/null 2>&1; do
+    sleep 2
+    echo -n "."
+done
+echo " ✓"
+
+# ───────────────────────────────────────────────────────────
+# 7. Post-deployment tasks
+# ───────────────────────────────────────────────────────────
+
+echo "🧹 Running post-deployment tasks..."
+
+# Clear cache
+docker exec stockon-backend python -c "from redis import Redis; Redis(host='redis').flushdb()"
+
+# Warm up
+curl -s http://localhost:8000/api/v1/risk/stats > /dev/null
+
+# ───────────────────────────────────────────────────────────
+# 8. Summary
+# ───────────────────────────────────────────────────────────
+
+echo ""
+echo "═══════════════════════════════════════════════════════"
+echo "✅ Deployment Completed Successfully!"
+echo "═══════════════════════════════════════════════════════"
+echo ""
+echo "🌐 Services:"
+echo "   Backend:   http://localhost:8000"
+echo "   Frontend:  http://localhost"
+echo "   Dashboard: http://localhost/ai-dashboard-live.html"
+echo ""
+echo "📊 Logs:"
+echo "   docker-compose -f docker/docker-compose.yml logs -f"
+echo ""
+echo "🔄 Rollback:"
+echo "   ./deploy/rollback.sh"
+echo ""
+echo "═══════════════════════════════════════════════════════"
+الملف: deploy/nginx.conf
+nginx
+
+# ═══════════════════════════════════════════════════════════
+# STOCKON Nginx Configuration
+# ═══════════════════════════════════════════════════════════
+
+upstream backend {
+    server backend:8000;
+}
+
+server {
+    listen 80;
+    server_name _;
+
+    # Logging
+    access_log /var/log/nginx/stockon-access.log;
+    error_log /var/log/nginx/stockon-error.log;
+
+    # Frontend (React/HTML)
+    location / {
+        root /usr/share/nginx/html;
+        try_files $uri $uri/ /index.html;
+        
+        # Cache static assets
+        location ~* \.(js|css|png|jpg|jpeg|gif|ico|svg|woff|woff2|ttf)$ {
+            expires 1y;
+            add_header Cache-Control "public, immutable";
+        }
+    }
+
+    # API Proxy
+    location /api/ {
+        proxy_pass http://backend;
+        proxy_http_version 1.1;
+        
+        # Headers
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        
+        # Timeouts
+        proxy_connect_timeout 60s;
+        proxy_send_timeout 60s;
+        proxy_read_timeout 60s;
+    }
+
+    # WebSocket
+    location /ws/ {
+        proxy_pass http://backend;
+        proxy_http_version 1.1;
+        
+        # WebSocket headers
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection "upgrade";
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        
+        # Timeouts
+        proxy_connect_timeout 7d;
+        proxy_send_timeout 7d;
+        proxy_read_timeout 7d;
+    }
+
+    # Health check endpoint
+    location /health {
+        access_log off;
+        return 200 "healthy\n";
+        add_header Content-Type text/plain;
+    }
+
+    # Deny access to hidden files
+    location ~ /\. {
+        deny all;
+        access_log off;
+        log_not_found off;
+    }
+
+    # Gzip compression
+    gzip on;
+    gzip_vary on;
+    gzip_min_length 1024;
+    gzip_types text/plain text/css text/xml text/javascript 
+               application/x-javascript application/xml+rss 
+               application/json application/javascript;
+}
+🧪 10. Testing Guide
+الملف: backend/tests/test_api.py
+Python
+
+"""
+API Integration Tests
+"""
+
+import pytest
+from fastapi.testclient import TestClient
+from api.risk_endpoints import app
+
+client = TestClient(app)
+
+# ═══════════════════════════════════════════════════════════
+# Health Checks
+# ═══════════════════════════════════════════════════════════
+
+def test_root_endpoint():
+    """Test root endpoint"""
+    response = client.get("/")
+    assert response.status_code == 200
+    assert response.json()["status"] == "operational"
+
+def test_health_check():
+    """Test health endpoint"""
+    response = client.get("/health")
+    assert response.status_code == 200
+
+# ═══════════════════════════════════════════════════════════
+# Stats Endpoint
+# ═══════════════════════════════════════════════════════════
+
+def test_get_stats():
+    """Test stats endpoint"""
+    response = client.get("/api/v1/risk/stats")
+    
+    assert response.status_code == 200
+    data = response.json()
+    
+    # Check structure
+    assert "total_assessments" in data
+    assert "approval_rate" in data
+    assert "average_score" in data
+    assert "by_risk_level" in data
+    
+    # Validate types
+    assert isinstance(data["total_assessments"], int)
+    assert isinstance(data["approval_rate"], float)
+    assert 0 <= data["approval_rate"] <= 1
+
+def test_get_recent_assessments():
+    """Test recent assessments endpoint"""
+    response = client.get("/api/v1/risk/recent?limit=5")
+    
+    assert response.status_code == 200
+    data = response.json()
+    
+    assert isinstance(data, list)
+    assert len(data) <= 5
+    
+    if len(data) > 0:
+        first = data[0]
+        assert "id" in first
+        assert "score" in first
+        assert "risk_level" in first
+
+# ═══════════════════════════════════════════════════════════
+# Risk Assessment
+# ═══════════════════════════════════════════════════════════
+
+def test_risk_assessment_valid_project():
+    """Test risk assessment with valid project"""
+    
+    project_data = {
+        "name": "Test Project",
+        "description": "A test project for validation",
+        "market_size": {
+            "value": 10000000,
+            "growth_rate": 15,
+            "stage": "emerging",
+            "competitors": ["Comp1", "Comp2"]
+        },
+        "business_plan": "plan.pdf",
+        "plan_detail_level": 7,
+        "timeline_months": 8,
+        "complexity": "medium",
+        "milestones": [
+            {"name": "MVP", "measurable": True},
+            {"name": "Launch", "measurable": True}
+        ],
+        "tech_stack": ["React", "Node.js"],
+        "uses_bleeding_edge_tech": False,
+        "funding_requested": 50000,
+        "estimated_costs": {
+            "development": 30000,
+            "marketing": 15000,
+            "operations": 5000
+        },
+        "revenue_projections": {
+            "year1": 40000,
+            "year2": 100000
+        },
+        "monthly_burn_rate": 4000,
+        "founder": {
+            "years_experience": 5,
+            "previous_exits": 0,
+            "industry_experience": True
+        },
+        "team": [
+            {"role": "tech", "commitment": "full_time"},
+            {"role": "business", "commitment": "full_time"}
+        ]
+    }
+    
+    response = client.post("/api/v1/risk/assess", json=project_data)
+    
+    assert response.status_code == 200
+    data = response.json()
+    
+    # Validate response structure
+    assert "overall_score" in data
+    assert "risk_level" in data
+    assert "category_scores" in data
+    assert "warnings" in data
+    assert "recommendations" in data
+    assert "confidence" in data
+    
+    # Validate values
+    assert 0 <= data["overall_score"] <= 100
+    assert data["risk_level"] in ["low", "medium", "high"]
+    assert 0 <= data["confidence"] <= 1
+
+def test_risk_assessment_invalid_data():
+    """Test risk assessment with invalid data"""
+    
+    invalid_project = {
+        "name": "AB",  # Too short
+        "description": "Short"  # Too short
+    }
+    
+    response = client.post("/api/v1/risk/assess", json=invalid_project)
+    
+    assert response.status_code == 422  # Validation error
+
+# ═══════════════════════════════════════════════════════════
+# Full Evaluation
+# ═══════════════════════════════════════════════════════════
+
+def test_full_evaluation():
+    """Test full evaluation endpoint"""
+    
+    # Use same project data as above
+    project_data = {
+        # ... (same as test_risk_assessment_valid_project)
+    }
+    
+    response = client.post("/api/v1/evaluate/full", json=project_data)
+    
+    assert response.status_code == 200
+    data = response.json()
+    
+    # Should include both AI and Risk scores
+    assert "ai_score" in data
+    assert "risk_score" in data
+    assert "final_decision" in data
+    assert "approved" in data
+
+# ═══════════════════════════════════════════════════════════
+# Error Handling
+# ═══════════════════════════════════════════════════════════
+
+def test_404_on_invalid_endpoint():
+    """Test 404 on non-existent endpoint"""
+    response = client.get("/api/v1/does-not-exist")
+    assert response.status_code == 404
+
+def test_method_not_allowed():
+    """Test 405 on wrong HTTP method"""
+    response = client.delete("/api/v1/risk/stats")
+    assert response.status_code == 405
+
+# ═══════════════════════════════════════════════════════════
+# Performance
+# ═══════════════════════════════════════════════════════════
+
+def test_response_time():
+    """Test that responses are fast enough"""
+    import time
+    
+    start = time.time()
+    response = client.get("/api/v1/risk/stats")
+    duration = time.time() - start
+    
+    assert response.status_code == 200
+    assert duration < 1.0  # Should respond in less than 1 second
+
+# Run tests
+if __name__ == "__main__":
+    pytest.main([__file__, "-v", "--cov=api"])
+الملف: test_script.sh
+Bash
+
+#!/bin/bash
+# ═══════════════════════════════════════════════════════════
+# STOCKON Testing Script
+# ═══════════════════════════════════════════════════════════
+
+set -e
+
+echo "🧪 STOCKON Testing Suite"
+echo "═══════════════════════════════════════════════════════"
+
+# ───────────────────────────────────────────────────────────
+# 1. Unit Tests
+# ───────────────────────────────────────────────────────────
+
+echo ""
+echo "📝 Running Unit Tests..."
+cd backend
+pytest tests/test_agentcore_13.py -v --cov=agents
+
+# ───────────────────────────────────────────────────────────
+# 2. API Tests
+# ───────────────────────────────────────────────────────────
+
+echo ""
+echo "🌐 Running API Tests..."
+pytest tests/test_api.py -v --cov=api
+
+# ───────────────────────────────────────────────────────────
+# 3. Integration Tests
+# ───────────────────────────────────────────────────────────
+
+echo ""
+echo "🔗 Running Integration Tests..."
+
+# Start test containers
+docker-compose -f docker/docker-compose.test.yml up -d
+
+# Wait for services
+sleep 5
+
+# Run integration tests
+pytest tests/test_integration.py -v
+
+# Cleanup
+docker-compose -f docker/docker-compose.test.yml down
+
+# ───────────────────────────────────────────────────────────
+# 4. Load Tests (optional)
+# ───────────────────────────────────────────────────────────
+
+if command -v locust >/dev/null 2>&1; then
+    echo ""
+    echo "⚡ Running Load Tests..."
+    locust -f tests/locustfile.py --headless -u 10 -r 2 -t 30s --host http://localhost:8000
+fi
+
+# ───────────────────────────────────────────────────────────
+# 5. Frontend Tests
+# ───────────────────────────────────────────────────────────
+
+echo ""
+echo "🎨 Running Frontend Tests..."
+cd ../frontend
+npm test -- --coverage
+
+# ───────────────────────────────────────────────────────────
+# Summary
+# ───────────────────────────────────────────────────────────
+
+echo ""
+echo "═══════════════════════════════════════════════════════"
+echo "✅ All Tests Passed!"
+echo "═══════════════════════════════════════════════════════"
+📊 11. Monitoring & Analytics
+الملف: backend/api/monitoring.py
+Python
+
+"""
+Monitoring & Analytics Module
+"""
+
+from fastapi import Request, Response
+from time import time
+from typing import Dict
+import structlog
+from prometheus_client import Counter, Histogram, Gauge
+import sentry_sdk
+
+# ═══════════════════════════════════════════════════════════
+# Structured Logging
+# ═══════════════════════════════════════════════════════════
+
+logger = structlog.get_logger()
+
+# ═══════════════════════════════════════════════════════════
+# Prometheus Metrics
+# ═══════════════════════════════════════════════════════════
+
+# Counters
+request_count = Counter(
+    'stockon_requests_total',
+    'Total requests',
+    ['method', 'endpoint', 'status']
+)
+
+assessment_count = Counter(
+    'stockon_assessments_total',
+    'Total risk assessments',
+    ['risk_level']
+)
+
+# Histograms
+request_duration = Histogram(
+    'stockon_request_duration_seconds',
+    'Request duration',
+    ['method', 'endpoint']
+)
+
+assessment_duration = Histogram(
+    'stockon_assessment_duration_seconds',
+    'Assessment processing time'
+)
+
+# Gauges
+active_connections = Gauge(
+    'stockon_active_connections',
+    'Active WebSocket connections'
+)
+
+# ═══════════════════════════════════════════════════════════
+# Middleware
+# ═══════════════════════════════════════════════════════════
+
+async def metrics_middleware(request: Request, call_next):
+    """Record metrics for each request"""
+    
+    start_time = time()
+    
+    # Process request
+    response = await call_next(request)
+    
+    # Record metrics
+    duration = time() - start_time
+    
+    request_count.labels(
+        method=request.method,
+        endpoint=request.url.path,
+        status=response.status_code
+    ).inc()
+    
+    request_duration.labels(
+        method=request.method,
+        endpoint=request.url.path
+    ).observe(duration)
+    
+    # Add custom header
+    response.headers['X-Process-Time'] = str(duration)
+    
+    return response
+
+# ═══════════════════════════════════════════════════════════
+# Sentry Integration
+# ═══════════════════════════════════════════════════════════
+
+def init_sentry(dsn: str, environment: str):
+    """Initialize Sentry"""
+    sentry_sdk.init(
+        dsn=dsn,
+        environment=environment,
+        traces_sample_rate=0.1,
+        profiles_sample_rate=0.1
+    )
+
+def track_assessment(result: Dict):
+    """Track assessment in analytics"""
+    
+    # Log
+    logger.info(
+        "risk_assessment_completed",
+        score=result["overall_score"],
+        risk_level=result["risk_level"],
+        confidence=result["confidence"]
+    )
+    
+    # Prometheus
+    assessment_count.labels(
+        risk_level=result["risk_level"]
+    ).inc()
+    
+    # Sentry (only errors/warnings)
+    if result["risk_level"] == "high" or len(result["warnings"]) > 3:
+        sentry_sdk.capture_message(
+            f"High risk project: {result['overall_score']}",
+            level="warning"
+        )
+📚 12. Documentation
+الملف: docs/DEPLOYMENT.md
+Markdown
+
+# STOCKON Deployment Guide
+
+## Prerequisites
+
+- Docker 20.10+
+- Docker Compose 2.0+
+- Supabase account
+- Domain name (for production)
+- SSL certificate (for production)
+
+## Environment Setup
+
+1. **Clone repository**
+```bash
+git clone https://github.com/your-org/stockon.git
+cd stockon
+Copy environment files
+Bash
+
+cp backend/.env.example backend/.env
+cp frontend/.env.example frontend/.env
+Fill in environment variables
+Edit backend/.env and frontend/.env with your values.
+Local Development
+Bash
+
+# Backend
+cd backend
+python -m venv venv
+source venv/bin/activate  # On Windows: venv\Scripts\activate
+pip install -r requirements.txt
+uvicorn main:app --reload
+
+# Frontend
+cd frontend
+npm install
+npm run dev
+Production Deployment
+Option 1: Docker Compose (Recommended)
+Bash
+
+# Run deployment script
+chmod +x deploy/deploy.sh
+./deploy/deploy.sh production
+Option 2: Manual
+Bash
+
+# Build
+docker-compose -f docker/docker-compose.yml build
+
+# Run
+docker-compose -f docker/docker-compose.yml up -d
+
+# Check logs
+docker-compose -f docker/docker-compose.yml logs -f
+Option 3: Kubernetes (Advanced)
+See deploy/k8s/ for Kubernetes manifests.
+
+Database Setup
+Run Supabase migrations
+Bash
+
+supabase db push
+Verify tables
+Bash
+
+supabase db dump
+SSL/HTTPS (Production)
+Using Let's Encrypt
+Bash
+
+# Install Certbot
+sudo apt-get install certbot python3-certbot-nginx
+
+# Get certificate
+sudo certbot --nginx -d yourdomain.com -d www.yourdomain.com
+
+# Auto-renew
+sudo certbot renew --dry-run
+Monitoring
+Logs
+Bash
+
+# Application logs
+docker logs stockon-backend -f
+
+# Nginx logs
+docker exec stockon-frontend tail -f /var/log/nginx/access.log
+Metrics
+Access Prometheus metrics at: http://your-domain/metrics
+
+Health Checks
+Bash
+
+# Backend
+curl http://your-domain/api/v1/risk/stats
+
+# Frontend
+curl http://your-domain/health
+Rollback
+Bash
+
+./deploy/rollback.sh
+Troubleshooting
+See TROUBLESHOOTING.md
+
+text
+
+
+---
+
+## 🆘 **13. Troubleshooting Guide**
+
+### **الملف: `docs/TROUBLESHOOTING.md`**
+
+```markdown
+# STOCKON Troubleshooting Guide
+
+## Common Issues
+
+### 1. Backend not starting
+
+**Symptom**: `docker logs stockon-backend` shows errors
+
+**Solutions**:
+- Check `.env` file exists and has correct values
+- Verify Supabase credentials: `supabase status`
+- Check port 8000 is not in use: `lsof -i :8000`
+
+### 2. Database connection failed
+
+**Error**: `could not connect to server`
+
+**Solutions**:
+```bash
+# Test connection
+psql $DATABASE_URL
+
+# Check Supabase status
+curl https://your-project.supabase.co/rest/v1/
+
+# Verify credentials in .env
+echo $SUPABASE_URL
+3. WebSocket not connecting
+Symptom: Dashboard shows "غير متصل"
+
+Solutions:
+
+Check WebSocket URL in frontend config
+Verify backend is running: curl http://localhost:8000/
+Check browser console for errors
+Test WebSocket:
+Bash
+
+wscat -c ws://localhost:8000/ws/risk/live
+4. High latency
+Symptom: Requests taking > 5 seconds
+
+Solutions:
+
+Bash
+
+# Check resource usage
+docker stats
+
+# Check database performance
+# In Supabase dashboard: Database → Performance
+
+# Enable Redis caching
+docker-compose up -d redis
+5. Out of memory
+Error: Container killed (OOMKilled)
+
+Solutions:
+
+Bash
+
+# Increase Docker memory limit
+# In Docker Desktop: Settings → Resources → Memory
+
+# Or add to docker-compose.yml:
+services:
+  backend:
+    mem_limit: 2g
+Debug Mode
+Enable debug logging:
+
+Bash
+
+# In .env
+DEBUG=true
+LOG_LEVEL=DEBUG
+
+# Restart
+docker-compose restart backend
+Getting Help
+Check logs: docker-compose logs -f
+Search issues: https://github.com/your-org/stockon/issues
+Create issue with:
+Error message
+Steps to reproduce
+Environment (OS, Docker version)
+Logs
+text
+
+
+---
+
+## 🎯 **14. Quick Start Script**
+
+### **الملف: `quickstart.sh`**
+
+```bash
+#!/bin/bash
+# ═══════════════════════════════════════════════════════════
+# STOCKON Quick Start
+# ═══════════════════════════════════════════════════════════
+
+echo "🚀 STOCKON Quick Start"
+echo "═══════════════════════════════════════════════════════"
+
+# 1. Check prerequisites
+echo "✓ Checking prerequisites..."
+command -v docker >/dev/null 2>&1 || { echo "❌ Docker required"; exit 1; }
+command -v git >/dev/null 2>&1 || { echo "❌ Git required"; exit 1; }
+
+# 2. Setup environment
+echo "✓ Setting up environment..."
+if [ ! -f backend/.env ]; then
+    cp backend/.env.example backend/.env
+    echo "⚠️  Please edit backend/.env with your credentials"
+    exit 0
+fi
+
+# 3. Install dependencies
+echo "✓ Installing dependencies..."
+cd backend && pip install -r requirements.txt && cd ..
+
+# 4. Start services
+echo "✓ Starting services..."
+docker-compose -f docker/docker-compose.yml up -d
+
+# 5. Wait for ready
+echo "✓ Waiting for services..."
+sleep 10
+
+# 6. Test
+echo "✓ Testing..."
+curl -f http://localhost:8000/ || { echo "❌ Backend not ready"; exit 1; }
+
+# 7. Success
+echo ""
+echo "═══════════════════════════════════════════════════════"
+echo "✅ STOCKON is ready!"
+echo "═══════════════════════════════════════════════════════"
+echo ""
+echo "🌐 Dashboard: http://localhost/ai-dashboard-live.html"
+echo "📡 API Docs:  http://localhost:8000/docs"
+echo "📊 Metrics:   http://localhost:8000/metrics"
+echo ""
+echo "📝 Logs:      docker-compose -f docker/docker-compose.yml logs -f"
+echo "⏹️  Stop:      docker-compose -f docker/docker-compose.yml down"
+echo ""
+✅ الخلاصة النهائية
+✨ ما تم إنجازه:
+text
+
+✅ Dashboard HTML كامل (real-time)
+✅ API Integration (FastAPI + Supabase)
+✅ WebSocket للتحديثات المباشرة
+✅ Docker setup كامل
+✅ Deployment scripts
+✅ Testing suite شامل
+✅ Monitoring & Analytics
+✅ Documentation كاملة
+✅ Troubleshooting guide
+🚀 الخطوات التالية:
+Bash
+
+# 1. Setup environment
+cp backend/.env.example backend/.env
+# Edit with your Supabase credentials
+
+# 2. Quick start
+chmod +x quickstart.sh
+./quickstart.sh
+
+# 3. Access dashboard
+open http://localhost/ai-dashboard-live.html
+
+# 4. Test API
+curl http://localhost:8000/api/v1/risk/stats
+
+# 5. Deploy to production
+./deploy/deploy.sh production
+

@@ -1,0 +1,1394 @@
+HTML
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Launch your own AI product in 48 hours or earn 30% recurring commissions. White-label STOCKON's 23 AI tools or join 1,200+ partners earning passive income.">
+    <title>White-Label AI Products & Partner Program - STOCKON</title>
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Custom Tailwind Config -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#0066FF',
+                        secondary: '#8B5CF6',
+                        success: '#10B981',
+                        partner: '#8B5CF6',
+                        dark: '#1F2937',
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        
+        .gradient-text {
+            background: linear-gradient(135deg, #8B5CF6 0%, #7C3AED 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .btn-gradient {
+            background: linear-gradient(135deg, #8B5CF6 0%, #7C3AED 100%);
+            transition: all 0.3s ease;
+        }
+        
+        .btn-gradient:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(139, 92, 246, 0.3);
+        }
+        
+        .btn-gold {
+            background: linear-gradient(135deg, #F59E0B 0%, #D97706 100%);
+            transition: all 0.3s ease;
+        }
+        
+        .btn-gold:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(245, 158, 11, 0.3);
+        }
+        
+        .card-hover {
+            transition: all 0.3s ease;
+        }
+        
+        .card-hover:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+        }
+        
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .animate-fadeInUp {
+            animation: fadeInUp 0.6s ease-out forwards;
+        }
+        
+        @keyframes shimmer {
+            0% {
+                background-position: -1000px 0;
+            }
+            100% {
+                background-position: 1000px 0;
+            }
+        }
+        
+        .shimmer {
+            background: linear-gradient(to right, #8B5CF6 0%, #EC4899 50%, #8B5CF6 100%);
+            background-size: 2000px 100%;
+            animation: shimmer 3s infinite linear;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .revenue-counter {
+            font-variant-numeric: tabular-nums;
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    
+    <!-- Navigation -->
+    <nav class="bg-white shadow-sm sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center">
+                    <a href="index.html" class="text-2xl font-bold gradient-text">STOCKON</a>
+                    <span class="ml-3 text-sm text-gray-500 hidden md:inline">Partner Program</span>
+                </div>
+                <div class="hidden md:flex items-center space-x-8">
+                    <a href="#white-label" class="text-gray-700 hover:text-partner transition">White-Label</a>
+                    <a href="#partner-program" class="text-gray-700 hover:text-partner transition">Affiliates</a>
+                    <a href="#case-study" class="text-gray-700 hover:text-partner transition">Case Study</a>
+                    <a href="#pricing" class="text-gray-700 hover:text-partner transition">Pricing</a>
+                    <button class="btn-gradient text-white px-6 py-2 rounded-lg font-semibold">
+                        Get Started Free
+                    </button>
+                </div>
+                <div class="md:hidden">
+                    <button id="mobile-menu-btn" class="text-gray-700">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Mobile Menu -->
+        <div id="mobile-menu" class="hidden md:hidden bg-white border-t">
+            <div class="px-4 py-4 space-y-3">
+                <a href="#white-label" class="block text-gray-700 hover:text-partner transition">White-Label</a>
+                <a href="#partner-program" class="block text-gray-700 hover:text-partner transition">Affiliates</a>
+                <a href="#case-study" class="block text-gray-700 hover:text-partner transition">Case Study</a>
+                <a href="#pricing" class="block text-gray-700 hover:text-partner transition">Pricing</a>
+                <button class="btn-gradient text-white px-6 py-2 rounded-lg font-semibold w-full">
+                    Get Started Free
+                </button>
+            </div>
+        </div>
+    </nav>
+    
+    <!-- Hero Section -->
+    <section class="relative bg-gradient-to-br from-purple-50 via-white to-pink-50 py-20 md:py-32 overflow-hidden">
+        <div class="absolute top-0 right-0 w-96 h-96 bg-purple-100 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-pulse"></div>
+        <div class="absolute bottom-0 left-0 w-96 h-96 bg-pink-100 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-pulse" style="animation-delay: 1s;"></div>
+        
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
+            <!-- Breadcrumb -->
+            <div class="mb-8">
+                <a href="index.html" class="text-sm text-gray-600 hover:text-partner">← Back to all solutions</a>
+            </div>
+            
+            <div class="grid lg:grid-cols-2 gap-12 items-center">
+                <div class="animate-fadeInUp">
+                    <div class="inline-flex items-center bg-purple-100 text-purple-800 px-4 py-2 rounded-full text-sm font-semibold mb-6">
+                        <span class="mr-2">🔧</span>
+                        For Agencies, Consultants & Entrepreneurs
+                    </div>
+                    
+                    <h1 class="text-4xl md:text-6xl font-bold text-gray-900 mb-6 leading-tight">
+                        Launch Your Own <span class="gradient-text">AI Product in 48 Hours</span><br/>
+                        <span class="text-3xl md:text-4xl">(Without Writing Code)</span>
+                    </h1>
+                    
+                    <p class="text-xl text-gray-600 mb-8">
+                        Turn STOCKON's 23 AI tools into a white-labeled product you can sell to clients—while earning 30% recurring commissions on every referral.
+                    </p>
+                    
+                    <div class="flex flex-col sm:flex-row gap-4 mb-8">
+                        <button class="btn-gradient text-white px-8 py-4 rounded-lg font-bold text-lg hover:shadow-xl transition">
+                            Start Building Free
+                        </button>
+                        <button class="border-2 border-partner text-partner px-8 py-4 rounded-lg font-bold text-lg hover:bg-purple-50 transition">
+                            See White-Label Demo →
+                        </button>
+                    </div>
+                    
+                    <!-- Trust indicators -->
+                    <div class="flex flex-wrap gap-6 text-sm text-gray-600">
+                        <div class="flex items-center">
+                            <svg class="w-5 h-5 text-partner mr-2" fill="currentColor" viewBox="0 0 20 20">
+                                <path d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"></path>
+                            </svg>
+                            1,200+ Partners Earning
+                        </div>
+                        <div class="flex items-center">
+                            <svg class="w-5 h-5 text-partner mr-2" fill="currentColor" viewBox="0 0 20 20">
+                                <path d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"></path>
+                            </svg>
+                            48-Hour Launch Time
+                        </div>
+                        <div class="flex items-center">
+                            <svg class="w-5 h-5 text-partner mr-2" fill="currentColor" viewBox="0 0 20 20">
+                                <path d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"></path>
+                            </svg>
+                            $8,400 Avg Monthly Revenue
+                        </div>
+                    </div>
+                    
+                    <div class="mt-6 flex items-center gap-4">
+                        <div class="flex -space-x-2">
+                            <div class="w-10 h-10 rounded-full bg-purple-300 border-2 border-white flex items-center justify-center text-purple-800 font-bold text-sm">EM</div>
+                            <div class="w-10 h-10 rounded-full bg-pink-300 border-2 border-white flex items-center justify-center text-pink-800 font-bold text-sm">DK</div>
+                            <div class="w-10 h-10 rounded-full bg-indigo-300 border-2 border-white flex items-center justify-center text-indigo-800 font-bold text-sm">LP</div>
+                            <div class="w-10 h-10 rounded-full bg-purple-200 border-2 border-white flex items-center justify-center text-purple-700 font-bold text-xs">+1.2K</div>
+                        </div>
+                        <div class="text-sm text-gray-600">
+                            <div class="font-semibold">Join successful partners</div>
+                            <div class="flex items-center text-yellow-600">
+                                ★★★★★ <span class="ml-1 text-gray-600">4.9/5 partner satisfaction</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Hero Visual - Before/After Branding -->
+                <div class="relative">
+                    <div class="bg-white rounded-2xl shadow-2xl p-6 border-4 border-purple-500">
+                        <div class="text-center mb-4">
+                            <div class="inline-flex items-center bg-purple-100 text-purple-800 px-4 py-2 rounded-full text-sm font-semibold">
+                                White-Label Transformation
+                            </div>
+                        </div>
+                        
+                        <div class="grid grid-cols-2 gap-4">
+                            <!-- Before -->
+                            <div class="border-2 border-gray-300 rounded-lg p-4 bg-gray-50">
+                                <div class="text-xs text-gray-500 mb-2 text-center">Before (STOCKON)</div>
+                                <div class="bg-white rounded-lg p-3 mb-3">
+                                    <div class="text-xl font-bold gradient-text mb-1">STOCKON</div>
+                                    <div class="text-xs text-gray-600">AI-Powered Intelligence</div>
+                                </div>
+                                <div class="space-y-2 text-xs">
+                                    <div class="bg-white rounded p-2 flex items-center">
+                                        <div class="w-2 h-2 bg-blue-500 rounded-full mr-2"></div>
+                                        <span>ML Predictor</span>
+                                    </div>
+                                    <div class="bg-white rounded p-2 flex items-center">
+                                        <div class="w-2 h-2 bg-green-500 rounded-full mr-2"></div>
+                                        <span>Portfolio Optimizer</span>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- After -->
+                            <div class="border-4 border-purple-500 rounded-lg p-4 bg-gradient-to-br from-purple-50 to-white relative">
+                                <div class="absolute -top-3 -right-3 bg-yellow-400 text-gray-900 px-2 py-1 rounded-full text-xs font-bold">
+                                    YOUR BRAND
+                                </div>
+                                <div class="text-xs text-purple-700 mb-2 text-center font-semibold">After (Your Brand)</div>
+                                <div class="bg-white rounded-lg p-3 mb-3 border-2 border-purple-300">
+                                    <div class="text-xl font-bold text-purple-600 mb-1">Acme AI</div>
+                                    <div class="text-xs text-gray-600">by Your Agency</div>
+                                </div>
+                                <div class="space-y-2 text-xs">
+                                    <div class="bg-white rounded p-2 flex items-center border border-purple-200">
+                                        <div class="w-2 h-2 bg-purple-500 rounded-full mr-2"></div>
+                                        <span>ML Predictor</span>
+                                    </div>
+                                    <div class="bg-white rounded p-2 flex items-center border border-purple-200">
+                                        <div class="w-2 h-2 bg-purple-500 rounded-full mr-2"></div>
+                                        <span>Portfolio Optimizer</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="mt-4 text-center">
+                            <div class="text-sm font-semibold text-gray-900 mb-1">Same powerful tools. Your branding.</div>
+                            <div class="text-xs text-gray-600">Setup time: 5 minutes</div>
+                        </div>
+                    </div>
+                    
+                    <!-- Floating revenue card -->
+                    <div class="absolute -bottom-6 -right-6 bg-gradient-to-br from-green-500 to-emerald-600 text-white rounded-xl p-6 shadow-2xl hidden lg:block max-w-xs">
+                        <div class="text-xs opacity-90 mb-1">Potential Monthly Revenue</div>
+                        <div class="text-3xl font-bold mb-2">$5,069</div>
+                        <div class="text-xs space-y-1 opacity-90">
+                            <div>• 15 white-label clients @ $200 profit</div>
+                            <div>• 35 referrals @ $59.10 commission</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Problem Section -->
+    <section class="py-20 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16">
+                <h2 class="text-3xl md:text-5xl font-bold text-gray-900 mb-4">
+                    Stop Selling Hours. Start Selling Products.
+                </h2>
+                <p class="text-xl text-gray-600 max-w-3xl mx-auto">
+                    You're leaving millions on the table
+                </p>
+            </div>
+            
+            <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
+                <!-- Problem 1 -->
+                <div class="bg-red-50 border-2 border-red-200 rounded-xl p-6">
+                    <div class="text-4xl mb-4">⏰</div>
+                    <h3 class="text-xl font-bold text-gray-900 mb-3">Trapped in Time-for-Money</h3>
+                    <p class="text-gray-700 mb-4 text-sm">
+                        You're billing $150/hour. Maxed out at 30 billable hours/week. Your income has a hard ceiling—unless you hire more people.
+                    </p>
+                    <div class="bg-red-100 border-l-4 border-red-500 p-3 rounded">
+                        <p class="text-sm font-semibold text-red-800">Cost: $180K/year income ceiling, burnout, no equity</p>
+                    </div>
+                </div>
+                
+                <!-- Problem 2 -->
+                <div class="bg-red-50 border-2 border-red-200 rounded-xl p-6">
+                    <div class="text-4xl mb-4">🔧</div>
+                    <h3 class="text-xl font-bold text-gray-900 mb-3">Building Takes Too Long</h3>
+                    <p class="text-gray-700 mb-4 text-sm">
+                        You want your own SaaS product, but building AI tools from scratch takes 12-18 months and $50K-$200K in developer costs.
+                    </p>
+                    <div class="bg-red-100 border-l-4 border-red-500 p-3 rounded">
+                        <p class="text-sm font-semibold text-red-800">Cost: Dreams deferred, money spent before revenue</p>
+                    </div>
+                </div>
+                
+                <!-- Problem 3 -->
+                <div class="bg-red-50 border-2 border-red-200 rounded-xl p-6">
+                    <div class="text-4xl mb-4">😰</div>
+                    <h3 class="text-xl font-bold text-gray-900 mb-3">Clients Want AI (You Don't Have It)</h3>
+                    <p class="text-gray-700 mb-4 text-sm">
+                        Every RFP asks: "Do you offer AI-powered solutions?" You're losing deals to competitors who can answer "yes."
+                    </p>
+                    <div class="bg-red-100 border-l-4 border-red-500 p-3 rounded">
+                        <p class="text-sm font-semibold text-red-800">Cost: 20-40% of potential clients walking away</p>
+                    </div>
+                </div>
+                
+                <!-- Problem 4 -->
+                <div class="bg-red-50 border-2 border-red-200 rounded-xl p-6">
+                    <div class="text-4xl mb-4">💸</div>
+                    <h3 class="text-xl font-bold text-gray-900 mb-3">Referrals = One-Time Money</h3>
+                    <p class="text-gray-700 mb-4 text-sm">
+                        You refer clients to tools and get a one-time bounty (if anything). Meanwhile, you just gave away a customer worth $2,364/year forever.
+                    </p>
+                    <div class="bg-red-100 border-l-4 border-red-500 p-3 rounded">
+                        <p class="text-sm font-semibold text-red-800">Cost: Millions in lifetime value handed to others</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Real Cost Calculator -->
+            <div class="mt-16 max-w-3xl mx-auto bg-gradient-to-br from-gray-900 to-gray-800 text-white rounded-2xl p-8">
+                <h3 class="text-2xl font-bold mb-4 text-center">The Real Cost of Referrals</h3>
+                <div class="bg-white/10 rounded-lg p-6 backdrop-blur">
+                    <div class="space-y-4 text-sm">
+                        <div>
+                            <div class="text-gray-300 mb-2">If you refer 50 clients/year to other tools:</div>
+                            <div class="bg-white/5 rounded p-3">
+                                <div class="flex justify-between mb-2">
+                                    <span>Their LTV:</span>
+                                    <span className="font-mono">50 × $197/mo × 24 months = <strong className="text-red-400">$236,400</strong></span>
+                                </div>
+                                <div class="flex justify-between mb-2">
+                                    <span>Your cut:</span>
+                                    <span>Maybe <strong className="text-red-400">$2,500</strong> in referral fees (if lucky)</span>
+                                </div>
+                                <div class="flex justify-between pt-2 border-t border-white/20">
+                                    <span className="font-bold">You're leaving on the table:</span>
+                                    <span className="font-bold text-red-400 text-xl">$233,900</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div className="border-t border-white/20 pt-4">
+                            <div className="text-green-300 mb-2 font-semibold">With STOCKON's Partner Program:</div>
+                            <div className="bg-green-500/20 rounded p-3">
+                                <div className="flex justify-between mb-2">
+                                    <span>Your cut (30% commissions):</span>
+                                    <span className="font-mono">50 × $197/mo × 30% × 24 = <strong className="text-green-400">$70,920</strong></span>
+                                </div>
+                                <div className="text-xs text-green-200 mt-2">
+                                    Plus you can white-label and add YOUR markup on top!
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Two Paths Section -->
+    <section className="py-20 bg-gradient-to-br from-purple-50 to-pink-50">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="text-center mb-16">
+                <h2 className="text-3xl md:text-5xl font-bold text-gray-900 mb-4">
+                    Two Ways to Make Money:<br/>
+                    <span className="gradient-text">White-Label Products + Partner Commissions</span>
+                </h2>
+                <p className="text-xl text-gray-600">
+                    STOCKON gives you both. Choose your model—or do both (recommended).
+                </p>
+            </div>
+            
+            <div className="grid lg:grid-cols-2 gap-8 mb-12">
+                <!-- Path 1: White-Label -->
+                <div id="white-label" className="bg-white rounded-2xl p-8 border-4 border-purple-500 card-hover relative">
+                    <div className="absolute -top-4 left-1/2 transform -translate-x-1/2 bg-purple-600 text-white px-6 py-2 rounded-full text-sm font-bold">
+                        PATH 1: WHITE-LABEL
+                    </div>
+                    
+                    <div className="text-center mb-6 mt-4">
+                        <div className="text-6xl mb-4">🔧</div>
+                        <h3 className="text-2xl font-bold text-gray-900 mb-2">Your Product, Your Brand, Your Revenue</h3>
+                        <p className="text-gray-600">Take STOCKON's 23 AI tools, rebrand them, and sell as your own</p>
+                    </div>
+                    
+                    <div className="space-y-4 mb-6">
+                        <div className="flex items-start">
+                            <div className="flex-shrink-0 w-8 h-8 bg-purple-100 rounded-full flex items-center justify-center text-purple-600 font-bold mr-3">1</div>
+                            <div>
+                                <div className="font-semibold text-gray-900">Customize</div>
+                                <div className="text-sm text-gray-600">Add your logo, colors, domain in 5 minutes</div>
+                            </div>
+                        </div>
+                        
+                        <div className="flex items-start">
+                            <div className="flex-shrink-0 w-8 h-8 bg-purple-100 rounded-full flex items-center justify-center text-purple-600 font-bold mr-3">2</div>
+                            <div>
+                                <div className="font-semibold text-gray-900">Package</div>
+                                <div className="text-sm text-gray-600">Choose which tools to include</div>
+                            </div>
+                        </div>
+                        
+                        <div className="flex items-start">
+                            <div className="flex-shrink-0 w-8 h-8 bg-purple-100 rounded-full flex items-center justify-center text-purple-600 font-bold mr-3">3</div>
+                            <div>
+                                <div className="font-semibold text-gray-900">Price</div>
+                                <div className="text-sm text-gray-600">Set your own pricing (we recommend $297-$497/mo)</div>
+                            </div>
+                        </div>
+                        
+                        <div className="flex items-start">
+                            <div className="flex-shrink-0 w-8 h-8 bg-purple-100 rounded-full flex items-center justify-center text-purple-600 font-bold mr-3">4</div>
+                            <div>
+                                <div className="font-semibold text-gray-900">Launch</div>
+                                <div className="text-sm text-gray-600">Send your custom branded link to clients</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div className="bg-purple-50 rounded-lg p-4 mb-6">
+                        <div className="font-semibold text-gray-900 mb-2">Revenue Example:</div>
+                        <div className="text-sm space-y-1 text-gray-700">
+                            <div className="flex justify-between">
+                                <span>You buy STOCKON Professional:</span>
+                                <span className="font-semibold">$197/month</span>
+                            </div>
+                            <div className="flex justify-between">
+                                <span>You white-label as "Acme AI":</span>
+                                <span></span>
+                            </div>
+                            <div className="flex justify-between">
+                                <span>You charge clients:</span>
+                                <span className="font-semibold">$397/month</span>
+                            </div>
+                            <div className="flex justify-between border-t border-purple-200 pt-2 mt-2">
+                                <span className="font-bold">Your margin per client:</span>
+                                <span className="font-bold text-green-600">$200/month</span>
+                            </div>
+                            <div className="mt-3 pt-3 border-t border-purple-200 space-y-1">
+                                <div>10 clients = <strong className="text-purple-600">$2,000/month</strong> profit = $24K/year</div>
+                                <div>50 clients = <strong className="text-purple-600">$10,000/month</strong> profit = $120K/year</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <button className="w-full btn-gradient text-white py-4 rounded-lg font-bold text-lg">
+                        Start White-Labeling →
+                    </button>
+                </div>
+                
+                <!-- Path 2: Partner Program -->
+                <div id="partner-program" className="bg-white rounded-2xl p-8 border-4 border-yellow-500 card-hover relative">
+                    <div className="absolute -top-4 left-1/2 transform -translate-x-1/2 bg-yellow-500 text-gray-900 px-6 py-2 rounded-full text-sm font-bold">
+                        PATH 2: PARTNER PROGRAM (FREE)
+                    </div>
+                    
+                    <div className="text-center mb-6 mt-4">
+                        <div className="text-6xl mb-4">💰</div>
+                        <h3 className="text-2xl font-bold text-gray-900 mb-2">Earn 30% Recurring Commissions</h3>
+                        <p className="text-gray-600">Get a referral link, share it, earn forever</p>
+                    </div>
+                    
+                    <div className="space-y-4 mb-6">
+                        <div className="flex items-start">
+                            <div className="flex-shrink-0 w-8 h-8 bg-yellow-100 rounded-full flex items-center justify-center text-yellow-700 font-bold mr-3">1</div>
+                            <div>
+                                <div className="font-semibold text-gray-900">Sign Up</div>
+                                <div className="text-sm text-gray-600">Get your unique link in 60 seconds</div>
+                            </div>
+                        </div>
+                        
+                        <div className="flex items-start">
+                            <div className="flex-shrink-0 w-8 h-8 bg-yellow-100 rounded-full flex items-center justify-center text-yellow-700 font-bold mr-3">2</div>
+                            <div>
+                                <div className="font-semibold text-gray-900">Share</div>
+                                <div className="text-sm text-gray-600">Use our pre-made emails, social posts, ads</div>
+                            </div>
+                        </div>
+                        
+                        <div className="flex items-start">
+                            <div className="flex-shrink-0 w-8 h-8 bg-yellow-100 rounded-full flex items-center justify-center text-yellow-700 font-bold mr-3">3</div>
+                            <div>
+                                <div className="font-semibold text-gray-900">Earn</div>
+                                <div className="text-sm text-gray-600">Get 30% every time your referrals pay</div>
+                            </div>
+                        </div>
+                        
+                        <div className="flex items-start">
+                            <div className="flex-shrink-0 w-8 h-8 bg-yellow-100 rounded-full flex items-center justify-center text-yellow-700 font-bold mr-3">4</div>
+                            <div>
+                                <div className="font-semibold text-gray-900">Scale</div>
+                                <div className="text-sm text-gray-600">No limit on commissions. Lifetime attribution.</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div className="bg-yellow-50 rounded-lg p-4 mb-6">
+                        <div className="font-semibold text-gray-900 mb-2">Commission Example:</div>
+                        <div className="text-sm space-y-1 text-gray-700">
+                            <div>You refer 50 customers to STOCKON Professional ($197/mo)</div>
+                            <div className="flex justify-between mt-2">
+                                <span>Your commission:</span>
+                                <span className="font-mono">50 × $197 × 30%</span>
+                            </div>
+                            <div className="flex justify-between border-t border-yellow-200 pt-2 mt-2">
+                                <span className="font-bold">Monthly income:</span>
+                                <span className="font-bold text-green-600 text-xl">$2,955/month</span>
+                            </div>
+                            <div className="text-center mt-2 pt-2 border-t border-yellow-200">
+                                <div>That's <strong className="text-yellow-700">$35,460/year</strong> in passive income</div>
+                                <div className="text-xs text-gray-600 mt-1">And it compounds as you refer more people</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <button className="w-full btn-gold text-white py-4 rounded-lg font-bold text-lg">
+                        Become a Partner (Free) →
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Hybrid Model -->
+            <div className="bg-gradient-to-br from-purple-600 to-pink-600 text-white rounded-2xl p-8 relative overflow-hidden">
+                <div className="absolute top-0 right-0 w-64 h-64 bg-white/10 rounded-full filter blur-3xl"></div>
+                <div className="relative">
+                    <div className="text-center mb-8">
+                        <div className="inline-flex items-center bg-yellow-400 text-gray-900 px-4 py-2 rounded-full text-sm font-bold mb-4">
+                            ⭐ RECOMMENDED: HYBRID MODEL
+                        </div>
+                        <h3 className="text-3xl font-bold mb-2">Do Both. Make More.</h3>
+                        <p className="text-purple-100 text-lg">White-label for premium clients, use partner link for everyone else</p>
+                    </div>
+                    
+                    <div className="grid md:grid-cols-2 gap-8">
+                        <div className="bg-white/10 backdrop-blur rounded-lg p-6">
+                            <h4 className="font-bold mb-3 text-xl">Strategy:</h4>
+                            <ul className="space-y-2 text-sm">
+                                <li className="flex items-start">
+                                    <span className="mr-2">•</span>
+                                    <span><strong>White-label</strong> for your top 10-20 clients who want your branding</span>
+                                </li>
+                                <li className="flex items-start">
+                                    <span className="mr-2">•</span>
+                                    <span><strong>Partner referrals</strong> for everyone else (blog readers, newsletter subscribers, social followers)</span>
+                                </li>
+                            </ul>
+                        </div>
+                        
+                        <div className="bg-white/10 backdrop-blur rounded-lg p-6">
+                            <h4 className="font-bold mb-3 text-xl">Example Revenue:</h4>
+                            <div className="space-y-2 text-sm font-mono">
+                                <div className="flex justify-between">
+                                    <span>15 white-label clients × $200:</span>
+                                    <span className="font-bold">$3,000/mo</span>
+                                </div>
+                                <div className="flex justify-between">
+                                    <span>35 referrals × $59.10:</span>
+                                    <span className="font-bold">$2,069/mo</span>
+                                </div>
+                                <div className="flex justify-between border-t border-white/30 pt-2 mt-2">
+                                    <span className="font-bold text-lg">Total:</span>
+                                    <span className="font-bold text-yellow-300 text-2xl">$5,069/mo</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Commission Calculator -->
+    <section className="py-20 bg-white">
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="text-center mb-12">
+                <h2 className="text-3xl md:text-5xl font-bold text-gray-900 mb-4">
+                    Partner Commission Calculator
+                </h2>
+                <p className="text-xl text-gray-600">
+                    See how much you could earn with 30% recurring commissions
+                </p>
+            </div>
+            
+            <div className="bg-gradient-to-br from-purple-600 to-indigo-600 text-white rounded-2xl p-8">
+                <div className="bg-white text-gray-900 rounded-xl p-6 mb-6">
+                    <label className="block text-sm font-semibold mb-2">How many referrals do you think you can generate per month?</label>
+                    <input 
+                        type="range" 
+                        id="referral-slider" 
+                        min="1" 
+                        max="100" 
+                        value="10"
+                        className="w-full h-3 bg-gray-200 rounded-lg appearance-none cursor-pointer"
+                    />
+                    <div className="text-center mt-4">
+                        <div className="text-5xl font-bold gradient-text revenue-counter" id="referral-count">10</div>
+                        <div className="text-sm text-gray-600 mt-1">referrals per month</div>
+                    </div>
+                </div>
+                
+                <div className="grid md:grid-cols-3 gap-4 mb-6">
+                    <div className="bg-white/10 backdrop-blur rounded-lg p-4 text-center">
+                        <div className="text-sm opacity-90 mb-1">Monthly Commission</div>
+                        <div className="text-3xl font-bold revenue-counter" id="monthly-commission">$591</div>
+                    </div>
+                    <div className="bg-white/10 backdrop-blur rounded-lg p-4 text-center">
+                        <div className="text-sm opacity-90 mb-1">Annual Income</div>
+                        <div className="text-3xl font-bold revenue-counter" id="annual-commission">$7,092</div>
+                    </div>
+                    <div className="bg-white/10 backdrop-blur rounded-lg p-4 text-center">
+                        <div className="text-sm opacity-90 mb-1">3-Year Potential</div>
+                        <div className="text-3xl font-bold revenue-counter" id="threeyear-commission">$21,276</div>
+                    </div>
+                </div>
+                
+                <div className="bg-white/10 backdrop-blur rounded-lg p-6">
+                    <div className="text-sm mb-3 font-semibold">Based on Professional plan at $197/month with 30% commission</div>
+                    <div className="space-y-2 text-sm">
+                        <div className="flex justify-between">
+                            <span>Commission per referral:</span>
+                            <span className="font-semibold">$59.10/month</span>
+                        </div>
+                        <div className="flex justify-between">
+                            <span>Average customer lifetime:</span>
+                            <span className="font-semibold">19 months</span>
+                        </div>
+                        <div className="flex justify-between">
+                            <span>Lifetime value per referral:</span>
+                            <span className="font-semibold text-yellow-300">$1,122.90</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div className="mt-8 text-center">
+                <button className="btn-gradient text-white px-8 py-4 rounded-lg font-bold text-lg">
+                    Become a Partner (Free) →
+                </button>
+                <p className="text-sm text-gray-600 mt-4">No fees. No minimums. Start earning today.</p>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Real Partner Results -->
+    <section className="py-20 bg-gradient-to-br from-gray-50 to-purple-50">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="text-center mb-16">
+                <h2 className="text-3xl md:text-5xl font-bold text-gray-900 mb-4">
+                    Real Partner Results
+                </h2>
+                <p className="text-xl text-gray-600">
+                    Meet partners who turned their networks into recurring income
+                </p>
+            </div>
+            
+            <div className="grid md:grid-cols-3 gap-8">
+                <!-- Partner 1 -->
+                <div className="bg-white rounded-xl p-6 card-hover border-2 border-purple-100">
+                    <div className="flex items-center mb-4">
+                        <div className="w-16 h-16 bg-purple-200 rounded-full flex items-center justify-center text-purple-700 font-bold text-xl mr-4">
+                            ET
+                        </div>
+                        <div>
+                            <div className="font-bold text-gray-900">Emma Thompson</div>
+                            <div className="text-sm text-gray-600">Digital Marketer</div>
+                        </div>
+                    </div>
+                    
+                    <div className="mb-4">
+                        <div className="text-sm text-gray-600 mb-1">LinkedIn following:</div>
+                        <div className="font-semibold">8,500</div>
+                    </div>
+                    
+                    <div className="bg-purple-50 rounded-lg p-4 mb-4">
+                        <div className="grid grid-cols-2 gap-4 text-center">
+                            <div>
+                                <div className="text-2xl font-bold text-purple-600">21</div>
+                                <div className="text-xs text-gray-600">Referrals (60 days)</div>
+                            </div>
+                            <div>
+                                <div className="text-2xl font-bold text-green-600">$1,241</div>
+                                <div className="text-xs text-gray-600">Monthly commission</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div className="text-center py-3 bg-green-100 text-green-800 rounded-lg font-semibold">
+                        Total earned: $12,400 (8 months)
+                    </div>
+                    
+                    <div className="mt-4 text-sm text-gray-600 italic">
+                        "I shared STOCKON with my LinkedIn network using their pre-written posts. Easiest money I've ever made."
+                    </div>
+                </div>
+                
+                <!-- Partner 2 -->
+                <div className="bg-white rounded-xl p-6 card-hover border-2 border-purple-100">
+                    <div className="flex items-center mb-4">
+                        <div className="w-16 h-16 bg-blue-200 rounded-full flex items-center justify-center text-blue-700 font-bold text-xl mr-4">
+                            DK
+                        </div>
+                        <div>
+                            <div className="font-bold text-gray-900">David Kim</div>
+                            <div className="text-sm text-gray-600">YouTube Creator</div>
+                        </div>
+                    </div>
+                    
+                    <div className="mb-4">
+                        <div className="text-sm text-gray-600 mb-1">Subscribers (finance/investing):</div>
+                        <div className="font-semibold">42,000</div>
+                    </div>
+                    
+                    <div className="bg-blue-50 rounded-lg p-4 mb-4">
+                        <div className="grid grid-cols-2 gap-4 text-center">
+                            <div>
+                                <div className="text-2xl font-bold text-blue-600">67</div>
+                                <div className="text-xs text-gray-600">Referrals (90 days)</div>
+                            </div>
+                            <div>
+                                <div className="text-2xl font-bold text-green-600">$3,959</div>
+                                <div className="text-xs text-gray-600">Monthly commission</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div className="text-center py-3 bg-green-100 text-green-800 rounded-lg font-semibold">
+                        Total earned: $23,754 (6 months)
+                    </div>
+                    
+                    <div className="mt-4 text-sm text-gray-600 italic">
+                        "I created one video review of STOCKON. The affiliate link in my description generates $4K/month on autopilot."
+                    </div>
+                </div>
+                
+                <!-- Partner 3 -->
+                <div className="bg-white rounded-xl p-6 card-hover border-2 border-purple-100">
+                    <div className="flex items-center mb-4">
+                        <div className="w-16 h-16 bg-pink-200 rounded-full flex items-center justify-center text-pink-700 font-bold text-xl mr-4">
+                            LP
+                        </div>
+                        <div>
+                            <div className="font-bold text-gray-900">Lisa Patel</div>
+                            <div className="text-sm text-gray-600">Newsletter Operator</div>
+                        </div>
+                    </div>
+                    
+                    <div className="mb-4">
+                        <div className="text-sm text-gray-600 mb-1">Subscribers (SaaS founders):</div>
+                        <div className="font-semibold">12,000</div>
+                    </div>
+                    
+                    <div className="bg-pink-50 rounded-lg p-4 mb-4">
+                        <div className="grid grid-cols-2 gap-4 text-center">
+                            <div>
+                                <div className="text-2xl font-bold text-pink-600">34</div>
+                                <div className="text-xs text-gray-600">Referrals (45 days)</div>
+                            </div>
+                            <div>
+                                <div className="text-2xl font-bold text-green-600">$2,008</div>
+                                <div className="text-xs text-gray-600">Monthly commission</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div className="text-center py-3 bg-green-100 text-green-800 rounded-lg font-semibold">
+                        Total earned: $10,040 (5 months)
+                    </div>
+                    
+                    <div className="mt-4 text-sm text-gray-600 italic">
+                        "One sponsored email to my SaaS newsletter. 34 conversions. Best ROI of any partnership I've done."
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Case Study Section -->
+    <section id="case-study" className="py-20 bg-gradient-to-br from-gray-900 to-gray-800 text-white">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="text-center mb-16">
+                <div className="inline-block bg-purple-500/20 text-purple-300 px-4 py-2 rounded-full text-sm font-semibold mb-4">
+                    CASE STUDY
+                </div>
+                <h2 className="text-3xl md:text-5xl font-bold mb-4">
+                    How GrowthLab Agency Went from $12K to $31K MRR in 6 Months
+                </h2>
+            </div>
+            
+            <div className="grid lg:grid-cols-2 gap-12 mb-12">
+                <!-- The Challenge -->
+                <div className="bg-white/10 backdrop-blur rounded-2xl p-8">
+                    <h3 className="text-2xl font-bold mb-6 text-purple-400">The Challenge</h3>
+                    <p className="text-gray-300 mb-4">
+                        Michael Rodriguez ran a 5-person digital marketing agency doing $12K/month in retainer revenue. They were:
+                    </p>
+                    <div className="space-y-3">
+                        <div className="flex items-start">
+                            <span className="text-red-400 mr-2">❌</span>
+                            <span className="text-gray-300">Maxed out on capacity (30 billable hours/week per person)</span>
+                        </div>
+                        <div className="flex items-start">
+                            <span className="text-red-400 mr-2">❌</span>
+                            <span className="text-gray-300">Losing RFPs that required "AI capabilities"</span>
+                        </div>
+                        <div className="flex items-start">
+                            <span className="text-red-400 mr-2">❌</span>
+                            <span className="text-gray-300">Referring clients to tools and getting nothing in return</span>
+                        </div>
+                        <div className="flex items-start">
+                            <span className="text-red-400 mr-2">❌</span>
+                            <span className="text-gray-300">Wanting to build recurring revenue without hiring</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- What They Did -->
+                <div className="bg-white/10 backdrop-blur rounded-2xl p-8">
+                    <h3 className="text-2xl font-bold mb-6 text-purple-400">What They Did with STOCKON</h3>
+                    <div className="space-y-4">
+                        <div>
+                            <div className="font-semibold text-purple-300 mb-1">Month 1:</div>
+                            <p className="text-sm text-gray-300">Launched white-labeled "GrowthLab AI" ($397/mo). Pitched to 15 existing retainer clients → 8 added it (+$3,176 MRR)</p>
+                        </div>
+                        <div>
+                            <div className="font-semibold text-purple-300 mb-1">Month 2-3:</div>
+                            <p className="text-sm text-gray-300">Used as lead magnet with 30-day free trial. 40% of trials converted to paid. Added 12 new clients (+$4,764 MRR)</p>
+                        </div>
+                        <div>
+                            <div className="font-semibold text-purple-300 mb-1">Month 4-6:</div>
+                            <p className="text-sm text-gray-300">Built partner referral stream via LinkedIn. 37 referrals × $59.10 commission = +$2,187 MRR</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Results -->
+            <div className="bg-gradient-to-r from-purple-600 to-pink-600 rounded-2xl p-8">
+                <h3 className="text-2xl font-bold mb-8 text-center">The Results (After 6 Months)</h3>
+                
+                <div className="overflow-x-auto mb-8">
+                    <table className="w-full text-left">
+                        <thead className="border-b-2 border-white/30">
+                            <tr>
+                                <th className="pb-3">Revenue Source</th>
+                                <th className="pb-3 text-right">Before</th>
+                                <th className="pb-3 text-right">After</th>
+                                <th className="pb-3 text-right">Change</th>
+                            </tr>
+                        </thead>
+                        <tbody className="divide-y divide-white/20">
+                            <tr>
+                                <td className="py-3">Agency Retainers</td>
+                                <td className="py-3 text-right">$12,000</td>
+                                <td className="py-3 text-right">$14,500</td>
+                                <td className="py-3 text-right text-green-300">+$2,500</td>
+                            </tr>
+                            <tr>
+                                <td className="py-3 font-semibold">White-Label Product</td>
+                                <td className="py-3 text-right">$0</td>
+                                <td className="py-3 text-right font-bold">$11,340</td>
+                                <td className="py-3 text-right text-green-300 font-bold">+$11,340</td>
+                            </tr>
+                            <tr>
+                                <td className="py-3 font-semibold">Partner Commissions</td>
+                                <td className="py-3 text-right">$0</td>
+                                <td className="py-3 text-right font-bold">$2,187</td>
+                                <td className="py-3 text-right text-green-300 font-bold">+$2,187</td>
+                            </tr>
+                            <tr>
+                                <td className="py-3">One-Time Projects</td>
+                                <td className="py-3 text-right">$3,200</td>
+                                <td className="py-3 text-right">$2,800</td>
+                                <td className="py-3 text-right text-red-300">-$400</td>
+                            </tr>
+                            <tr className="border-t-2 border-white/50 font-bold">
+                                <td className="py-3 text-lg">TOTAL MRR</td>
+                                <td className="py-3 text-right text-lg">$15,200</td>
+                                <td className="py-3 text-right text-2xl text-yellow-300">$30,827</td>
+                                <td className="py-3 text-right text-2xl text-green-300">+103%</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                
+                <div className="bg-white/10 rounded-xl p-6 backdrop-blur mb-6">
+                    <p className="text-lg mb-4 italic">
+                        "White-labeling STOCKON was the smartest business decision we've made. We went from selling hours to selling a scalable product—and the partner commissions are just icing on the cake. We're on track for $400K this year vs $180K last year."
+                    </p>
+                    <div className="flex items-center">
+                        <div className="w-12 h-12 bg-purple-300 rounded-full flex items-center justify-center text-purple-900 font-bold mr-3">
+                            MR
+                        </div>
+                        <div>
+                            <p className="font-semibold">Michael Rodriguez</p>
+                            <p className="text-sm text-gray-300">Founder, GrowthLab Agency</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div className="text-center">
+                    <div className="text-4xl font-bold mb-2">$15,627/month</div>
+                    <div className="text-purple-200">in new recurring revenue—without hiring a single person</div>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Pricing Section -->
+    <section id="pricing" className="py-20 bg-white">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="text-center mb-16">
+                <h2 className="text-3xl md:text-5xl font-bold text-gray-900 mb-4">
+                    Choose Your Path to Recurring Revenue
+                </h2>
+                <p className="text-xl text-gray-600">
+                    Start free or unlock white-label for $197/month
+                </p>
+            </div>
+            
+            <div className="grid md:grid-cols-2 gap-8 max-w-5xl mx-auto">
+                <!-- Partner Program (Free) -->
+                <div className="bg-gradient-to-br from-yellow-500 to-orange-500 text-white rounded-2xl p-8 relative shadow-2xl">
+                    <div className="absolute -top-4 left-1/2 transform -translate-x-1/2 bg-green-500 text-white px-6 py-2 rounded-full text-sm font-bold">
+                        🎉 100% FREE FOREVER
+                    </div>
+                    
+                    <div className="text-center mb-8 mt-4">
+                        <h3 className="text-2xl font-bold mb-4">Partner Program</h3>
+                        <div className="mb-4">
+                            <span className="text-5xl font-bold">$0</span>
+                        </div>
+                        <p className="text-yellow-100">Pure referral commissions</p>
+                    </div>
+                    
+                    <div className="mb-8">
+                        <h4 className="font-bold mb-4 text-lg">Perfect for:</h4>
+                        <ul className="space-y-2 text-sm">
+                            <li className="flex items-start">
+                                <svg className="w-5 h-5 mr-2 flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
+                                    <path d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"></path>
+                                </svg>
+                                Content creators
+                            </li>
+                            <li className="flex items-start">
+                                <svg className="w-5 h-5 mr-2 flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
+                                    <path d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"></path>
+                                </svg>
+                                Newsletter operators
+                            </li>
+                            <li className="flex items-start">
+                                <svg className="w-5 h-5 mr-2 flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
+                                    <path d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"></path>
+                                </svg>
+                                Bloggers
+                            </li>
+                            <li className="flex items-start">
+                                <svg className="w-5 h-5 mr-2 flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
+                                    <path d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"></path>
+                                </svg>
+                                Social media influencers
+                            </li>
+                            <li className="flex items-start">
+                                <svg className="w-5 h-5 mr-2 flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
+                                    <path d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"></path>
+                                </svg>
+                                Anyone with an audience
+                            </li>
+                        </ul>
+                        
+                        <h4 className="font-bold mb-3 text-lg mt-6">What you get:</h4>
+                        <ul className="space-y-2 text-sm">
+                            <li className="flex items-start">
+                                <svg className="w-5 h-5 mr-2 flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
+                                    <path d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"></path>
+                                </svg>
+                                <strong>30% recurring commissions</strong>
+                            </li>
+                            <li className="flex items-start">
+                                <svg className="w-5 h-5 mr-2 flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
+                                    <path d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"></path>
+                                </svg>
+                                Unique referral link
+                            </li>
+                            <li className="flex items-start">
+                                <svg className="w-5 h-5 mr-2 flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
+                                    <path d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"></path>
+                                </svg>
+                                130+ marketing assets
+                            </li>
+                            <li className="flex items-start">
+                                <svg className="w-5 h-5 mr-2 flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
+                                    <path d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"></path>
+                                </svg>
+                                Real-time tracking dashboard
+                            </li>
+                            <li className="flex items-start">
+                                <svg className="w-5 h-5 mr-2 flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
+                                    <path d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"></path>
+                                </svg>
+                                Pre-written email/social templates
+                            </li>
+                            <li className="flex items-start">
+                                <svg className="w-5 h-5 mr-2 flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
+                                    <path d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"></path>
+                                </svg>
+                                Partner community access
+                            </li>
+                            <li className="flex items-start">
+                                <svg className="w-5 h-5 mr-2 flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
+                                    <path d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"></path>
+                                </svg>
+                                Performance bonuses
+                            </li>
+                            <li className="flex items-start">
+                                <svg className="w-5 h-5 mr-2 flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
+                                    <path d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"></path>
+                                </svg>
+                                Lifetime recurring payouts
+                            </li>
+                        </ul>
+                    </div>
+                    
+                    <button className="w-full bg-white text-orange-600 py-4 rounded-xl font-bold text-lg hover:bg-gray-100 transition transform hover:scale-105">
+                        Become a Partner Free →
+                    </button>
+                    
+                    <div className="mt-6 text-center text-sm text-yellow-100">
+                        Time to first dollar: 24-48 hours
+                    </div>
+                </div>
+                
+                <!-- White-Label Professional -->
+                <div className="bg-gradient-to-br from-purple-600 to-indigo-600 text-white rounded-2xl p-8 relative shadow-2xl">
+                    <div className="absolute -top-4 left-1/2 transform -translate-x-1/2 bg-yellow-400 text-gray-900 px-6 py-2 rounded-full text-sm font-bold">
+                        ⭐ BEST FOR AGENCIES
+                    </div>
+                    
+                    <div className="text-center mb-8 mt-4">
+                        <h3 className="text-2xl font-bold mb-4">Professional + White-Label</h3>
+                        <div className="mb-4">
+                            <span className="text-5xl font-bold">$197</span>
+                            <span className="text-xl text-purple-100">/month</span>
+                        </div>
+                        <p className="text-purple-100">or $1,970/year (save $394)</p>
+                    </div>
+                    
+                    <div className="mb-8">
+                        <h4 className="font-bold mb-4 text-lg">Perfect for:</h4>
+                        <ul className="space-y-2 text-sm">
+                            <li className="flex items-start">
+                                <svg className="w-5 h-5 mr-2 flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
+                                    <path d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"></path>
+                                </svg>
+                                Agencies
+                            </li>
+                            <li className="flex items-start">
+                                <svg className="w-5 h-5 mr-2 flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
+                                    <path d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"></path>
+                                </svg>
+                                Consultants
+                            </li>
+                            <li className="flex items-start">
+                                <svg className="w-5 h-5 mr-2 flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
+                                    <path d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"></path>
+                                </svg>
+                                Freelancers
+                            </li>
+                            <li className="flex items-start">
+                                <svg className="w-5 h-5 mr-2 flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
+                                    <path d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"></path>
+                                </svg>
+                                SaaS entrepreneurs
+                            </li>
+                        </ul>
+                        
+                        <h4 className="font-bold mb-3 text-lg mt-6">Everything in Partner Program, PLUS:</h4>
+                        <ul className="space-y-2 text-sm">
+                            <li className="flex items-start">
+                                <svg className="w-5 h-5 mr-2 flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
+                                    <path d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"></path>
+                                </svg>
+                                <strong>White-Label Automator</strong>
+                            </li>
+                            <li className="flex items-start">
+                                <svg className="w-5 h-5 mr-2 flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
+                                    <path d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"></path>
+                                </svg>
+                                Custom branding (logo, colors, domain)
+                            </li>
+                            <li className="flex items-start">
+                                <svg className="w-5 h-5 mr-2 flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
+                                    <path d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"></path>
+                                </svg>
+                                Bundle Creation Engine
+                            </li>
+                            <li className="flex items-start">
+                                <svg className="w-5 h-5 mr-2 flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
+                                    <path d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"></path>
+                                </svg>
+                                Set your own pricing
+                            </li>
+                            <li className="flex items-start">
+                                <svg className="w-5 h-5 mr-2 flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
+                                    <path d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"></path>
+                                </svg>
+                                Client management dashboard
+                            </li>
+                            <li className="flex items-start">
+                                <svg className="w-5 h-5 mr-2 flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
+                                    <path d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"></path>
+                                </svg>
+                                White-labeled training materials
+                            </li>
+                            <li className="flex items-start">
+                                <svg className="w-5 h-5 mr-2 flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
+                                    <path d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"></path>
+                                </svg>
+                                Partner support line
+                            </li>
+                            <li className="flex items-start">
+                                <svg className="w-5 h-5 mr-2 flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
+                                    <path d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"></path>
+                                </svg>
+                                All 23 AI tools (full platform)
+                            </li>
+                        </ul>
+                    </div>
+                    
+                    <button className="w-full bg-white text-purple-600 py-4 rounded-xl font-bold text-lg hover:bg-gray-100 transition transform hover:scale-105">
+                        Start Free Trial →
+                    </button>
+                    
+                    <div className="mt-6 bg-white/10 backdrop-blur rounded-lg p-4">
+                        <div className="font-bold mb-2 text-sm">Your Economics:</div>
+                        <div className="text-xs space-y-1">
+                            <div className="flex justify-between">
+                                <span>Your cost:</span>
+                                <span>$197/month</span>
+                            </div>
+                            <div className="flex justify-between">
+                                <span>You charge:</span>
+                                <span>$297-$497/month (you set)</span>
+                            </div>
+                            <div className="flex justify-between border-t border-white/20 pt-2 mt-2">
+                                <span className="font-bold">Margin per client:</span>
+                                <span className="font-bold text-yellow-300">$100-$300/month</span>
+                            </div>
+                            <div className="text-center mt-2 pt-2 border-t border-white/20">
+                                <div className="text-yellow-300 font-semibold">With just 2 clients, you're profitable</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div className="mt-4 text-center text-sm text-purple-100">
+                        Time to first client: 48 hours
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Final CTA -->
+    <section className="py-20 bg-gradient-to-br from-purple-600 to-pink-600 text-white">
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <h2 className="text-3xl md:text-5xl font-bold mb-6">
+                Your Path to Recurring Revenue<br/>Starts Today
+            </h2>
+            <p className="text-xl text-purple-100 mb-8">
+                Join 1,200+ partners who've already transformed their business model
+            </p>
+            
+            <div className="grid md:grid-cols-2 gap-6 mb-8">
+                <div className="bg-white/10 backdrop-blur rounded-xl p-8">
+                    <div className="text-6xl mb-4">💰</div>
+                    <h3 className="text-2xl font-bold mb-4">Path 1: Partner (FREE)</h3>
+                    <ul className="text-left space-y-2 text-sm mb-6">
+                        <li className="flex items-start">
+                            <span className="mr-2">→</span>
+                            <span>Sign up free</span>
+                        </li>
+                        <li className="flex items-start">
+                            <span className="mr-2">→</span>
+                            <span>Get your referral link</span>
+                        </li>
+                        <li className="flex items-start">
+                            <span className="mr-2">→</span>
+                            <span>Share with your audience</span>
+                        </li>
+                        <li className="flex items-start">
+                            <span className="mr-2">→</span>
+                            <span>Earn 30% recurring commissions</span>
+                        </li>
+                    </ul>
+                    <button className="w-full bg-yellow-400 text-gray-900 py-4 rounded-lg font-bold hover:bg-yellow-300 transition">
+                        Become a Free Partner →
+                    </button>
+                    <p className="text-xs text-purple-100 mt-3">Best for: Content creators, influencers, bloggers</p>
+                </div>
+                
+                <div className="bg-white/10 backdrop-blur rounded-xl p-8">
+                    <div className="text-6xl mb-4">🔧</div>
+                    <h3 className="text-2xl font-bold mb-4">Path 2: White-Label ($197/mo)</h3>
+                    <ul className="text-left space-y-2 text-sm mb-6">
+                        <li className="flex items-start">
+                            <span className="mr-2">→</span>
+                            <span>Start 14-day free trial</span>
+                        </li>
+                        <li className="flex items-start">
+                            <span className="mr-2">→</span>
+                            <span>Brand it as your own product</span>
+                        </li>
+                        <li className="flex items-start">
+                            <span className="mr-2">→</span>
+                            <span>Set your own pricing</span>
+                        </li>
+                        <li className="flex items-start">
+                            <span className="mr-2">→</span>
+                            <span>Earn $100-$300/month per client</span>
+                        </li>
+                    </ul>
+                    <button className="w-full bg-white text-purple-600 py-4 rounded-lg font-bold hover:bg-gray-100 transition">
+                        Start Free Trial →
+                    </button>
+                    <p className="text-xs text-purple-100 mt-3">Best for: Agencies, consultants, SaaS entrepreneurs</p>
+                </div>
+            </div>
+            
+            <div className="flex flex-wrap justify-center items-center gap-6 text-sm">
+                <div className="flex items-center">
+                    <svg className="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 20 20">
+                        <path d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"></path>
+                    </svg>
+                    No long-term contracts
+                </div>
+                <div className="flex items-center">
+                    <svg className="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 20 20">
+                        <path d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"></path>
+                    </svg>
+                    Cancel anytime
+                </div>
+                <div className="flex items-center">
+                    <svg className="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 20 20">
+                        <path d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"></path>
+                    </svg>
+                    Keep your commissions forever
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Footer -->
+    <footer className="bg-gray-900 text-gray-300 py-12">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="grid md:grid-cols-4 gap-8 mb-8">
+                <div>
+                    <h3 className="text-white font-bold text-xl mb-4 gradient-text">STOCKON</h3>
+                    <p className="text-sm">Partner & White-Label Program</p>
+                </div>
+                
+                <div>
+                    <h4 className="text-white font-semibold mb-4">Product</h4>
+                    <ul className="space-y-2 text-sm">
+                        <li><a href="index.html" className="hover:text-white transition">All Solutions</a></li>
+                        <li><a href="#white-label" className="hover:text-white transition">White-Label</a></li>
+                        <li><a href="#partner-program" className="hover:text-white transition">Partner Program</a></li>
+                        <li><a href="saas.html" className="hover:text-white transition">For SaaS</a></li>
+                        <li><a href="investment.html" className="hover:text-white transition">For Investors</a></li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h4 className="text-white font-semibold mb-4">Resources</h4>
+                    <ul className="space-y-2 text-sm">
+                        <li><a href="#case-study" className="hover:text-white transition">Case Studies</a></li>
+                        <li><a href="#" className="hover:text-white transition">Partner Success Stories</a></li>
+                        <li><a href="#" className="hover:text-white transition">Marketing Assets</a></li>
+                        <li><a href="#" className="hover:text-white transition">Help Center</a></li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h4 className="text-white font-semibold mb-4">Company</h4>
+                    <ul className="space-y-2 text-sm">
+                        <li><a href="#" className="hover:text-white transition">About</a></li>
+                        <li><a href="#" className="hover:text-white transition">Contact</a></li>
+                        <li><a href="#" className="hover:text-white transition">Privacy</a></li>
+                        <li><a href="#" className="hover:text-white transition">Terms</a></li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div className="border-t border-gray-800 pt-8 text-center">
+                <p className="text-sm">© 2025 STOCKON. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+    
+    <!-- JavaScript -->
+    <script>
+        // Mobile menu toggle
+        const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+        const mobileMenu = document.getElementById('mobile-menu');
+        
+        if (mobileMenuBtn) {
+            mobileMenuBtn.addEventListener('click', () => {
+                mobileMenu.classList.toggle('hidden');
+            });
+        }
+        
+        // Smooth scroll
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+        
+        // Commission Calculator
+        const slider = document.getElementById('referral-slider');
+        const referralCount = document.getElementById('referral-count');
+        const monthlyCommission = document.getElementById('monthly-commission');
+        const annualCommission = document.getElementById('annual-commission');
+        const threeyearCommission = document.getElementById('threeyear-commission');
+        
+        if (slider) {
+            slider.addEventListener('input', function() {
+                const referrals = parseInt(this.value);
+                const perReferral = 59.10; // $197 * 30%
+                
+                const monthly = referrals * perReferral;
+                const annual = monthly * 12;
+                const threeyear = monthly * 36;
+                
+                referralCount.textContent = referrals;
+                monthlyCommission.textContent = '$' + Math.round(monthly).toLocaleString();
+                annualCommission.textContent = '$' + Math.round(annual).toLocaleString();
+                threeyearCommission.textContent = '$' + Math.round(threeyear).toLocaleString();
+            });
+        }
+    </script>
+</body>
+</html>

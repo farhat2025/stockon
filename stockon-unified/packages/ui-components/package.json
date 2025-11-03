@@ -1,0 +1,15 @@
+{
+  "name": "@stockon/packages/ui-components",
+  "version": "1.0.0",
+  "description": "StockOn UI Components Library",
+  "main": "index.js",
+  "scripts": {
+    "build": "echo 'Building UI components'",
+    "dev": "echo 'Starting UI components dev'",
+    "lint": "eslint . --ext .ts,.tsx,.js,.jsx",
+    "test": "echo 'No tests specified'"
+  },
+  "devDependencies": {
+    "typescript": "^5.0.0"
+  }
+}

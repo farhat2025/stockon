@@ -1,0 +1,13 @@
+{
+  "network": "Sepolia",
+  "chainId": 11155111,
+  "deployer": "0xe6607378EEDd62410199b9353910347564fBF6ca",
+  "deployedAt": 9554431,
+  "contracts": {
+    "InvestmentPool": "0x09ACB32FbE5E667728d994685F5f248c275f9851",
+    "PortfolioTracker": "0xCE32b41459980f3C1c8b4A26A5c9997b010E8AE5",
+    "PredictionMarket": "0x9533598e8fC1eD91B9a6A307fE4dfeC0F18A4Dc2",
+    "DeFiIntegration": "0x06788c0d22b3A66fd34175506A37451775f6aDCF"
+  },
+  "totalDeployed": 4
+}

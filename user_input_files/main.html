@@ -1,0 +1,963 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="STOCKON - AI-Powered Investment Platform. Turn your revenue challenges into growth with 23 intelligent tools.">
+    <title>STOCKON - AI-Powered Investment Intelligence Platform</title>
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Custom Tailwind Config -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#0066FF',
+                        secondary: '#8B5CF6',
+                        success: '#10B981',
+                        dark: '#1F2937',
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        
+        .gradient-text {
+            background: linear-gradient(135deg, #0066FF 0%, #8B5CF6 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .btn-gradient {
+            background: linear-gradient(135deg, #0066FF 0%, #8B5CF6 100%);
+            transition: all 0.3s ease;
+        }
+        
+        .btn-gradient:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(0, 102, 255, 0.3);
+        }
+        
+        .btn-saas {
+            background: linear-gradient(135deg, #10B981 0%, #059669 100%);
+        }
+        
+        .btn-saas:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(16, 185, 129, 0.3);
+        }
+        
+        .btn-investment {
+            background: linear-gradient(135deg, #3B82F6 0%, #1D4ED8 100%);
+        }
+        
+        .btn-investment:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(59, 130, 246, 0.3);
+        }
+        
+        .btn-whitelabel {
+            background: linear-gradient(135deg, #8B5CF6 0%, #7C3AED 100%);
+        }
+        
+        .btn-whitelabel:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(139, 92, 246, 0.3);
+        }
+        
+        .card-hover {
+            transition: all 0.3s ease;
+        }
+        
+        .card-hover:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+        }
+        
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .animate-fadeInUp {
+            animation: fadeInUp 0.6s ease-out forwards;
+        }
+        
+        .animate-delay-100 {
+            animation-delay: 0.1s;
+            opacity: 0;
+        }
+        
+        .animate-delay-200 {
+            animation-delay: 0.2s;
+            opacity: 0;
+        }
+        
+        .animate-delay-300 {
+            animation-delay: 0.3s;
+            opacity: 0;
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    
+    <!-- Navigation -->
+    <nav class="bg-white shadow-sm sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center">
+                    <span class="text-2xl font-bold gradient-text">STOCKON</span>
+                </div>
+                <div class="hidden md:flex items-center space-x-8">
+                    <a href="#features" class="text-gray-700 hover:text-primary transition">Features</a>
+                    <a href="#pricing" class="text-gray-700 hover:text-primary transition">Pricing</a>
+                    <a href="#testimonials" class="text-gray-700 hover:text-primary transition">Testimonials</a>
+                    <a href="#faq" class="text-gray-700 hover:text-primary transition">FAQ</a>
+                    <button class="btn-gradient text-white px-6 py-2 rounded-lg font-semibold">
+                        Start Free Trial
+                    </button>
+                </div>
+                <div class="md:hidden">
+                    <button id="mobile-menu-btn" class="text-gray-700">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Mobile Menu -->
+        <div id="mobile-menu" class="hidden md:hidden bg-white border-t">
+            <div class="px-4 py-4 space-y-3">
+                <a href="#features" class="block text-gray-700 hover:text-primary transition">Features</a>
+                <a href="#pricing" class="block text-gray-700 hover:text-primary transition">Pricing</a>
+                <a href="#testimonials" class="block text-gray-700 hover:text-primary transition">Testimonials</a>
+                <a href="#faq" class="block text-gray-700 hover:text-primary transition">FAQ</a>
+                <button class="btn-gradient text-white px-6 py-2 rounded-lg font-semibold w-full">
+                    Start Free Trial
+                </button>
+            </div>
+        </div>
+    </nav>
+    
+    <!-- Hero Section -->
+    <section class="relative bg-gradient-to-br from-blue-50 via-white to-purple-50 py-20 md:py-32 overflow-hidden">
+        <!-- Background decorative elements -->
+        <div class="absolute top-0 left-0 w-96 h-96 bg-blue-100 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-pulse"></div>
+        <div class="absolute bottom-0 right-0 w-96 h-96 bg-purple-100 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-pulse" style="animation-delay: 1s;"></div>
+        
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
+            <div class="text-center mb-16 animate-fadeInUp">
+                <h1 class="text-4xl md:text-6xl font-bold text-gray-900 mb-6 leading-tight">
+                    Turn Your Biggest<br/>
+                    <span class="gradient-text">Revenue Challenge Into Growth</span>
+                </h1>
+                <p class="text-xl md:text-2xl text-gray-600 mb-8 max-w-4xl mx-auto">
+                    STOCKON's 23 AI tools solve the problems costing you money right now—pricing optimization, investment predictions, and scalable automation.
+                </p>
+            </div>
+            
+            <!-- 3 Routing Buttons -->
+            <div class="max-w-4xl mx-auto space-y-4 mb-12">
+                
+                <!-- Button 1: SaaS -->
+                <a href="saas.html" class="block">
+                    <div class="btn-saas text-white rounded-xl p-6 md:p-8 card-hover cursor-pointer animate-fadeInUp animate-delay-100">
+                        <div class="flex items-start justify-between">
+                            <div class="flex-1">
+                                <div class="flex items-center mb-3">
+                                    <span class="text-3xl mr-3">💰</span>
+                                    <h3 class="text-2xl md:text-3xl font-bold">Optimize SaaS Pricing</h3>
+                                </div>
+                                <p class="text-green-50 text-lg mb-4">
+                                    Increase MRR by 23% with AI-powered dynamic pricing
+                                </p>
+                                <div class="flex items-center text-green-50 text-sm">
+                                    <svg class="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 20 20">
+                                        <path d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"></path>
+                                    </svg>
+                                    Used by 2,400+ SaaS companies
+                                </div>
+                            </div>
+                            <div class="hidden md:block ml-4">
+                                <svg class="w-8 h-8" fill="currentColor" viewBox="0 0 20 20">
+                                    <path fill-rule="evenodd" d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z" clip-rule="evenodd"></path>
+                                </svg>
+                            </div>
+                        </div>
+                    </div>
+                </a>
+                
+                <!-- Button 2: Investment -->
+                <a href="investment.html" class="block">
+                    <div class="btn-investment text-white rounded-xl p-6 md:p-8 card-hover cursor-pointer animate-fadeInUp animate-delay-200">
+                        <div class="flex items-start justify-between">
+                            <div class="flex-1">
+                                <div class="flex items-center mb-3">
+                                    <span class="text-3xl mr-3">📈</span>
+                                    <h3 class="text-2xl md:text-3xl font-bold">Predict Investment Returns</h3>
+                                </div>
+                                <p class="text-blue-50 text-lg mb-4">
+                                    Make data-driven decisions with 89% accuracy ML models
+                                </p>
+                                <div class="flex items-center text-blue-50 text-sm">
+                                    <svg class="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 20 20">
+                                        <path d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"></path>
+                                    </svg>
+                                    Trusted by $500M+ portfolios
+                                </div>
+                            </div>
+                            <div class="hidden md:block ml-4">
+                                <svg class="w-8 h-8" fill="currentColor" viewBox="0 0 20 20">
+                                    <path fill-rule="evenodd" d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z" clip-rule="evenodd"></path>
+                                </svg>
+                            </div>
+                        </div>
+                    </div>
+                </a>
+                
+                <!-- Button 3: White-Label -->
+                <a href="whitelabel.html" class="block">
+                    <div class="btn-whitelabel text-white rounded-xl p-6 md:p-8 card-hover cursor-pointer animate-fadeInUp animate-delay-300">
+                        <div class="flex items-start justify-between">
+                            <div class="flex-1">
+                                <div class="flex items-center mb-3">
+                                    <span class="text-3xl mr-3">🔧</span>
+                                    <h3 class="text-2xl md:text-3xl font-bold">Build White-Label AI Products</h3>
+                                </div>
+                                <p class="text-purple-50 text-lg mb-4">
+                                    Launch custom AI tools for clients in 48 hours
+                                </p>
+                                <div class="flex items-center text-purple-50 text-sm">
+                                    <svg class="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 20 20">
+                                        <path d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"></path>
+                                    </svg>
+                                    1,200+ partners earning commissions
+                                </div>
+                            </div>
+                            <div class="hidden md:block ml-4">
+                                <svg class="w-8 h-8" fill="currentColor" viewBox="0 0 20 20">
+                                    <path fill-rule="evenodd" d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z" clip-rule="evenodd"></path>
+                                </svg>
+                            </div>
+                        </div>
+                    </div>
+                </a>
+                
+            </div>
+            
+            <!-- Trust Bar -->
+            <div class="text-center text-gray-600">
+                <div class="flex flex-wrap justify-center items-center gap-6 md:gap-12">
+                    <div class="flex items-center">
+                        <svg class="w-5 h-5 text-success mr-2" fill="currentColor" viewBox="0 0 20 20">
+                            <path d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"></path>
+                        </svg>
+                        <span class="font-semibold">18,214+ Active Users</span>
+                    </div>
+                    <div class="flex items-center">
+                        <svg class="w-5 h-5 text-success mr-2" fill="currentColor" viewBox="0 0 20 20">
+                            <path d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"></path>
+                        </svg>
+                        <span class="font-semibold">10 Languages</span>
+                    </div>
+                    <div class="flex items-center">
+                        <svg class="w-5 h-5 text-success mr-2" fill="currentColor" viewBox="0 0 20 20">
+                            <path d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"></path>
+                        </svg>
+                        <span class="font-semibold">14-Day Free Trial</span>
+                    </div>
+                </div>
+                
+                <p class="mt-8 text-sm">
+                    Not sure which path fits your needs?
+                    <a href="#quiz" class="text-primary font-semibold hover:underline ml-2">Take 30-Second Quiz →</a>
+                    <span class="mx-2">or</span>
+                    <a href="#features" class="text-primary font-semibold hover:underline">Explore All 23 Tools →</a>
+                </p>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Social Proof Section -->
+    <section id="testimonials" class="py-20 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16">
+                <h2 class="text-3xl md:text-4xl font-bold text-gray-900 mb-4">
+                    Join 18,000+ Professionals Who've Solved Their Revenue Problem
+                </h2>
+            </div>
+            
+            <div class="grid md:grid-cols-3 gap-8">
+                <!-- Testimonial 1: SaaS -->
+                <div class="bg-gradient-to-br from-green-50 to-white p-8 rounded-xl card-hover border border-green-100">
+                    <div class="flex items-center mb-4">
+                        <span class="text-3xl mr-3">💰</span>
+                        <span class="text-sm font-semibold text-green-600 bg-green-100 px-3 py-1 rounded-full">SaaS Success</span>
+                    </div>
+                    <p class="text-gray-700 mb-6 italic">
+                        "We were leaving money on the table with flat pricing. STOCKON's Revenue Optimizer helped us implement dynamic pricing—our MRR jumped 34% in one quarter."
+                    </p>
+                    <div class="flex items-center">
+                        <div class="w-12 h-12 bg-green-200 rounded-full flex items-center justify-center text-green-700 font-bold mr-3">
+                            SC
+                        </div>
+                        <div>
+                            <p class="font-semibold text-gray-900">Sarah Chen</p>
+                            <p class="text-sm text-gray-600">CEO, CloudMetrics</p>
+                        </div>
+                    </div>
+                    <div class="mt-4 pt-4 border-t border-green-100">
+                        <p class="text-xs text-gray-500">Tools Used: Revenue Optimizer, A/B Testing Engine</p>
+                    </div>
+                </div>
+                
+                <!-- Testimonial 2: Investment -->
+                <div class="bg-gradient-to-br from-blue-50 to-white p-8 rounded-xl card-hover border border-blue-100">
+                    <div class="flex items-center mb-4">
+                        <span class="text-3xl mr-3">📈</span>
+                        <span class="text-sm font-semibold text-blue-600 bg-blue-100 px-3 py-1 rounded-full">Investment Win</span>
+                    </div>
+                    <p class="text-gray-700 mb-6 italic">
+                        "The ML Success Predictor identified a market opportunity our entire team missed. We generated 42% returns in Q4 alone. This platform paid for itself 200x over."
+                    </p>
+                    <div class="flex items-center">
+                        <div class="w-12 h-12 bg-blue-200 rounded-full flex items-center justify-center text-blue-700 font-bold mr-3">
+                            JO
+                        </div>
+                        <div>
+                            <p class="font-semibold text-gray-900">James Okonkwo</p>
+                            <p class="text-sm text-gray-600">Portfolio Manager, Atlas Funds</p>
+                        </div>
+                    </div>
+                    <div class="mt-4 pt-4 border-t border-blue-100">
+                        <p class="text-xs text-gray-500">Tools Used: ML Predictor, Portfolio Optimizer</p>
+                    </div>
+                </div>
+                
+                <!-- Testimonial 3: Agency -->
+                <div class="bg-gradient-to-br from-purple-50 to-white p-8 rounded-xl card-hover border border-purple-100">
+                    <div class="flex items-center mb-4">
+                        <span class="text-3xl mr-3">🔧</span>
+                        <span class="text-sm font-semibold text-purple-600 bg-purple-100 px-3 py-1 rounded-full">Agency Scale</span>
+                    </div>
+                    <p class="text-gray-700 mb-6 italic">
+                        "I turned STOCKON into a white-label product for my clients. Now I'm earning $8,400/month in recurring revenue plus 30% partner commissions. Total game-changer."
+                    </p>
+                    <div class="flex items-center">
+                        <div class="w-12 h-12 bg-purple-200 rounded-full flex items-center justify-center text-purple-700 font-bold mr-3">
+                            MR
+                        </div>
+                        <div>
+                            <p class="font-semibold text-gray-900">Michael Rodriguez</p>
+                            <p class="text-sm text-gray-600">Founder, GrowthLab Agency</p>
+                        </div>
+                    </div>
+                    <div class="mt-4 pt-4 border-t border-purple-100">
+                        <p class="text-xs text-gray-500">Tools Used: White-Label Automator, Partner Hub</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Stats Row -->
+            <div class="mt-16 grid grid-cols-2 md:grid-cols-4 gap-8">
+                <div class="text-center">
+                    <div class="text-4xl font-bold gradient-text mb-2">15,000%</div>
+                    <div class="text-gray-600">Average ROI</div>
+                </div>
+                <div class="text-center">
+                    <div class="text-4xl font-bold gradient-text mb-2">18,214</div>
+                    <div class="text-gray-600">Active Users</div>
+                </div>
+                <div class="text-center">
+                    <div class="text-4xl font-bold gradient-text mb-2">23</div>
+                    <div class="text-gray-600">AI Tools</div>
+                </div>
+                <div class="text-center">
+                    <div class="text-4xl font-bold gradient-text mb-2">$500M+</div>
+                    <div class="text-gray-600">Assets Under Management</div>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Features Overview -->
+    <section id="features" class="py-20 bg-gray-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16">
+                <h2 class="text-3xl md:text-4xl font-bold text-gray-900 mb-4">
+                    23 AI Tools. 5 Categories. Unlimited Potential.
+                </h2>
+                <p class="text-xl text-gray-600 max-w-3xl mx-auto">
+                    Every tool is designed to solve real business problems—not just generate reports you'll never read.
+                </p>
+            </div>
+            
+            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <!-- Feature 1 -->
+                <div class="bg-white p-8 rounded-xl card-hover border border-gray-200">
+                    <div class="text-4xl mb-4">🎯</div>
+                    <h3 class="text-xl font-bold text-gray-900 mb-3">Intelligence & Prediction</h3>
+                    <p class="text-gray-600 mb-4">See opportunities before your competitors do</p>
+                    <ul class="space-y-2 text-sm text-gray-600">
+                        <li class="flex items-start">
+                            <svg class="w-5 h-5 text-success mr-2 mt-0.5 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                                <path d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"></path>
+                            </svg>
+                            ML Success Predictor (89% accuracy)
+                        </li>
+                        <li class="flex items-start">
+                            <svg class="w-5 h-5 text-success mr-2 mt-0.5 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                                <path d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"></path>
+                            </svg>
+                            Competitor Intelligence System
+                        </li>
+                        <li class="flex items-start">
+                            <svg class="w-5 h-5 text-success mr-2 mt-0.5 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                                <path d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"></path>
+                            </svg>
+                            Market Trend Analyzer
+                        </li>
+                    </ul>
+                    <div class="mt-6 pt-6 border-t border-gray-100">
+                        <p class="text-xs text-gray-500 italic">Used by 87% of active users</p>
+                    </div>
+                </div>
+                
+                <!-- Feature 2 -->
+                <div class="bg-white p-8 rounded-xl card-hover border border-gray-200">
+                    <div class="text-4xl mb-4">💼</div>
+                    <h3 class="text-xl font-bold text-gray-900 mb-3">Portfolio & Investment</h3>
+                    <p class="text-gray-600 mb-4">Optimize every dollar automatically</p>
+                    <ul class="space-y-2 text-sm text-gray-600">
+                        <li class="flex items-start">
+                            <svg class="w-5 h-5 text-success mr-2 mt-0.5 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                                <path d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"></path>
+                            </svg>
+                            Portfolio Optimizer
+                        </li>
+                        <li class="flex items-start">
+                            <svg class="w-5 h-5 text-success mr-2 mt-0.5 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                                <path d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"></path>
+                            </svg>
+                            Asset Allocation Engine
+                        </li>
+                        <li class="flex items-start">
+                            <svg class="w-5 h-5 text-success mr-2 mt-0.5 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                                <path d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"></path>
+                            </svg>
+                            Performance Tracker
+                        </li>
+                    </ul>
+                    <div class="mt-6 pt-6 border-t border-gray-100">
+                        <p class="text-xs text-gray-500 italic">+23% portfolio efficiency in 30 days</p>
+                    </div>
+                </div>
+                
+                <!-- Feature 3 -->
+                <div class="bg-white p-8 rounded-xl card-hover border border-gray-200">
+                    <div class="text-4xl mb-4">💰</div>
+                    <h3 class="text-xl font-bold text-gray-900 mb-3">Revenue & Pricing</h3>
+                    <p class="text-gray-600 mb-4">Maximize profits with intelligent pricing</p>
+                    <ul class="space-y-2 text-sm text-gray-600">
+                        <li class="flex items-start">
+                            <svg class="w-5 h-5 text-success mr-2 mt-0.5 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                                <path d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"></path>
+                            </svg>
+                            Revenue Optimization Engine
+                        </li>
+                        <li class="flex items-start">
+                            <svg class="w-5 h-5 text-success mr-2 mt-0.5 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                                <path d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"></path>
+                            </svg>
+                            Dynamic Pricing Module
+                        </li>
+                        <li class="flex items-start">
+                            <svg class="w-5 h-5 text-success mr-2 mt-0.5 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                                <path d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"></path>
+                            </svg>
+                            Upsell/Cross-Sell Recommender
+                        </li>
+                    </ul>
+                    <div class="mt-6 pt-6 border-t border-gray-100">
+                        <p class="text-xs text-gray-500 italic">34% revenue increase for SaaS clients</p>
+                    </div>
+                </div>
+                
+                <!-- Feature 4 -->
+                <div class="bg-white p-8 rounded-xl card-hover border border-gray-200">
+                    <div class="text-4xl mb-4">🎯</div>
+                    <h3 class="text-xl font-bold text-gray-900 mb-3">Marketing & Growth</h3>
+                    <p class="text-gray-600 mb-4">Scale smarter, not harder</p>
+                    <ul class="space-y-2 text-sm text-gray-600">
+                        <li class="flex items-start">
+                            <svg class="w-5 h-5 text-success mr-2 mt-0.5 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                                <path d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"></path>
+                            </svg>
+                            Auto Marketing Engine
+                        </li>
+                        <li class="flex items-start">
+                            <svg class="w-5 h-5 text-success mr-2 mt-0.5 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                                <path d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"></path>
+                            </svg>
+                            A/B Testing Engine
+                        </li>
+                        <li class="flex items-start">
+                            <svg class="w-5 h-5 text-success mr-2 mt-0.5 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                                <path d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"></path>
+                            </svg>
+                            Conversion Rate Optimizer
+                        </li>
+                    </ul>
+                    <div class="mt-6 pt-6 border-t border-gray-100">
+                        <p class="text-xs text-gray-500 italic">Partners earn 2.3x more commissions</p>
+                    </div>
+                </div>
+                
+                <!-- Feature 5 -->
+                <div class="bg-white p-8 rounded-xl card-hover border border-gray-200">
+                    <div class="text-4xl mb-4">🔧</div>
+                    <h3 class="text-xl font-bold text-gray-900 mb-3">Operations & Strategy</h3>
+                    <p class="text-gray-600 mb-4">Build, pivot, and scale with confidence</p>
+                    <ul class="space-y-2 text-sm text-gray-600">
+                        <li class="flex items-start">
+                            <svg class="w-5 h-5 text-success mr-2 mt-0.5 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                                <path d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"></path>
+                            </svg>
+                            White-Label Automator
+                        </li>
+                        <li class="flex items-start">
+                            <svg class="w-5 h-5 text-success mr-2 mt-0.5 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                                <path d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"></path>
+                            </svg>
+                            Bundle Creation Engine
+                        </li>
+                        <li class="flex items-start">
+                            <svg class="w-5 h-5 text-success mr-2 mt-0.5 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                                <path d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"></path>
+                            </svg>
+                            Business Pivot Engine
+                        </li>
+                    </ul>
+                    <div class="mt-6 pt-6 border-t border-gray-100">
+                        <p class="text-xs text-gray-500 italic">47 successful pivots in 2024</p>
+                    </div>
+                </div>
+                
+                <!-- CTA Card -->
+                <div class="bg-gradient-to-br from-blue-600 to-purple-600 p-8 rounded-xl card-hover text-white flex flex-col justify-center items-center text-center">
+                    <div class="text-4xl mb-4">🚀</div>
+                    <h3 class="text-2xl font-bold mb-3">Ready to Get Started?</h3>
+                    <p class="mb-6 text-blue-100">Choose your path above or start with a free trial</p>
+                    <button class="bg-white text-primary px-8 py-3 rounded-lg font-semibold hover:bg-gray-100 transition">
+                        Start Free 14-Day Trial
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Simple Pricing Preview -->
+    <section id="pricing" class="py-20 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16">
+                <h2 class="text-3xl md:text-4xl font-bold text-gray-900 mb-4">
+                    Simple Pricing. Powerful Results.
+                </h2>
+                <p class="text-xl text-gray-600">
+                    Start free. Upgrade when you're ready. Cancel anytime.
+                </p>
+            </div>
+            
+            <div class="grid md:grid-cols-3 gap-8 max-w-5xl mx-auto">
+                <!-- Starter -->
+                <div class="bg-white border-2 border-gray-200 rounded-xl p-8">
+                    <h3 class="text-xl font-bold text-gray-900 mb-2">Starter</h3>
+                    <div class="mb-6">
+                        <span class="text-4xl font-bold text-gray-900">$0</span>
+                        <span class="text-gray-600">/14 days</span>
+                    </div>
+                    <ul class="space-y-3 mb-8">
+                        <li class="flex items-start text-sm">
+                            <svg class="w-5 h-5 text-success mr-2 mt-0.5 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                                <path d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"></path>
+                            </svg>
+                            Access to 5 core AI tools
+                        </li>
+                        <li class="flex items-start text-sm">
+                            <svg class="w-5 h-5 text-success mr-2 mt-0.5 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                                <path d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"></path>
+                            </svg>
+                            10 marketing assets
+                        </li>
+                        <li class="flex items-start text-sm">
+                            <svg class="w-5 h-5 text-success mr-2 mt-0.5 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                                <path d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"></path>
+                            </svg>
+                            Email support
+                        </li>
+                        <li class="flex items-start text-sm">
+                            <svg class="w-5 h-5 text-success mr-2 mt-0.5 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                                <path d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"></path>
+                            </svg>
+                            No credit card required
+                        </li>
+                    </ul>
+                    <button class="w-full border-2 border-primary text-primary px-6 py-3 rounded-lg font-semibold hover:bg-blue-50 transition">
+                        Start Free Trial
+                    </button>
+                </div>
+                
+                <!-- Professional -->
+                <div class="bg-gradient-to-br from-blue-600 to-purple-600 text-white rounded-xl p-8 relative transform scale-105 shadow-2xl">
+                    <div class="absolute top-0 right-0 bg-yellow-400 text-gray-900 px-3 py-1 rounded-bl-lg rounded-tr-lg text-xs font-bold">
+                        MOST POPULAR
+                    </div>
+                    <h3 class="text-xl font-bold mb-2">Professional</h3>
+                    <div class="mb-6">
+                        <span class="text-4xl font-bold">$197</span>
+                        <span class="text-blue-100">/month</span>
+                    </div>
+                    <ul class="space-y-3 mb-8">
+                        <li class="flex items-start text-sm">
+                            <svg class="w-5 h-5 mr-2 mt-0.5 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                                <path d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"></path>
+                            </svg>
+                            All 23 AI tools unlocked
+                        </li>
+                        <li class="flex items-start text-sm">
+                            <svg class="w-5 h-5 mr-2 mt-0.5 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                                <path d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"></path>
+                            </svg>
+                            130+ marketing assets
+                        </li>
+                        <li class="flex items-start text-sm">
+                            <svg class="w-5 h-5 mr-2 mt-0.5 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                                <path d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"></path>
+                            </svg>
+                            Priority support (<4hr)
+                        </li>
+                        <li class="flex items-start text-sm">
+                            <svg class="w-5 h-5 mr-2 mt-0.5 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                                <path d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"></path>
+                            </svg>
+                            API access
+                        </li>
+                        <li class="flex items-start text-sm">
+                            <svg class="w-5 h-5 mr-2 mt-0.5 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                                <path d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"></path>
+                            </svg>
+                            White-label capabilities
+                        </li>
+                    </ul>
+                    <button class="w-full bg-white text-primary px-6 py-3 rounded-lg font-semibold hover:bg-gray-100 transition">
+                        Start Free Trial
+                    </button>
+                    <p class="text-xs text-center mt-4 text-blue-100">
+                        Average ROI: 5,738% annually
+                    </p>
+                </div>
+                
+                <!-- Enterprise -->
+                <div class="bg-white border-2 border-gray-200 rounded-xl p-8">
+                    <h3 class="text-xl font-bold text-gray-900 mb-2">Enterprise</h3>
+                    <div class="mb-6">
+                        <span class="text-4xl font-bold text-gray-900">Custom</span>
+                    </div>
+                    <ul class="space-y-3 mb-8">
+                        <li class="flex items-start text-sm">
+                            <svg class="w-5 h-5 text-success mr-2 mt-0.5 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                                <path d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"></path>
+                            </svg>
+                            Everything in Professional
+                        </li>
+                        <li class="flex items-start text-sm">
+                            <svg class="w-5 h-5 text-success mr-2 mt-0.5 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                                <path d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"></path>
+                            </svg>
+                            Dedicated account manager
+                        </li>
+                        <li class="flex items-start text-sm">
+                            <svg class="w-5 h-5 text-success mr-2 mt-0.5 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                                <path d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"></path>
+                            </svg>
+                            Custom integrations
+                        </li>
+                        <li class="flex items-start text-sm">
+                            <svg class="w-5 h-5 text-success mr-2 mt-0.5 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                                <path d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"></path>
+                            </svg>
+                            SLA guarantees
+                        </li>
+                    </ul>
+                    <button class="w-full border-2 border-gray-300 text-gray-700 px-6 py-3 rounded-lg font-semibold hover:bg-gray-50 transition">
+                        Contact Sales
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Money-back guarantee -->
+            <div class="mt-12 max-w-3xl mx-auto bg-green-50 border-2 border-green-200 rounded-xl p-8 text-center">
+                <div class="text-4xl mb-4">💯</div>
+                <h3 class="text-xl font-bold text-gray-900 mb-3">100% Money-Back Guarantee</h3>
+                <p class="text-gray-700">
+                    Try STOCKON risk-free for 14 days. If you don't see measurable improvements in your decision-making, we'll refund 100% of your money. No questions asked.
+                </p>
+            </div>
+        </div>
+    </section>
+    
+    <!-- FAQ Section -->
+    <section id="faq" class="py-20 bg-gray-50">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16">
+                <h2 class="text-3xl md:text-4xl font-bold text-gray-900 mb-4">
+                    Frequently Asked Questions
+                </h2>
+            </div>
+            
+            <div class="space-y-4">
+                <!-- FAQ Item -->
+                <div class="bg-white rounded-xl p-6 card-hover border border-gray-200">
+                    <button class="faq-question w-full text-left flex justify-between items-center">
+                        <span class="font-semibold text-gray-900 pr-4">Which path should I choose on the homepage?</span>
+                        <svg class="w-6 h-6 text-gray-400 transform transition-transform flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                        </svg>
+                    </button>
+                    <div class="faq-answer hidden mt-4 text-gray-600">
+                        Choose based on your primary revenue challenge: <strong>Optimize SaaS Pricing</strong> if you run a subscription business, <strong>Predict Investment Returns</strong> if you manage a portfolio, or <strong>Build White-Label AI</strong> if you're an agency or want to resell AI tools.
+                    </div>
+                </div>
+                
+                <div class="bg-white rounded-xl p-6 card-hover border border-gray-200">
+                    <button class="faq-question w-full text-left flex justify-between items-center">
+                        <span class="font-semibold text-gray-900 pr-4">Do I need technical expertise to use STOCKON?</span>
+                        <svg class="w-6 h-6 text-gray-400 transform transition-transform flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                        </svg>
+                    </button>
+                    <div class="faq-answer hidden mt-4 text-gray-600">
+                        Not at all. Our platform is designed for business professionals, not data scientists. If you can use Excel or Google Sheets, you can use STOCKON. Every tool has simple inputs and clear, actionable outputs.
+                    </div>
+                </div>
+                
+                <div class="bg-white rounded-xl p-6 card-hover border border-gray-200">
+                    <button class="faq-question w-full text-left flex justify-between items-center">
+                        <span class="font-semibold text-gray-900 pr-4">How quickly will I see results?</span>
+                        <svg class="w-6 h-6 text-gray-400 transform transition-transform flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                        </svg>
+                    </button>
+                    <div class="faq-answer hidden mt-4 text-gray-600">
+                        Most users see actionable insights within 24 hours of signing up. Portfolio optimization typically shows measurable improvements within 30 days. Our fastest win: A SaaS client identified a $47K pricing opportunity in their first week.
+                    </div>
+                </div>
+                
+                <div class="bg-white rounded-xl p-6 card-hover border border-gray-200">
+                    <button class="faq-question w-full text-left flex justify-between items-center">
+                        <span class="font-semibold text-gray-900 pr-4">Can I cancel anytime?</span>
+                        <svg class="w-6 h-6 text-gray-400 transform transition-transform flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                        </svg>
+                    </button>
+                    <div class="faq-answer hidden mt-4 text-gray-600">
+                        Yes. No contracts, no cancellation fees. Cancel with one click from your account settings. Your data remains accessible for 90 days after cancellation so you can export anything you need.
+                    </div>
+                </div>
+                
+                <div class="bg-white rounded-xl p-6 card-hover border border-gray-200">
+                    <button class="faq-question w-full text-left flex justify-between items-center">
+                        <span class="font-semibold text-gray-900 pr-4">Is my data secure?</span>
+                        <svg class="w-6 h-6 text-gray-400 transform transition-transform flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                        </svg>
+                    </button>
+                    <div class="faq-answer hidden mt-4 text-gray-600">
+                        Absolutely. We use 256-bit encryption, SOC 2 compliance, and enterprise-grade infrastructure. Your data is backed up daily and never shared with third parties.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Final CTA -->
+    <section class="py-20 bg-gradient-to-br from-blue-600 to-purple-600 text-white">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <h2 class="text-3xl md:text-5xl font-bold mb-6">
+                Your Revenue Problem Has a Solution.<br/>Start Today.
+            </h2>
+            <p class="text-xl text-blue-100 mb-8">
+                Join 18,000+ investors, founders, and marketers who've already transformed their decision-making with STOCKON's AI-powered platform.
+            </p>
+            
+            <div class="flex flex-col sm:flex-row gap-4 justify-center mb-8">
+                <button class="bg-white text-primary px-8 py-4 rounded-lg font-bold text-lg hover:bg-gray-100 transition transform hover:scale-105">
+                    Start Free 14-Day Trial
+                </button>
+                <button class="border-2 border-white text-white px-8 py-4 rounded-lg font-bold text-lg hover:bg-white hover:text-primary transition">
+                    Schedule Demo
+                </button>
+            </div>
+            
+            <div class="flex flex-wrap justify-center items-center gap-6 text-sm text-blue-100">
+                <div class="flex items-center">
+                    <svg class="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 20 20">
+                        <path d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"></path>
+                    </svg>
+                    No credit card required
+                </div>
+                <div class="flex items-center">
+                    <svg class="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 20 20">
+                        <path d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"></path>
+                    </svg>
+                    Full access for 14 days
+                </div>
+                <div class="flex items-center">
+                    <svg class="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 20 20">
+                        <path d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"></path>
+                    </svg>
+                    Cancel anytime
+                </div>
+                <div class="flex items-center">
+                    <svg class="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 20 20">
+                        <path d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"></path>
+                    </svg>
+                    100% money-back guarantee
+                </div>
+            </div>
+            
+            <div class="mt-8 text-yellow-300 flex items-center justify-center">
+                <span class="text-2xl mr-2">⭐⭐⭐⭐⭐</span>
+                <span class="font-semibold">4.9/5 from 1,247 reviews</span>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Footer -->
+    <footer class="bg-gray-900 text-gray-300 py-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid md:grid-cols-4 gap-8 mb-8">
+                <div>
+                    <h3 class="text-white font-bold text-xl mb-4 gradient-text">STOCKON</h3>
+                    <p class="text-sm">AI-Powered Investment Intelligence</p>
+                    <p class="text-sm mt-2">Transform your revenue challenges into growth with 23 intelligent tools.</p>
+                </div>
+                
+                <div>
+                    <h4 class="text-white font-semibold mb-4">Product</h4>
+                    <ul class="space-y-2 text-sm">
+                        <li><a href="#features" class="hover:text-white transition">All 23 Tools</a></li>
+                        <li><a href="#pricing" class="hover:text-white transition">Pricing</a></li>
+                        <li><a href="#" class="hover:text-white transition">Free Trial</a></li>
+                        <li><a href="whitelabel.html" class="hover:text-white transition">Partner Program</a></li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h4 class="text-white font-semibold mb-4">Resources</h4>
+                    <ul class="space-y-2 text-sm">
+                        <li><a href="#" class="hover:text-white transition">Help Center</a></li>
+                        <li><a href="#" class="hover:text-white transition">Blog</a></li>
+                        <li><a href="#" class="hover:text-white transition">Case Studies</a></li>
+                        <li><a href="#" class="hover:text-white transition">API Docs</a></li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h4 class="text-white font-semibold mb-4">Company</h4>
+                    <ul class="space-y-2 text-sm">
+                        <li><a href="#" class="hover:text-white transition">About Us</a></li>
+                        <li><a href="#" class="hover:text-white transition">Contact</a></li>
+                        <li><a href="#" class="hover:text-white transition">Privacy Policy</a></li>
+                        <li><a href="#" class="hover:text-white transition">Terms of Service</a></li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="border-t border-gray-800 pt-8 flex flex-col md:flex-row justify-between items-center">
+                <p class="text-sm">© 2025 STOCKON. All rights reserved.</p>
+                <div class="flex space-x-6 mt-4 md:mt-0">
+                    <a href="#" class="hover:text-white transition">
+                        <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
+                    </a>
+                    <a href="#" class="hover:text-white transition">
+                        <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M23.953 4.57a10 10 0 01-2.825.775 4.958 4.958 0 002.163-2.723c-.951.555-2.005.959-3.127 1.184a4.92 4.92 0 00-8.384 4.482C7.69 8.095 4.067 6.13 1.64 3.162a4.822 4.822 0 00-.666 2.475c0 1.71.87 3.213 2.188 4.096a4.904 4.904 0 01-2.228-.616v.06a4.923 4.923 0 003.946 4.827 4.996 4.996 0 01-2.212.085 4.936 4.936 0 004.604 3.417 9.867 9.867 0 01-6.102 2.105c-.39 0-.779-.023-1.17-.067a13.995 13.995 0 007.557 2.209c9.053 0 13.998-7.496 13.998-13.985 0-.21 0-.42-.015-.63A9.935 9.935 0 0024 4.59z"/></svg>
+                    </a>
+                    <a href="#" class="hover:text-white transition">
+                        <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </footer>
+    
+    <!-- JavaScript -->
+    <script>
+        // Mobile menu toggle
+        const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+        const mobileMenu = document.getElementById('mobile-menu');
+        
+        mobileMenuBtn.addEventListener('click', () => {
+            mobileMenu.classList.toggle('hidden');
+        });
+        
+        // FAQ accordion
+        const faqQuestions = document.querySelectorAll('.faq-question');
+        
+        faqQuestions.forEach(question => {
+            question.addEventListener('click', () => {
+                const answer = question.nextElementSibling;
+                const icon = question.querySelector('svg');
+                
+                answer.classList.toggle('hidden');
+                icon.classList.toggle('rotate-180');
+            });
+        });
+        
+        // Smooth scroll
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+        
+        // Track button clicks (replace with your analytics)
+        document.querySelectorAll('a[href$=".html"]').forEach(button => {
+            button.addEventListener('click', (e) => {
+                const destination = e.currentTarget.getAttribute('href');
+                console.log('Button clicked:', destination);
+                // gtag('event', 'route_click', { destination: destination });
+            });
+        });
+    </script>
+</body>
+</html>

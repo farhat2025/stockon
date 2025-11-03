@@ -1,0 +1,316 @@
+import React, { useState, useEffect, useCallback } from 'react';
+import { Menu, X, ChevronDown, Search, Globe, AlertTriangle, CheckCircle } from 'lucide-react'; // Added icons for alerts
+
+// -------------------------------------------------------------------
+// 1. Unified Navigation Links
+// -------------------------------------------------------------------
+const navLinks = [
+  { name: 'Agent Marketplace', href: '/marketplace' }, // Changed to relative paths for simulation
+  { name: 'How It Works', href: '/how-it-works' },
+  { name: 'Roadmap', href: '/roadmap' },
+  { name: 'Pricing', href: '/pricing' },
+  { name: 'Marketing', href: '/marketing' },
+  { name: 'FAQ', href: '/faq' },
+];
+
+// -------------------------------------------------------------------
+// 2. The Merged, Modern Header Component
+// -------------------------------------------------------------------
+
+const Header = ({ showToast }) => { // Receiving showToast prop
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [isScrolled, setIsScrolled] = useState(false);
+  const buttonClass = "px-4 py-2 text-sm font-semibold rounded-lg transition-all duration-300";
+
+  useEffect(() => {
+    const handleScroll = () => {
+      setIsScrolled(window.scrollY > 0);
+    };
+    window.addEventListener('scroll', handleScroll);
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
+
+  const handleNavigation = useCallback(async (e, href) => {
+    e.preventDefault();
+    
+    // محاكاة التحقق من الرابط (في بيئة الإنتاج يتم استخدام API لـ HEAD request)
+    const status = await checkLinkStatus(href);
+
+    if (status.isReachable) {
+        // إذا كان الرابط يعمل، قم بالتوجيه
+        showToast({ 
+            message: `✅ تم التوجيه إلى: ${href}`, 
+            type: 'success' 
+        });
+        window.location.href = href;
+    } else {
+        // إذا فشل، اعرض تنبيهاً
+        showToast({ 
+            message: `❌ الرابط غير متاح حالياً (${status.status}): ${href}`, 
+            type: 'error' 
+        });
+    }
+  }, [showToast]);
+
+
+  const checkLinkStatus = async (url) => {
+    // في بيئة الـ React Sandbox، سنقوم بمحاكاة الطلبات الناجحة والفاشلة
+    // في الإنتاج، يجب أن تستخدم fetch أو axios مع طلب HEAD
+    
+    // محاكاة فشل متعمد لروابط معينة (لغرض الاختبار)
+    // لاحظ أننا جعلنا 'Sign In' و 'FAQ' و 'Marketing' تفشل لغرض الاختبار
+    if (url.includes('marketing') || url.includes('faq') || url.includes('sign-in')) {
+        await new Promise(resolve => setTimeout(resolve, 200)); // Simulate API delay
+        return { isReachable: false, status: 404 };
+    }
+
+    // محاكاة النجاح لبقية الروابط
+    return { isReachable: true, status: 200 };
+  };
+
+  return (
+    <header 
+      className={`fixed top-0 left-0 w-full z-50 transition-all duration-300 ${
+        isScrolled 
+        ? 'bg-white shadow-xl border-b border-gray-100' 
+        : 'bg-white/90 backdrop-blur-sm'
+      }`}
+    >
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
+        <div className="flex items-center justify-between h-12">
+          
+          {/* Logo/Brand */}
+          <div className="flex-shrink-0">
+            <span className="text-3xl font-extrabold text-blue-600 tracking-wider">
+              S
+            </span>
+            <span className="text-3xl font-extrabold text-gray-800">TOCKON</span>
+          </div>
+
+          {/* Desktop Navigation */}
+          <nav className="hidden lg:flex lg:items-center lg:space-x-4 space-x-reverse">
+            {navLinks.map((link) => (
+              <a
+                key={link.name}
+                href={link.href}
+                className="text-gray-600 hover:text-blue-600 text-sm font-medium transition"
+                onClick={(e) => handleNavigation(e, link.href)} // استخدام دالة التحقق
+              >
+                {link.name}
+              </a>
+            ))}
+          </nav>
+
+          {/* Action Buttons (Merged) */}
+          <div className="flex items-center space-x-4 space-x-reverse">
+            
+            {/* Search/Tools (Hidden on Mobile) */}
+            <button className="hidden sm:inline-flex text-gray-500 hover:text-gray-800 transition p-2 rounded-full hover:bg-gray-100">
+                <Search size={18} />
+            </button>
+
+            {/* Language Switch */}
+            <div className="hidden sm:flex items-center relative group">
+                <button className="text-gray-600 hover:text-blue-600 text-sm font-medium flex items-center gap-1">
+                    <Globe size={16} />
+                    العربية 
+                    <ChevronDown size={14} className="group-hover:rotate-180 transition-transform" />
+                </button>
+            </div>
+
+            {/* Sign In (Secondary Action) */}
+            <a href="/sign-in" 
+               className={`${buttonClass} text-blue-600 hover:bg-blue-50 border border-blue-600`}
+               onClick={(e) => handleNavigation(e, '/sign-in')}
+            >
+              Sign In
+            </a>
+
+            {/* Get Started (Primary CTA) */}
+            <a 
+              href="/get-started" 
+              className={`${buttonClass} bg-gradient-to-r from-purple-600 to-blue-600 text-white shadow-lg hover:shadow-xl hover:from-purple-700 hover:to-blue-700`}
+              onClick={(e) => handleNavigation(e, '/get-started')}
+            >
+              Get Started
+            </a>
+
+            {/* Mobile Menu Button */}
+            <button
+              onClick={() => setIsMenuOpen(!isMenuOpen)}
+              className="lg:hidden p-2 text-gray-700 hover:bg-gray-100 rounded-lg"
+            >
+              {isMenuOpen ? <X size={24} /> : <Menu size={24} />}
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* Mobile Menu (Sliding from top) */}
+      {isMenuOpen && (
+        <div className="lg:hidden bg-white shadow-lg border-t border-gray-100 absolute w-full transition-all duration-300">
+          <div className="px-2 pt-2 pb-3 space-y-1 sm:px-3">
+            {navLinks.map((link) => (
+              <a
+                key={link.name}
+                href={link.href}
+                className="block px-3 py-2 text-base font-medium text-gray-700 rounded-md hover:bg-gray-50 hover:text-blue-600"
+                onClick={(e) => {
+                    setIsMenuOpen(false); 
+                    handleNavigation(e, link.href); // استخدام دالة التحقق
+                }}
+              >
+                {link.name}
+              </a>
+            ))}
+            <a 
+                href="#lang-mobile" 
+                className="block px-3 py-2 text-base font-medium text-gray-700 rounded-md hover:bg-gray-50 hover:text-blue-600"
+            >
+                <Globe size={16} className="inline-block ml-2" />
+                تغيير اللغة
+            </a>
+          </div>
+        </div>
+      )}
+    </header>
+  );
+};
+
+// -------------------------------------------------------------------
+// 3. Toast Notification Component (Custom Alert)
+// -------------------------------------------------------------------
+
+const Toast = ({ message, type, onClose }) => {
+    const bgColor = type === 'success' ? 'bg-green-500' : 'bg-red-500';
+    const Icon = type === 'success' ? CheckCircle : AlertTriangle;
+    
+    return (
+        <div 
+            className={`fixed bottom-5 left-1/2 transform -translate-x-1/2 p-4 rounded-xl text-white shadow-2xl transition-all duration-300 flex items-center space-x-3 space-x-reverse ${bgColor}`}
+            style={{ minWidth: '300px' }}
+        >
+            <Icon size={20} />
+            <span className="flex-1 text-sm font-medium">{message}</span>
+            <button onClick={onClose} className="p-1 hover:bg-white/20 rounded-full">
+                <X size={16} />
+            </button>
+        </div>
+    );
+};
+
+// -------------------------------------------------------------------
+// 4. Main Application Structure
+// -------------------------------------------------------------------
+
+const App = () => {
+    const [toast, setToast] = useState(null);
+
+    const showToast = useCallback(({ message, type }) => {
+        setToast({ message, type });
+        setTimeout(() => setToast(null), 4000); // إخفاء تلقائي بعد 4 ثوانٍ
+    }, []);
+
+    // ---------------------------------------------------------------
+    // محاكاة مسيرة المستخدم العادي (The User Journey)
+    // ---------------------------------------------------------------
+
+    const handleUserJourneyClick = (e) => {
+        e.preventDefault();
+        showToast({ 
+            message: "🚀 بدء رحلة المستخدم العادي (انظر الكونسول)", 
+            type: 'success' 
+        });
+        
+        console.log("--- بدء مسيرة المستخدم العادي ---");
+        
+        // 1. يضغط على زر 'Get Started'
+        console.log("1. ضغط 'Get Started'. يتم التحقق من الرابط...");
+        // في هذه الحالة، سيتم توجيهه بنجاح (لأنه ليس من الروابط الفاشلة المحاكية)
+        
+        // 2. محاولة زيارة صفحة 'Marketing' (رابط معطل محاكاةً)
+        setTimeout(async () => {
+             console.log("2. محاولة زيارة صفحة 'Marketing' (يجب أن تفشل)...");
+             const status = await checkLinkStatus('/marketing');
+             if (!status.isReachable) {
+                 showToast({ 
+                     message: "❌ فشل الوصول لـ 'Marketing'. يتم عرض التنبيه للمستخدم.", 
+                     type: 'error' 
+                 });
+                 console.log(`   - نتيجة التحقق: فشل (Status: ${status.status}).`);
+             }
+        }, 1500);
+
+        // 3. زيارة صفحة 'Agent Marketplace' (نجاح)
+        setTimeout(async () => {
+            console.log("3. محاولة زيارة 'Agent Marketplace' (يجب أن تنجح)...");
+            const status = await checkLinkStatus('/marketplace');
+            if (status.isReachable) {
+                showToast({ 
+                    message: "✅ تم التوجيه بنجاح إلى 'Agent Marketplace'.", 
+                    type: 'success' 
+                });
+                console.log("   - نتيجة التحقق: نجاح.");
+                // هنا يمكن أن يكون التوجيه window.location.href = '/marketplace';
+            }
+        }, 4000);
+
+        console.log("--- انتهت محاكاة المسيرة ---");
+    };
+
+    return (
+        <div className="min-h-screen bg-gray-50">
+            <Header showToast={showToast} /> {/* Pass showToast to Header */}
+
+            {/* Placeholder Content to test sticky header */}
+            <main className="pt-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                
+                <div className="text-center py-20 bg-gray-100 rounded-xl shadow-inner border border-gray-200">
+                    <h2 className="text-4xl font-extrabold text-gray-900 mb-4">
+                        أطلق وكيلك الذكي الآن واضمن قيمة حقيقية في المنصة
+                    </h2>
+                    <p className="text-xl text-gray-600 max-w-2xl mx-auto mb-8 font-medium">
+                        منصة STOCKON هي الحل المتكامل: **نمنحك متجراً بدون أي مخاطر مخزون (صفر)**. منتجات مُتفاوض عليها مسبقاً، تنفيذ فوري، وهوامش ربح مضمونة.
+                    </p>
+                    {/* The original CTA button from the image */}
+                    <button
+                        className="px-8 py-4 text-xl font-bold rounded-xl text-white shadow-2xl transition-transform transform hover:scale-105"
+                        style={{
+                            background: 'linear-gradient(90deg, #10b981 0%, #667eea 100%)' // Green to Purple
+                        }}
+                        onClick={handleUserJourneyClick} // زر محاكاة المسيرة
+                    >
+                        🎁 ابدأ الآن: متجر كامل، صفر مخاطر، وأرباح فورية!
+                    </button>
+                </div>
+                
+                {/* Long content to enable scrolling */}
+                <div className="mt-12 space-y-12 pb-20">
+                    {[...Array(10)].map((_, i) => (
+                        <div key={i} className="bg-white p-8 rounded-xl shadow-md">
+                            <h3 className="text-2xl font-bold text-gray-800">Content Section {i + 1}</h3>
+                            <p className="mt-4 text-gray-600">
+                                Lorem ipsum dolor sit amet, consectetur adipiscing elit. Suspendisse varius enim in eros elementum tristique. Duis cursus, mi quis viverra ornare, eros dolor interdum nulla, ut commodo diam libero vitae erat. Aenean faucibus massa eu posuere eleifend.
+                            </p>
+                        </div>
+                    ))}
+                </div>
+            </main>
+
+            {/* Toast Notification */}
+            {toast && <Toast message={toast.message} type={toast.type} onClose={() => setToast(null)} />}
+        </div>
+    );
+};
+
+// دالة مساعدة للتحقق من الرابط (تستخدم في محاكاة المسيرة)
+const checkLinkStatus = async (url) => {
+    // تم تعديل هذه الدالة في ملف Header، لكننا تركنا نسخة هنا لاستخدامها في مسيرة المستخدم
+    if (url.includes('marketing') || url.includes('faq') || url.includes('sign-in')) {
+        await new Promise(resolve => setTimeout(resolve, 200)); 
+        return { isReachable: false, status: 404 };
+    }
+    return { isReachable: true, status: 200 };
+};
+
+export default App;

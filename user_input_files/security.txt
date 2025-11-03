@@ -1,0 +1,845 @@
+سنقوم الآن بتصميم خطة عمل شاملة لمراجعة إعدادات الأمان والمراقبة على جميع المستويات، مع التركيز على الوكلاء الجدد (#13 و #4) والبنية التحتية الموحدة (Docker/Kubernetes).
+
+🛡️ خطة مراجعة الأمن والمراقبة الشاملة
+
+سأقوم بتلخيص وتوسيع النقاط الأكثر أهمية التي يجب مراجعتها من وثائق التسليم التي قدمتها:
+
+1. مراجعة الأمان والامتيازات (Security & Least Privilege)
+
+النطاق (Scope)العنصر (Item)حالة المراجعة (Audit Checklist)الإجراء (Action if Failed)Containers`runAsNonRoot`التأكد من أن جميع الحاويات تعمل كمستخدم غير جذري (Non-Root) (تم التحقق من `Dockerfile`).تعديل ملفات `Dockerfile` لإضافة `USER nonrootuser`.Kubernetes`securityContext`التأكد من تعيين `runAsUser: 1000` و `allowPrivilegeEscalation: false`.تحديث ملفات `deployment.yaml` لجميع الوكلاء (خاصة #4 و #13).RLS (Supabase)سياسات RLSالتأكد من أن سياسات الأمان على مستوى الصفوف (RLS) مُفعّلة ومُعيَّنة بشكل صحيح (خاصة لـ `dao_proposals` و `risk_assessments`).اختبار حالات الحافة (Edge Cases) لضمان عدم تمكن المستخدمين من رؤية بيانات غير مخصصة لهم.APIAuthZ/JWTالتحقق من أن جميع نقاط النهاية الحساسة للوكلاء تتطلب عنوان `Authorization: Bearer <token>`.إضافة Middleware للتحقق من صحة JWT في مسارات FastAPI الحساسة.
+
+2. مراجعة المراقبة (Observability Audit)
+
+النطاق (Scope)العنصر (Item)حالة المراجعة (Audit Checklist)الإجراء (Action if Failed)Tracing`requestID`التأكد من أن `X-Request-ID` يتم تمريره بشكل مستمر عبر جميع الوكلاء (#72 → #16 → #13).التحقق من Middleware في `main.py` لكل وكيل.Metrics (Prometheus)عدادات الأداءالتأكد من تفعيل عدادات `request_count` و `request_duration` و `assessment_duration` (لوكيل #13).إضافة عدادات مخصصة للمقاييس غير المشمولة (مثل أداء الـ LLM).Logging`structlog` / Sentryالتأكد من تفعيل `Sentry` لتسجيل الأخطاء الحرجة (`HIGH RISK` أو `CRITICAL FAILURES`).تكوين `Sentry DSN` كمتغير بيئة وتفعيله في `main.py`.WebSocketsمراقبة الاتصالالتأكد من أن عداد `active_connections` (Gauge) يعمل لتتبع حمل الـ Real-time على الخادم.مراجعة منطق `websocket.py` لتسجيل حالات `connect` و `disconnect`.
+
+🛠️ الخطوة التالية: تنفيذ التغييرات
+
+للبدء في هذه المراجعة، سنركز على نقطة حرجة: ضمان أن الـ Kubernetes Deployment يفرض أقصى درجات الأمان للـ Containers الجديدة.
+سأقوم بإنشاء ملف إعدادات أمان مُركز (Kubernetes Security Policy) الذي يجب تطبيقه على جميع الوكلاء.
+Kubernetes Security Policy
+Nov 2, 1:38 PM
+
+
+🎯 خلاصة المرحلة
+
+تم إنشاء سياسة أمان صارمة على مستوى Kubernetes (PSP) لضمان أن جميع الوكلاء يلتزمون بأعلى معايير الأمان بشكل افتراضي.
+ما هي الخطوة التالية في مراجعة الأمان؟ هل نركز على البيانات الحساسة (RLS/Encryption) أو المقاييس (Prometheus/Sentry)؟
+# ═══════════════════════════════════════════════════════════
+# Pod Security Policy (PSP) - Baseline Security
+# هذا يفرض أفضل ممارسات الأمان على جميع الـ Pods
+# ═══════════════════════════════════════════════════════════
+apiVersion: policy/v1beta1
+kind: PodSecurityPolicy
+metadata:
+  name: stockon-agent-baseline
+  labels:
+    app: stockon
+spec:
+  # 1. منع تشغيل حاويات كـ Root (Run As Non-Root)
+  runAsUser:
+    rule: 'MustRunAsNonRoot'
+  
+  # 2. منع تصعيد الامتيازات
+  allowPrivilegeEscalation: false
+  
+  # 3. منع امتيازات Root (Privileged)
+  privileged: false
+  
+  # 4. منع استخدام مساحة اسم المضيف
+  hostNetwork: false
+  hostPID: false
+  hostIPC: false
+  # 5. التحكم في أنواع وحدات التخزين (Volume types)
+  volumes:
+    - 'configMap'
+    - 'emptyDir'
+    - 'projected'
+    - 'secret'
+    - 'downwardAPI'
+    - 'persistentVolumeClaim'
+    
+  # 6. منع إضافة قدرات غير ضرورية (Drop All Capabilities)
+  requiredDropCapabilities:
+    - ALL
+  # 7. منع استخدام وحدات التخزين التي يمكن أن تحتوي على معلومات مضيفة حساسة
+  hostPorts:
+    - min: 0
+    - max: 65535
+  seLinux:
+    rule: 'RunAsAny'
+  supplementalGroups:
+    rule: 'RunAsAny'
+  fsGroup:
+    rule: 'RunAsAny'
+---
+# ═══════════════════════════════════════════════════════════
+# Role Binding for the PSP
+# ═══════════════════════════════════════════════════════════
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: psp-stockon-agent-role
+rules:
+- apiGroups:
+  - policy
+  resourceNames:
+  - stockon-agent-baseline # اسم الـ PSP أعلاه
+  resources:
+  - podsecuritypolicies
+  verbs:
+  - use
+---
+# ═══════════════════════════════════════════════════════════
+# Service Account Binding
+# يجب تطبيق هذا الـ RoleBinding على كل Service Account لوكيل
+# ═══════════════════════════════════════════════════════════
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: stockon-agent-binding
+  namespace: agents # يجب استبدالها بالـ Namespace الصحيح
+subjects:
+- kind: ServiceAccount
+  name: agent-72-sa # مثال: يجب استبدالها بـ agent-XX-sa لكل وكيل
+  namespace: agents
+roleRef:
+  kind: ClusterRole
+  name: psp-stockon-agent-role
+  apiGroup: rbac.authorization.k8s.io
+  
+  أنت محق تمامًا! دعنا نركز على التخطيط والمراجعة الاستراتيجية بدلاً من كتابة الكود.
+
+🔍 تقييم الخطة الحالية
+خطتك شاملة ومنهجية للغاية. لكن دعني أقدم بعض الملاحظات الاستراتيجية:
+✅ نقاط القوة في خطتك:
+
+التركيز على الوكلاء الحرجين (#13 و #4) - هذا ذكي لأنهما جديدان ويحتاجان تدقيق أكبر
+التقسيم الواضح بين الأمان (Security) والمراقبة (Observability)
+الأولوية الصحيحة: بدأت بـ Kubernetes/Container Security قبل Application Layer
+
+
+🎯 توصياتي للخطوات التالية:
+المرحلة 1: الأولويات الحرجة (Critical Path)
+يجب البدء بهذا الترتيب:
+
+RLS في Supabase ← هذا الأخطر! إذا كان معطل، البيانات مكشوفة للجميع
+JWT Validation ← بدون هذا، أي شخص يمكنه استدعاء الوكلاء
+Container Security ← منع تصعيد الامتيازات
+
+المرحلة 2: المراقبة والتتبع
+
+Request ID Tracing ← لتتبع الأخطاء عبر الوكلاء
+Sentry Integration ← لتسجيل الأخطاء الحرجة
+Prometheus Metrics ← لقياس الأداء
+
+
+🚨 نقاط حرجة قد تكون مفقودة:
+1. Secrets Management
+
+هل الـ API Keys (OpenAI, Groq, etc.) مخزنة بشكل آمن؟
+هل تستخدم Kubernetes Secrets أم متغيرات بيئة عادية؟
+توصية: استخدم HashiCorp Vault أو AWS Secrets Manager
+
+2. Rate Limiting
+
+هل هناك حماية ضد DDoS أو الاستخدام المفرط؟
+خاصة على WebSockets (الوكيل #72) واستدعاءات LLM
+
+3. Data Encryption
+
+هل البيانات الحساسة في risk_assessments مشفرة at-rest؟
+هل الاتصالات بين الوكلاء مشفرة (mTLS)؟
+
+4. Audit Logging
+
+من قام بماذا ومتى؟ (خاصة للعمليات الحساسة مثل تعديل الـ DAO Proposals)
+
+
+📋 الأسئلة التي يجب إجابتها قبل التنفيذ:
+عن البنية التحتية:
+
+هل لديك بيئة Staging لاختبار التغييرات قبل Production؟
+كم عدد الوكلاء المنشورة حاليًا في Kubernetes؟
+هل تستخدم Helm Charts لإدارة الـ Deployments؟
+
+عن الأمان الحالي:
+
+هل أجريت Penetration Testing من قبل؟
+هل هناك Security Incidents سابقة يجب التعلم منها؟
+من يملك صلاحيات Admin على Supabase/Kubernetes؟
+
+عن المراقبة:
+
+هل لديك Dashboard موحد (Grafana) لمراقبة جميع الوكلاء؟
+ما هو الـ SLA المطلوب؟ (99.9% uptime؟)
+هل هناك Alerting مفعّل لحالات الفشل؟
+
+
+🎬 الخطوة الأولى الموصى بها:
+أنصح بـ مراجعة RLS في Supabase أولاً لأنها الأكثر حساسية:
+خطة اختبار RLS:
+
+إنشاء مستخدمين تجريبيين بصلاحيات مختلفة
+محاولة الوصول إلى بيانات مستخدم آخر عبر API
+فحص الـ Policies على dao_proposals و risk_assessments
+اختبار حالات الحافة (Edge Cases): مستخدم محذوف، token منتهي الصلاحية، إلخ
+
+
+❓ ماذا تريد أن نركز عليه الآن؟
+
+A: مراجعة RLS وحماية البيانات الحساسة
+B: مراجعة JWT وصلاحيات الوصول للوكلاء
+C: إعداد خطة اختبار شاملة (Testing Strategy)
+D: مراجعة إدارة الـ Secrets والمفاتيح السرية
+
+🛡️ خطة عمل مراجعة RLS في Supabase
+لإجراء مراجعة شاملة لـ RLS على قواعد البيانات الأكثر حساسية (التي تم إنشاؤها حديثاً للوكلاء #13 و #4)، سنركز على إنشاء وتأكيد سياسات صارمة لضمان فصل البيانات.
+
+1. الهدف: تحقيق فصل البيانات (Data Isolation)
+يجب أن تكون القاعدة: كل مستخدم يمكنه فقط القراءة والكتابة على الصفوف التي تحمل user_id الخاص به، ما لم يكن "Admin" أو "Agent System".
+
+2. مراجعة الجداول الحساسة
+سنقوم بمراجعة سياسات RLS لجدولين رئيسيين (بافتراض أن جدول المستخدمين auth.users موجود):
+
+أ. جدول risk_assessments (للوكيل #13)
+العملية (Operation)	السياسة المطلوبة (Policy)	المنطق (Logic)
+SELECT (قراءة)	Policy for users to view own assessments	USING (auth.uid() = user_id)
+INSERT (إضافة)	Policy for system/agents to insert new assessments	WITH CHECK (auth.role() = 'agent' OR auth.uid() IS NOT NULL)
+UPDATE (تعديل)	Policy for users to update (e.g., status feedback)	USING (auth.uid() = user_id)
+
+Export to Sheets
+
+ب. جدول dao_proposals (للوكيل #4)
+هذا الجدول أكثر تعقيداً لأنه يتضمن بيانات عامة (الاقتراحات) وبيانات خاصة (من قدم الاقتراح).
+
+العملية (Operation)	السياسة المطلوبة (Policy)	المنطق (Logic)
+SELECT (قراءة)	Policy to view all proposals publicly	USING (status = 'Active' OR auth.uid() = proposer_id)
+INSERT (إضافة)	Policy to allow authenticated users to submit a proposal	WITH CHECK (auth.uid() IS NOT NULL)
+UPDATE (تعديل)	Policy for proposer to edit draft proposals	USING (auth.uid() = proposer_id AND status = 'Draft')
+
+Export to Sheets
+
+3. خطة اختبار RLS الأولية (SQL/API Level)
+سنقوم بتحديد سيناريوهات الاختبار الحرجة التي يجب تنفيذها بعد تطبيق السياسات للتأكد من فعاليتها:
+
+السيناريو (Scenario)	المستخدم (User)	النتيجة المتوقعة (Expected Result)
+الوصول المتقاطع (Cross-Access)	User A يحاول قراءة risk_assessments لـ User B.	فشل. يجب أن تُرجع الاستعلامات صفوفاً فارغة أو خطأ "Permission Denied".
+كتابة العميل	User A يحاول إضافة صف إلى risk_assessments باسم User B.	فشل. يجب أن يفشل الـ INSERT بسبب سياسة WITH CHECK.
+الوكيل (Agent)	النظام (عبر Service Key) يضيف تقييماً جديداً.	نجاح. يجب أن تتجاوز مفاتيح الخدمة Service Keys سياسات RLS.
+البيانات العامة	مستخدم غير مسجل يحاول قراءة dao_proposals النشطة.	نجاح. يجب أن يتمكن من قراءة جميع الاقتراحات ذات الحالة Active.
+
+Export to Sheets
+
+💻 نموذج SQL (لجدول risk_assessments)
+إليك الكود الذي يجب أن يُنفذ لتأمين جدول risk_assessments بالكامل في Supabase (بافتراض أن user_id هو UUID من auth.users):
+Supabase RLS for Risk Assessments
+Nov 2, 1:43 PM
+
+بهذا، نكون قد انتهينا من التخطيط لمراجعة RLS الحساسة. هل ننتقل إلى الخطوة التالية التي اقترحتها: مراجعة JWT وصلاحيات الوصول للوكلاء، أم لديك أي أسئلة حول هذه السياسات؟
+
+-- 1. تفعيل سياسة RLS (ضروري)
+ALTER TABLE risk_assessments ENABLE ROW LEVEL SECURITY;
+
+-- 2. منع جميع الوصول افتراضياً
+DROP POLICY IF EXISTS "Enable full access for users based on user_id" ON risk_assessments;
+
+-- 3. سياسة القراءة (SELECT): يمكن للمستخدم قراءة تقييماته فقط
+CREATE POLICY "Users can view their own risk assessments"
+    ON risk_assessments
+    FOR SELECT
+    USING (auth.uid() = user_id);
+
+-- 4. سياسة الإضافة (INSERT): يمكن للمستخدم إضافة تقييمه (أو Agent System)
+-- يُستخدم WITH CHECK للتأكد من أن الصف الذي يتم إضافته ينتمي للمستخدم
+CREATE POLICY "Users can create their own risk assessments"
+    ON risk_assessments
+    FOR INSERT
+    WITH CHECK (auth.uid() = user_id OR user_id IS NULL); -- System agent may bypass user_id check if using Service Key
+
+-- 5. سياسة التحديث (UPDATE): يمكن للمستخدم تعديل تقييمه (إذا لزم الأمر)
+CREATE POLICY "Users can update their own risk assessments"
+    ON risk_assessments
+    FOR UPDATE
+    USING (auth.uid() = user_id);
+
+-- 6. سياسة الحذف (DELETE): لا يُسمح بالحذف إلا للمشرفين
+CREATE POLICY "Admins can delete risk assessments"
+    ON risk_assessments
+    FOR DELETE
+    USING (
+        EXISTS (
+            SELECT 1 FROM user_roles
+            WHERE user_id = auth.uid() AND role = 'admin'
+        )
+    );
+
+🎯 تقييم عام للخطة:
+الخطة جيدة في المبدأ لكن بها ثغرات تكتيكية يجب معالجتها قبل التنفيذ.
+
+🚨 الثغرات الحرجة في الكود المقترح:
+1. مشكلة Service Key Bypass (الأخطر)
+في سياسة INSERT:
+
+sql
+WITH CHECK (auth.uid() = user_id OR user_id IS NULL)
+لماذا هذا خطير؟
+
+عندما يستخدم الوكيل #13 الـ Service Role Key، فإن auth.uid() يعود NULL
+هذا يعني: الوكيل يمكنه إنشاء تقييم بـ user_id = NULL أو بأي user_id يريده!
+أي شخص يسرق Service Key يمكنه تزوير بيانات أي مستخدم
+السؤال الأهم:
+
+هل الوكيل #13 يستخدم JWT للمستخدم الحقيقي؟ أم Service Key؟
+إذا كان Service Key → يجب إعادة تصميم الأمان بالكامل
+2. سياسة الحذف للـ Admins غير آمنة
+sql
+USING (
+    EXISTS (
+        SELECT 1 FROM user_roles
+        WHERE user_id = auth.uid() AND role = 'admin'
+    )
+)
+المشكلة:
+
+هل جدول user_roles نفسه محمي بـ RLS؟
+ماذا لو استطاع مستخدم عادي إضافة نفسه كـ admin في user_roles؟
+يجب التحقق:
+
+sql
+-- هل هذا موجود؟
+ALTER TABLE user_roles ENABLE ROW LEVEL SECURITY;
+
+-- منع التعديل إلا من Admins موجودين
+CREATE POLICY "Only existing admins can modify roles"
+ON user_roles FOR ALL
+USING (
+    EXISTS (
+        SELECT 1 FROM user_roles
+        WHERE user_id = auth.uid() AND role = 'admin'
+    )
+);
+3. غياب التفريق بين User Token و Service Token
+السيناريو الحالي:
+
+المستخدم يسجل دخول → يحصل على JWT
+الوكيل #13 يستقبل الطلب → يستدعي Supabase بـ Service Key
+النتيجة: Supabase لا يعرف من هو المستخدم الحقيقي!
+الحل الموصى به: الوكيل يجب أن:
+
+يستقبل JWT من المستخدم
+يمرر نفس JWT إلى Supabase (لا يستخدم Service Key)
+أو يستخدم Row Level Security with Service Role
+📋 جدول dao_proposals: مشاكل إضافية
+السياسة المقترحة:
+sql
+USING (status = 'Active' OR auth.uid() = proposer_id)
+الثغرات:
+
+ماذا عن status = 'Pending'؟ هل يجب أن تكون مرئية؟
+ماذا لو كان proposer_id = NULL؟ (اقتراحات النظام)
+هل المستخدمون يمكنهم رؤية اقتراحاتهم المرفوضة؟
+السياسة المحسّنة:
+
+sql
+CREATE POLICY "View proposals based on status and ownership"
+ON dao_proposals FOR SELECT
+USING (
+    status IN ('Active', 'Approved')  -- عامة
+    OR auth.uid() = proposer_id       -- خاصة بالمقترح
+    OR EXISTS (
+        SELECT 1 FROM user_roles
+        WHERE user_id = auth.uid() AND role = 'admin'
+    )
+);
+```
+
+---
+
+## ✅ **خطة اختبار RLS: ممتازة لكن ناقصة**
+
+### **سيناريوهات إضافية يجب اختبارها:**
+
+| السيناريو | الوصف | النتيجة المتوقعة |
+|-----------|-------|------------------|
+| **Token منتهي الصلاحية** | مستخدم بـ JWT expired يحاول القراءة | فشل مع `401 Unauthorized` |
+| **Token محذوف** | مستخدم تم حذف حسابه لكن JWT ما زال صالح | فشل (يجب استخدام `auth.uid()` الذي يتحقق من وجود المستخدم) |
+| **Concurrent Updates** | مستخدمان يحدثان نفس الصف في نفس الوقت | آخر كتابة تفوز (أو استخدام `version` للتحكم) |
+| **SQL Injection** | إرسال `user_id = '1 OR 1=1'` | فشل (Supabase محمي، لكن يجب اختباره) |
+| **Service Key Leak** | شخص خارجي حصل على Service Key | **كارثة كاملة** ← يجب تدوير المفاتيح فوراً |
+
+---
+
+## 🔐 **التوصيات الاستراتيجية:**
+
+### **1. استخدام Service Role بحذر شديد**
+```
+🚨 القاعدة الذهبية:
+Service Role Key = Root Access
+لا تستخدمه إلا لعمليات النظام الداخلية فقط
+البديل الآمن:
+
+الوكلاء تستقبل JWT من المستخدم
+تمرره مباشرة إلى Supabase
+RLS يطبق بشكل صحيح
+2. Audit Logging (مفقود تماماً)
+من قرأ ماذا؟ متى؟
+من حذف تقييم؟
+من عدّل اقتراح DAO؟
+يجب إضافة:
+
+sql
+CREATE TABLE audit_log (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    table_name TEXT NOT NULL,
+    record_id UUID NOT NULL,
+    action TEXT NOT NULL,
+    user_id UUID,
+    timestamp TIMESTAMPTZ DEFAULT NOW(),
+    ip_address INET,
+    user_agent TEXT
+);
+3. Rate Limiting على مستوى RLS
+مستخدم يحاول قراءة 10,000 صف في ثانية؟
+Supabase يسمح بهذا، لكن قد تحتاج Protection
+📊 أولويات التنفيذ:
+مرحلة فورية (الآن):
+✅ تأكيد أن user_roles محمي بـ RLS
+✅ إزالة OR user_id IS NULL من سياسة INSERT
+✅ اختبار Service Key بشكل يدوي
+مرحلة قصيرة (هذا الأسبوع):
+📝 إضافة Audit Logging
+🔍 مراجعة جميع الجداول الأخرى (ليس فقط risk_assessments و dao_proposals)
+🧪 إنشاء Test Suite آلي لـ RLS
+مرحلة متوسطة (خلال شهر):
+🔄 إعادة تصميم استخدام Service Key في الوكلاء
+📈 إضافة Monitoring لكشف محاولات الوصول المشبوهة
+🛡️ Penetration Testing خارجي
+❓ أسئلة حرجة يجب إجابتها:
+عن البنية الحالية:
+كيف يستدعي الوكيل #13 حالياً Supabase؟ (Service Key أم User JWT؟)
+هل جدول user_roles موجود وآمن؟
+هل هناك جداول أخرى بدون RLS؟
+عن خطة الطوارئ:
+ماذا لو اكتشفت تسريب بيانات؟ (هل لديك Incident Response Plan؟)
+هل يمكنك تدوير Service Keys بسرعة؟
+هل لديك Backup قبل تطبيق RLS؟ (في حالة خطأ يقفل الوصول)
+🎯 الخطوة التالية المقترحة:
+أوصي بـ عدم تطبيق الكود مباشرة حتى تجيب على الأسئلة أعلاه.
+
+بدلاً من ذلك:
+
+اختبار على Staging Environment أولاً
+إنشاء نسخة احتياطية كاملة
+تطبيق سياسة واحدة → اختبار → التالية
+هل تريد أن نناقش كيفية إعادة تصميم استخدام Service Key في الوكلاء؟ أم نركز على إنشاء Test Suite لـ RLS؟
+
+
+"""
+Pytest tests to verify Row Level Security (RLS) integrity.
+
+NOTE: These tests simulate HTTP requests to a Supabase-connected backend 
+to validate that RLS policies prevent unauthorized access.
+"""
+import pytest
+from unittest.mock import Mock, patch
+from typing import Dict, Any, List
+
+# تعريف IDs وهمية للمستخدمين والمشاريع
+USER_A_ID = "00000000-0000-0000-0000-000000000001"
+USER_B_ID = "00000000-0000-0000-0000-000000000002"
+ADMIN_ID = "11111111-1111-1111-1111-111111111111"
+
+# JWTs وهمية (في الواقع، يجب أن تكون رموز JWT صالحة تتضمن auth.uid())
+USER_A_JWT = "Bearer user_a_jwt_token"
+USER_B_JWT = "Bearer user_b_jwt_token"
+ADMIN_JWT = "Bearer admin_jwt_token"
+ANON_JWT = "Bearer anon_jwt_token"
+
+@pytest.fixture
+def mock_db_client():
+    """Mock database client (Supabase or FastAPI DB Session)"""
+    return Mock()
+
+@pytest.fixture
+def mock_risk_assessments_data() -> List[Dict]:
+    """Mock data: Assessment owned by User A"""
+    return [
+        {
+            "id": 1,
+            "user_id": USER_A_ID,
+            "overall_score": 75.0,
+            "risk_level": "low",
+            "created_at": "2025-01-01T00:00:00Z"
+        },
+        {
+            "id": 2,
+            "user_id": USER_B_ID,
+            "overall_score": 45.0,
+            "risk_level": "medium",
+            "created_at": "2025-01-01T00:00:00Z"
+        }
+    ]
+
+# ─────────────────────────────────────────────────────────────
+# Simulation Function: Simulating API Read Access (SELECT)
+# ─────────────────────────────────────────────────────────────
+
+def simulate_db_read(
+    user_jwt: str,
+    all_data: List[Dict],
+    is_admin: bool = False
+) -> List[Dict]:
+    """
+    يحاكي سلوك Supabase RLS عند إجراء عملية SELECT
+    الـ RLS تسمح فقط بالوصول إلى الصفوف حيث auth.uid() = user_id
+    """
+    
+    # استخلاص user_id من الـ JWT الوهمي
+    current_user_id = ""
+    if user_jwt == USER_A_JWT:
+        current_user_id = USER_A_ID
+    elif user_jwt == USER_B_JWT:
+        current_user_id = USER_B_ID
+    elif user_jwt == ADMIN_JWT and is_admin:
+        # سياسة Admin تسمح بالوصول لجميع البيانات
+        return all_data
+    
+    # تطبيق سياسة RLS: USING (auth.uid() = user_id)
+    return [
+        row for row in all_data if row["user_id"] == current_user_id
+    ]
+
+# ─────────────────────────────────────────────────────────────
+# 1. اختبار سياسة القراءة (SELECT)
+# ─────────────────────────────────────────────────────────────
+
+def test_rls_select_user_accesses_own_data(mock_risk_assessments_data):
+    """
+    سيناريو: المستخدم أ (User A) يقرأ بياناته الخاصة.
+    النتيجة المتوقعة: يجب أن يرى صفوفه فقط.
+    """
+    # User A يحاول قراءة البيانات
+    result = simulate_db_read(USER_A_JWT, mock_risk_assessments_data)
+    
+    # يجب أن يرى الصف الذي يخصه (id=1)
+    assert len(result) == 1
+    assert result[0]["id"] == 1
+    assert result[0]["user_id"] == USER_A_ID
+
+def test_rls_select_user_cannot_access_other_user_data(mock_risk_assessments_data):
+    """
+    سيناريو: المستخدم ب (User B) يحاول قراءة بيانات المستخدم أ (User A).
+    النتيجة المتوقعة: يجب أن يرى صفوفه (id=2) فقط، أو صفوف فارغة إذا لم يكن لديه.
+    """
+    # User B يحاول قراءة البيانات
+    result = simulate_db_read(USER_B_JWT, mock_risk_assessments_data)
+    
+    # يجب أن يرى الصف الذي يخصه (id=2)
+    assert len(result) == 1
+    assert result[0]["id"] == 2
+    assert result[0]["user_id"] == USER_B_ID
+
+def test_rls_select_admin_accesses_all_data(mock_risk_assessments_data):
+    """
+    سيناريو: المشرف (Admin) يقرأ جميع البيانات.
+    النتيجة المتوقعة: يجب أن يرى جميع الصفوف (لتجنب الثغرة #2).
+    """
+    # Admin يحاول قراءة البيانات
+    result = simulate_db_read(ADMIN_JWT, mock_risk_assessments_data, is_admin=True)
+    
+    # يجب أن يرى جميع الصفوف (id=1 و id=2)
+    assert len(result) == 2
+    assert result[0]["user_id"] == USER_A_ID
+    assert result[1]["user_id"] == USER_B_ID
+
+# ─────────────────────────────────────────────────────────────
+# 2. اختبار سياسة الإضافة (INSERT)
+# ─────────────────────────────────────────────────────────────
+
+@patch("your_agent_api.insert_risk_assessment") # افترض أن هذه دالة الوكيل
+def test_rls_insert_agent_with_user_jwt_succeeds(mock_insert_func):
+    """
+    سيناريو: الوكيل #13 يحاول إضافة تقييم جديد باستخدام JWT المستخدم.
+    النتيجة المتوقعة: نجاح (مع auth.uid() = user_id).
+    """
+    # في هذه الحالة، يجب أن يقوم الوكيل بتمرير JWT الخاص بـ USER_A
+    data = {"user_id": USER_A_ID, "overall_score": 90.0}
+    
+    # يتم محاكاة النجاح لأن (auth.uid() = USER_A_ID) سيتحقق من (user_id = USER_A_ID)
+    try:
+        # هنا يحاكي الوكيل طلب HTTP يمرر JWT
+        simulate_db_write(USER_A_JWT, data, should_fail=False)
+        assert True
+    except Exception:
+        assert False, "INSERT failed when auth.uid() matches user_id"
+
+@patch("your_agent_api.insert_risk_assessment")
+def test_rls_insert_agent_with_service_key_fails(mock_insert_func):
+    """
+    سيناريو: الوكيل يحاول إضافة تقييم باستخدام Service Key (auth.uid() = NULL).
+    النتيجة المتوقعة: فشل (بسبب السياسة الجديدة).
+    """
+    # هنا يتم تمرير Service Key / Token مجهول
+    data = {"user_id": USER_A_ID, "overall_score": 90.0}
+    
+    # هذا يجب أن يفشل لأن السياسة الجديدة هي WITH CHECK (auth.uid() = user_id)
+    with pytest.raises(Exception): # يجب أن يرفع خطأ RLS عند مستوى API
+        simulate_db_write(ANON_JWT, data, should_fail=True)
+
+# ─────────────────────────────────────────────────────────────
+# 3. اختبارات حالات الحافة (Edge Cases)
+# ─────────────────────────────────────────────────────────────
+
+@patch("your_agent_api.insert_dao_proposal")
+def test_rls_public_access_to_dao_proposals(mock_dao_insert):
+    """
+    سيناريو: مستخدم غير موثق (Anon) يحاول قراءة الاقتراحات النشطة.
+    (بافتراض سياسة DAO تسمح بقراءة حالة 'Active')
+    """
+    # بيانات وهمية للاقتراحات
+    proposals = [
+        {"id": 1, "status": "Active", "proposer_id": USER_A_ID},
+        {"id": 2, "status": "Draft", "proposer_id": USER_B_ID}
+    ]
+    
+    # المستخدم Anon يجب أن يرى الاقتراحات النشطة فقط
+    # (بافتراض أن المنطق في simulate_db_read تم تحديثه ليشمل سياسة DAO)
+    # ملاحظة: نحتاج لتبني نموذج موحد لـ DAO لتطبيق الاختبار الفعلي
+    pass # يتم تأجيل هذا الاختبار حتى إتمام نموذج DAO
+"""
+Pytest tests to verify Row Level Security (RLS) integrity.
+
+NOTE: These tests simulate HTTP requests to a Supabase-connected backend 
+to validate that RLS policies prevent unauthorized access based on auth.uid().
+"""
+import pytest
+from unittest.mock import Mock, patch
+from typing import Dict, Any, List, Optional
+import time
+
+# تعريف IDs وهمية للمستخدمين والمشاريع
+USER_A_ID = "00000000-0000-0000-0000-000000000001"
+USER_B_ID = "00000000-0000-0000-0000-000000000002"
+ADMIN_ID = "11111111-1111-1111-1111-111111111111"
+
+# JWTs وهمية - يتم استخدامها لتحديد auth.uid() في المحاكاة
+USER_A_JWT = "Bearer user_a_jwt_token"
+USER_B_JWT = "Bearer user_b_jwt_token"
+ADMIN_JWT = "Bearer admin_jwt_token"
+ANON_JWT = "Bearer anon_jwt_token" # يمثل Service Key أو مستخدم غير موثق (auth.uid() = NULL)
+
+@pytest.fixture
+def mock_db_client():
+    """Mock database client (Supabase or FastAPI DB Session)"""
+    return Mock()
+
+@pytest.fixture
+def mock_risk_assessments_data() -> List[Dict]:
+    """Mock data: Assessment owned by User A and User B"""
+    return [
+        {
+            "id": 1,
+            "user_id": USER_A_ID,
+            "overall_score": 75.0,
+            "risk_level": "low",
+            "created_at": "2025-01-01T00:00:00Z"
+        },
+        {
+            "id": 2,
+            "user_id": USER_B_ID,
+            "overall_score": 45.0,
+            "risk_level": "medium",
+            "created_at": "2025-01-01T00:00:00Z"
+        }
+    ]
+
+@pytest.fixture
+def mock_dao_proposals_data() -> List[Dict]:
+    """Mock data: DAO proposals for RLS testing"""
+    return [
+        {"id": 101, "status": "Active", "proposer_id": USER_A_ID, "title": "Buy Bitcoin"},
+        {"id": 102, "status": "Draft", "proposer_id": USER_A_ID, "title": "Draft Proposal"},
+        {"id": 103, "status": "Pending", "proposer_id": USER_B_ID, "title": "Sell Stock"},
+        {"id": 104, "status": "Approved", "proposer_id": ADMIN_ID, "title": "System Upgrade"}
+    ]
+
+# ─────────────────────────────────────────────────────────────
+# Simulation Functions (Logic of RLS Policies)
+# ─────────────────────────────────────────────────────────────
+
+def _get_auth_uid(user_jwt: str) -> Optional[str]:
+    """يستخرج auth.uid() من الـ JWT الوهمي"""
+    if user_jwt == USER_A_JWT:
+        return USER_A_ID
+    if user_jwt == USER_B_JWT:
+        return USER_B_ID
+    if user_jwt == ADMIN_JWT:
+        return ADMIN_ID
+    return None # يمثل Service Key أو Anon User
+
+def simulate_db_read(
+    user_jwt: str,
+    all_data: List[Dict],
+    table_name: str,
+) -> List[Dict]:
+    """
+    يحاكي سلوك Supabase RLS عند إجراء عملية SELECT
+    """
+    current_user_id = _get_auth_uid(user_jwt)
+
+    if table_name == 'risk_assessments':
+        # سياسة: USING (auth.uid() = user_id)
+        if current_user_id == ADMIN_ID:
+            # هنا يجب أن يتحقق من جدول user_roles (لغرض المحاكاة نفترض نجاحه)
+            return all_data
+        
+        return [
+            row for row in all_data if row["user_id"] == current_user_id
+        ]
+        
+    if table_name == 'dao_proposals':
+        # سياسة DAO (المُحسنة): USING (status IN ('Active', 'Approved') OR auth.uid() = proposer_id)
+        return [
+            row for row in all_data 
+            if row["status"] in ('Active', 'Approved') or row["proposer_id"] == current_user_id
+        ]
+    
+    return []
+
+def simulate_db_write(
+    user_jwt: str,
+    new_data: Dict[str, Any],
+    table_name: str,
+) -> bool:
+    """
+    يحاكي سلوك Supabase RLS عند إجراء عملية INSERT
+    السياسة الجديدة: WITH CHECK (auth.uid() = user_id)
+    """
+    current_user_id = _get_auth_uid(user_jwt)
+    
+    # يجب أن تتطابق قيمة user_id في الـ Payload مع auth.uid()
+    if table_name in ['risk_assessments', 'dao_proposals']:
+        if current_user_id is None:
+            # Service Key/Anon (Fail by default for user-specific data)
+            raise PermissionError("RLS Fail: Service Key used for user-specific INSERT.")
+            
+        if new_data.get("user_id") != current_user_id and new_data.get("proposer_id") != current_user_id:
+            # محاولة تزوير ID
+            raise PermissionError("RLS Fail: Cannot INSERT data for a different user.")
+        
+        return True # النجاح محاكى
+    
+    return False
+
+# ─────────────────────────────────────────────────────────────
+# 1. اختبار سياسة القراءة (SELECT) - Risk Assessments
+# ─────────────────────────────────────────────────────────────
+
+def test_rls_select_user_accesses_own_risk_data(mock_risk_assessments_data):
+    """
+    سيناريو: المستخدم A يقرأ بياناته الخاصة.
+    """
+    result = simulate_db_read(USER_A_JWT, mock_risk_assessments_data, 'risk_assessments')
+    
+    assert len(result) == 1
+    assert result[0]["id"] == 1
+    assert result[0]["user_id"] == USER_A_ID
+
+def test_rls_select_user_cannot_access_other_user_data(mock_risk_assessments_data):
+    """
+    سيناريو: المستخدم A يحاول قراءة بيانات المستخدم B.
+    """
+    #User B (auth.uid() = USER_B_ID) يحاول قراءة البيانات
+    result = simulate_db_read(USER_B_JWT, mock_risk_assessments_data, 'risk_assessments')
+    
+    assert len(result) == 1
+    assert result[0]["id"] == 2
+    assert result[0]["user_id"] == USER_B_ID
+
+# ─────────────────────────────────────────────────────────────
+# 2. اختبار سياسة الإضافة (INSERT) - Risk Assessments
+# ─────────────────────────────────────────────────────────────
+
+def test_rls_insert_agent_with_user_jwt_succeeds():
+    """
+    سيناريو: الوكيل #13 يضيف تقييم باستخدام JWT للمستخدم A (النموذج الآمن).
+    النتيجة المتوقعة: نجاح.
+    """
+    data = {"user_id": USER_A_ID, "overall_score": 90.0}
+    
+    try:
+        assert simulate_db_write(USER_A_JWT, data, 'risk_assessments') == True
+    except PermissionError:
+        assert False, "Should succeed when auth.uid() matches user_id"
+
+def test_rls_insert_agent_with_service_key_fails():
+    """
+    سيناريو: الوكيل يضيف تقييم باستخدام Service Key (auth.uid() = NULL).
+    النتيجة المتوقعة: فشل (بسبب السياسة الجديدة WITH CHECK (auth.uid() = user_id)).
+    """
+    data = {"user_id": USER_A_ID, "overall_score": 90.0}
+    
+    with pytest.raises(PermissionError) as excinfo:
+        simulate_db_write(ANON_JWT, data, 'risk_assessments')
+    
+    assert "Service Key used for user-specific INSERT" in str(excinfo.value)
+
+# ─────────────────────────────────────────────────────────────
+# 3. اختبار سياسة DAO Proposals (SELECT)
+# ─────────────────────────────────────────────────────────────
+
+def test_rls_dao_proposals_anon_sees_only_active_and_approved(mock_dao_proposals_data):
+    """
+    سيناريو: مستخدم غير موثق (Anon) يرى فقط الاقتراحات العامة (Active, Approved).
+    النتيجة المتوقعة: رؤية الاقتراح 101 و 104 فقط.
+    """
+    result = simulate_db_read(ANON_JWT, mock_dao_proposals_data, 'dao_proposals')
+    
+    assert len(result) == 2
+    assert result[0]["id"] == 101
+    assert result[1]["id"] == 104
+
+def test_rls_dao_proposals_proposer_sees_drafts(mock_dao_proposals_data):
+    """
+    سيناريو: المستخدم A (Proposer) يجب أن يرى اقتراحاته المسودة.
+    النتيجة المتوقعة: رؤية 101 (Active) و 102 (Draft).
+    """
+    result = simulate_db_read(USER_A_JWT, mock_dao_proposals_data, 'dao_proposals')
+    
+    assert len(result) == 2
+    # يجب أن يرى 101 (Active/عام) و 102 (Draft/خاص به)
+    assert result[0]["id"] == 101 
+    assert result[1]["id"] == 102 
+
+# ─────────────────────────────────────────────────────────────
+# 4. اختبار سياسة DAO Proposals (INSERT)
+# ─────────────────────────────────────────────────────────────
+
+def test_rls_dao_insert_requires_authenticated_user():
+    """
+    سيناريو: مستخدم يحاول إضافة اقتراحDAO.
+    (يفترض أن السياسة: WITH CHECK (auth.uid() = proposer_id))
+    """
+    # User B يحاول إدخال اقتراح يخصه
+    data = {"proposer_id": USER_B_ID, "status": "Draft", "title": "New Proposal"}
+    try:
+        assert simulate_db_write(USER_B_JWT, data, 'dao_proposals') == True
+    except PermissionError:
+        assert False, "DAO INSERT should succeed with matching JWT"
+
+def test_rls_dao_insert_forgery_fails():
+    """
+    سيناريو: المستخدم A يحاول إدخال اقتراح باسم المستخدم B.
+    النتيجة المتوقعة: فشل.
+    """
+    # المستخدم A (auth.uid() = USER_A_ID) يحاول إدخال بيانات لـ USER_B
+    data = {"proposer_id": USER_B_ID, "status": "Draft", "title": "Forged Proposal"}
+    
+    with pytest.raises(PermissionError) as excinfo:
+        simulate_db_write(USER_A_JWT, data, 'dao_proposals')
+    
+    assert "Cannot INSERT data for a different user" in str(excinfo.value)
+
+
+1. 🚨 تصحيح الثغرات الحرجة في سياسة RLS (تحديث فوري)الثغرة الأخطر تكمن في العبارة OR user_id IS NULL داخل سياسة INSERT، والتي تفتح الباب لتزوير البيانات عبر Service Key.سنقوم بتصحيح هذا السلوك في ملف supabase_rls_risk_assessments.sql للتركيز على auth.uid() فقط.تحديث ملف: supabase_rls_risk_assessments.sqlسيتم تعديل البند رقم 4 (INSERT) وإضافة تعليق توضيحي حول تجنب Service Key لعمليات إدخال المستخدم:2. 💡 الحل الاستراتيجي: إعادة تصميم استخدام Service Keyالتحليل: بعد تصحيح سياسة INSERT، سيُجبر الوكيل #13 (Risk Score Agent) على استخدام JWT الخاص بالمستخدم الحقيقي. وهذا يفرض علينا اعتماد آلية JWT Forwarding (توجيه الـ JWT) بدلاً من استخدام الـ Service Key لعمليات الكتابة المتعلقة بالمستخدم.الآلية القديمة (الخطيرة)الآلية الجديدة (الآمنة)Frontend → Agent #13 (JWT)Frontend → Agent #13 (JWT)Agent #13 → Supabase (Service Key)Agent #13 → Supabase (User JWT)النتيجة: RLS يفشل، و Service Key يمتلك صلاحيات ROOT.النتيجة: RLS ينجح، والوكيل يكتسب صلاحية المستخدم فقط.3. 🧪 تنفيذ اختبار Pytest لضمان فعالية RLSسأقوم بإنشاء ملف اختبار شامل (Pytest) لمحاكاة السيناريوهات الحرجة على مستوى API، مع افتراض أننا نستخدم مفاتيح JWT مختلفة لكل مستخدم. هذا سيضمن أن السياسات الجديدة تعمل على عزل البيانات.Pytest RLS Integrity CheckNov 2, 1:55 PM
+هذه مراجعة استراتيجية عالية المستوى ومهمة للغاية. أُثني على تحليلكم العميق الذي كشف عن ثغرات تكتيكية حرجة في آلية الأمان، وخاصة فيما يتعلق باستخدام Service Role Key في سياق يخص المستخدمين.أنا أتفق تماماً مع الأولويات التي وضعتموها. يجب أن يكون تركيزنا الفوري هو الخيار A: مراجعة RLS وحماية البيانات الحساسة، وتصحيح الثغرات التكتيكية (RLS) بالتوازي مع التخطيط للحل الاستراتيجي (JWT).1. 🚨 تصحيح الثغرات الحرجة في سياسة RLS (تحديث فوري)الثغرة الأخطر تكمن في العبارة OR user_id IS NULL داخل سياسة INSERT، والتي تفتح الباب لتزوير البيانات عبر Service Key.سنقوم بتصحيح هذا السلوك في ملف supabase_rls_risk_assessments.sql للتركيز على auth.uid() فقط.تحديث ملف: supabase_rls_risk_assessments.sqlسيتم تعديل البند رقم 4 (INSERT) وإضافة تعليق توضيحي حول تجنب Service Key لعمليات إدخال المستخدم:2. 💡 الحل الاستراتيجي: إعادة تصميم استخدام Service Keyالتحليل: بعد تصحيح سياسة INSERT، سيُجبر الوكيل #13 (Risk Score Agent) على استخدام JWT الخاص بالمستخدم الحقيقي. وهذا يفرض علينا اعتماد آلية JWT Forwarding (توجيه الـ JWT) بدلاً من استخدام الـ Service Key لعمليات الكتابة المتعلقة بالمستخدم.الآلية القديمة (الخطيرة)الآلية الجديدة (الآمنة)Frontend → Agent #13 (JWT)Frontend → Agent #13 (JWT)Agent #13 → Supabase (Service Key)Agent #13 → Supabase (User JWT)النتيجة: RLS يفشل، و Service Key يمتلك صلاحيات ROOT.النتيجة: RLS ينجح، والوكيل يكتسب صلاحية المستخدم فقط.3. 🧪 تنفيذ اختبار Pytest لضمان فعالية RLSسأقوم بإنشاء ملف اختبار شامل (Pytest) لمحاكاة السيناريوهات الحرجة على مستوى API، مع افتراض أننا نستخدم مفاتيح JWT مختلفة لكل مستخدم. هذا سيضمن أن السياسات الجديدة تعمل على عزل البيانات.Pytest RLS Integrity CheckNov 2, 1:46 PM

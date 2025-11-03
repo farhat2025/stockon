@@ -1,0 +1,2951 @@
+لا يمكن لنظام يعتمد على سرعة اتخاذ القرار (مثل الاستثمار في وكيل أو الحصول على تدقيق فوري) أن يعمل بفعالية دون تواصل فوري. هذه الميزة تنقل تجربة المستخدم من "جيدة" إلى "ممتازة" وتدعم دور Agent #2 (Custodian) في إثبات الثقة عبر إعلام المستثمر بتأكيد المعاملة فوراً.
+
+🔔 تحديث الخطة: إضافة طبقة الإشعارات الفورية
+
+سنقوم بدمج الإشعارات الفورية كطبقة خدمات جديدة ضمن البنية المعمارية، وستعتمد على تقنية WebSockets (أو Supabase Realtime بما أنك تستخدم Supabase).
+
+المكون الجديدالغرضNotification Service Layerطبقة مسؤولة عن إرسال الإشعارات بناءً على الأحداث التي تطلقها الوكلاء.التقنية الموصى بهاSupabase Realtime / WebSockets لتمكين البث المباشر للأحداث إلى الواجهة الأمامية.
+
+Export to Sheets
+
+مسارات الإشعارات الرئيسية (Triggers)
+
+الوكيل المسؤولالحدث (Action)المستلموننص الإشعار المقترحAgent #1 (Validator)انتهاء تدقيق المشروعالمؤسس"✅ تم الانتهاء من تدقيق مشروعك! النتيجة جاهزة للمراجعة."Agent #2 (Custodian)تأكيد الاستثمار (TX Hash Ready)المستثمر"💰 تم تأكيد استثمارك بنجاح! راجع Hash المعاملة على البلوكشين."Agent #2 (Custodian)توزيع الإيراداتالمطور / الوكيل"💸 تم تحويل أرباحك! تم إطلاق الدفعة من عقد Escrow."Agent #14 (Marketplace)مطابقة توصية جديدةالمستثمر"⭐ فرصة استثمارية جديدة! وكيل يطابق تماماً ملفك الشخصي أصبح متاحاً."
+
+Export to Sheets
+
+📋 تعديل الخطوة الثالثة في الخطة
+
+سنقوم بتحديث الخطوة 3 في خطة الـ MVP لتعكس هذا التكامل:
+
+الخطة الأصليةالخطة المُعدلة (مع الإشعارات)Step 3: Complete Frontend IntegrationStep 3: Complete Frontend Integration & Real-time Eventsالهدف: جعل جميع الوكلاء يعملون معاً في الـ UI.الهدف: جعل جميع الوكلاء يعملون معاً في الـ UI، وتفعيل الإشعارات الفورية عبر WebSockets لجميع مسارات المستخدمين الرئيسية.
+
+Export to Sheets
+
+أوافق على تضمين الإشعارات الفورية في الخطة. ابدأ الآن بتطبيق الوكيل #2 (Smart Contract Custodian) وقم بدمج آليات الإشعارات هذه في منطق investment_engine.py!
+
+🔍 ملف تسليم #3: حلقة الاكتشاف والسوق (Discovery Loop)
+
+الهدف: بناء البنية التحتية لعرض جميع وكلاء الشركة الناشئة (Agents) في سوق تفاعلي، وتزويد المستثمرين بتوصيات استثمارية مخصصة.
+
+🤖 الوكيل #14: مدير السوق (Marketplace Manager)
+
+هذا الوكيل هو بمثابة الواجهة الأمامية للبيانات للمنصة. وظيفته الأساسية هي البحث، التصفية، وتجميع المعلومات من قاعدة البيانات لعرضها في واجهة المستخدم.
+
+المكون المعماريالتكوين المطلوب للمبرمج (Implementation)1. العقل (LLM Core)النموذج: لا حاجة لـ LLM. يعتمد على منطق برمجي صارم (Pure Code Logic) لضمان سرعة البحث والتصفية ودقة البيانات.2. الذاكرة (Memory/Database)قراءة فقط من: Agents (لجلب قوائم الوكلاء)، Projects، Investment_Audit_Log (لإحصائيات الأداء).3. الأدوات (Tools)الأداة الوحيدة هي استدعاء الوكيل الذكي: 1. get_personalized_recommendations(user_id, agent_list): لاستدعاء Agent #16 لترتيب الوكلاء.4. التخطيط/المنطقمنطق التنفيذ: (1) يستقبل طلب بحث/تصفية. (2) يجلب البيانات الأولية من جدول Agents. (3) يمرر البيانات إلى Agent #16 إذا طلب المستخدم التوصيات. (4) يعيد قائمة الوكلاء المرتبة أو المصفاة.واجهة API (الرئيسية)GET /api/marketplace/agentsPayload (الاستعلام)?user_id=uuid-investor-id&search=crypto&min_investment=500&sort_by=recommendation_scoreResponse (الإرجاع)قائمة من AgentInfo (مماثل لنموذج Agent #2) بالإضافة إلى recommendation_score (قيمة من 0-100 مقدمة من Agent #16).نتيجة الإنجازعرض جميع الوكلاء في واجهة المستخدم مع خيارات البحث والتصفية الأساسية.🧠 الوكيل #16: مستشار الاستثمار (Investment Advisor)
+
+هذا الوكيل هو محرك التوصيات المخصص، وهو الجزء الذي سيوظف قوة MiniMax LLM لتجاوز مجرد التصفية البسيطة والوصول إلى التوصيات الشخصية القائمة على السياق.
+
+المكون المعماريالتكوين المطلوب للمبرمج (Implementation)1. العقل (LLM Core)النموذج: MiniMax LLM. يجب تغذيته بالـ Persona والسجل الاستثماري للمستخدم (Vector Store/User Profile).2. الذاكرة (Memory/Database)قراءة فقط من: Investments (لتحليل سجل المستثمر)، Risk_Scores (للحصول على درجة المخاطرة لـ Agent #13).3. الأدوات (Tools)لا حاجة لأدوات خارجية (باستثناء أدوات الاتصال بالذاكرة).4. التخطيط/المنطقمنطق التنفيذ (الذكاء الاصطناعي): (1) يستقبل قائمة الوكلاء الأولية. (2) يسترجع سياق المستثمر (سجل الاستثمار، مستوى المخاطرة). (3) يستخدم MiniMax LLM لـ: "قارن ملف تعريف المستثمر مع خصائص الوكلاء (النوع، المخاطرة، عائد الاستثمار المتوقع)، ورتبهم على مقياس من 0 إلى 100." (4) يعيد قائمة الوكلاء مرتبة بقيمة recommendation_score لكل وكيل.واجهة API (المدمجة)POST /internal/recommendPayload (الإرسال){ "user_id": "...", "candidate_agents": [...] }Response (الإرجاع){ "ranked_agents": [ { "id": 107, "recommendation_score": 92 }, ... ] }نتيجة الإنجازظهور "شريط توصيات مخصصة" في واجهة السوق (Marketplace) يقدم ترتيباً منطقياً للمستثمر بناءً على الذكاء الاصطناعي.
+
+# 🔍 حلقة الاكتشاف والسوق (Discovery Loop)
+
+
+
+## 🎯 نظرة عامة
+
+
+
+نظام متكامل يجمع بين **الوكيل #14 (Marketplace Manager)** و **الوكيل #16 (Investment Advisor)** لتقديم تجربة سوق ذكية ومخصصة.
+
+
+
+---
+
+
+
+## 🏗️ البنية المعمارية الشاملة
+
+
+
+```
+
+┌─────────────────────────────────────────────────────────────┐
+
+│                    Discovery Loop System                     │
+
+└─────────────────────────────────────────────────────────────┘
+
+                              │
+
+                              ▼
+
+        ┌─────────────────────────────────────────┐
+
+        │         Frontend / User Request          │
+
+        │     GET /api/marketplace/agents          │
+
+        └─────────────────────────────────────────┘
+
+                              │
+
+                              ▼
+
+┌─────────────────────────────────────────────────────────────┐
+
+│         Agent #14: Marketplace Manager                       │
+
+│         (Deterministic Logic - No LLM)                       │
+
+├─────────────────────────────────────────────────────────────┤
+
+│  ┌────────────────────────────────────────────────┐         │
+
+│  │  1. Search & Filter Engine                     │         │
+
+│  │     • Text Search (agent_name, description)    │         │
+
+│  │     • Price Range Filter                       │         │
+
+│  │     • Industry Filter                          │         │
+
+│  │     • Risk Level Filter                        │         │
+
+│  └────────────────────────────────────────────────┘         │
+
+│                          ▼                                   │
+
+│  ┌────────────────────────────────────────────────┐         │
+
+│  │  2. Data Aggregation                           │         │
+
+│  │     • Join Agents + Projects                   │         │
+
+│  │     • Calculate Performance Metrics            │         │
+
+│  │     • Get Investment Statistics                │         │
+
+│  └────────────────────────────────────────────────┘         │
+
+│                          ▼                                   │
+
+│  ┌────────────────────────────────────────────────┐         │
+
+│  │  3. Call Recommendation Tool                   │         │
+
+│  │     get_personalized_recommendations()         │         │
+
+│  └────────────────────────────────────────────────┘         │
+
+└──────────────────────────┬──────────────────────────────────┘
+
+                           │
+
+                           ▼
+
+┌─────────────────────────────────────────────────────────────┐
+
+│         Agent #16: Investment Advisor                        │
+
+│         (MiniMax LLM - AI-Powered)                          │
+
+├─────────────────────────────────────────────────────────────┤
+
+│  ┌────────────────────────────────────────────────┐         │
+
+│  │  1. User Profile Retrieval                     │         │
+
+│  │     • Investment History                       │         │
+
+│  │     • Risk Tolerance                           │         │
+
+│  │     • Preferences & Interests                  │         │
+
+│  └────────────────────────────────────────────────┘         │
+
+│                          ▼                                   │
+
+│  ┌────────────────────────────────────────────────┐         │
+
+│  │  2. MiniMax LLM Analysis                       │         │
+
+│  │     • Compare user profile with agents         │         │
+
+│  │     • Consider risk alignment                  │         │
+
+│  │     • Evaluate ROI potential                   │         │
+
+│  │     • Generate recommendation_score (0-100)    │         │
+
+│  └────────────────────────────────────────────────┘         │
+
+│                          ▼                                   │
+
+│  ┌────────────────────────────────────────────────┐         │
+
+│  │  3. Ranking & Scoring                          │         │
+
+│  │     • Sort by recommendation_score             │         │
+
+│  │     • Add personalized insights                │         │
+
+│  └────────────────────────────────────────────────┘         │
+
+└──────────────────────────┬──────────────────────────────────┘
+
+                           │
+
+                           ▼
+
+        ┌─────────────────────────────────────────┐
+
+        │    Ranked Agent List with Scores         │
+
+        │    → Return to Frontend                  │
+
+        └─────────────────────────────────────────┘
+
+```
+
+
+
+---
+
+
+
+## 💾 مخطط قاعدة البيانات الموسع
+
+
+
+```sql
+
+-- جدول المستخدمين (موسع)
+
+CREATE TABLE Users (
+
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+
+    email VARCHAR(255) UNIQUE NOT NULL,
+
+    full_name VARCHAR(255),
+
+    user_type VARCHAR(50) CHECK (user_type IN ('FOUNDER', 'INVESTOR', 'AGENT')),
+
+    
+
+    -- معلومات المستثمر
+
+    investor_profile JSONB, -- {risk_tolerance, investment_style, interests[]}
+
+    total_invested DECIMAL(20, 2) DEFAULT 0.00,
+
+    
+
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+
+);
+
+
+
+-- جدول الوكلاء (موسع)
+
+CREATE TABLE Agents (
+
+    id SERIAL PRIMARY KEY,
+
+    agent_name VARCHAR(255) NOT NULL,
+
+    agent_type VARCHAR(100), -- VALIDATOR, DESIGNER, FINANCIAL, etc.
+
+    description TEXT,
+
+    
+
+    -- معلومات التوكن
+
+    token_symbol VARCHAR(10),
+
+    token_price_usdt DECIMAL(10, 2) NOT NULL,
+
+    total_tokens_issued BIGINT DEFAULT 0,
+
+    tokens_available BIGINT DEFAULT 0,
+
+    
+
+    -- قيود الاستثمار
+
+    min_investment_usdt DECIMAL(10, 2) DEFAULT 100.00,
+
+    max_investment_usdt DECIMAL(10, 2),
+
+    
+
+    -- البيانات المالية
+
+    expected_roi_percentage DECIMAL(5, 2),
+
+    performance_score DECIMAL(5, 2), -- 0-100
+
+    risk_level VARCHAR(20) CHECK (risk_level IN ('LOW', 'MEDIUM', 'HIGH')),
+
+    
+
+    -- الصناعة والتصنيف
+
+    industry VARCHAR(100),
+
+    tags TEXT[], -- ['AI', 'BLOCKCHAIN', 'FINTECH']
+
+    
+
+    -- الإحصائيات
+
+    total_investments_count INTEGER DEFAULT 0,
+
+    total_raised_usdt DECIMAL(20, 2) DEFAULT 0.00,
+
+    
+
+    -- الحالة
+
+    is_active BOOLEAN DEFAULT TRUE,
+
+    is_featured BOOLEAN DEFAULT FALSE,
+
+    
+
+    -- البيانات الإضافية
+
+    metadata JSONB,
+
+    
+
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+
+);
+
+
+
+-- جدول المشاريع (موسع)
+
+CREATE TABLE Projects (
+
+    id SERIAL PRIMARY KEY,
+
+    project_name VARCHAR(255) NOT NULL,
+
+    founder_id UUID REFERENCES Users(id),
+
+    description TEXT,
+
+    
+
+    -- التمويل
+
+    total_funding_received DECIMAL(20, 2) DEFAULT 0.00,
+
+    funding_goal DECIMAL(20, 2),
+
+    
+
+    -- الوكلاء المرتبطين
+
+    agent_ids INTEGER[],
+
+    
+
+    -- معلومات إضافية
+
+    industry VARCHAR(100),
+
+    stage VARCHAR(50), -- IDEA, MVP, GROWTH
+
+    
+
+    status VARCHAR(50) DEFAULT 'ACTIVE',
+
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+
+);
+
+
+
+-- جدول الاستثمارات (من الملف السابق + إضافات)
+
+CREATE TABLE Investments (
+
+    id SERIAL PRIMARY KEY,
+
+    investor_user_id UUID REFERENCES Users(id) NOT NULL,
+
+    agent_id INTEGER REFERENCES Agents(id) NOT NULL,
+
+    project_id INTEGER REFERENCES Projects(id),
+
+    
+
+    amount_usdt DECIMAL(20, 2) NOT NULL,
+
+    tokens_received DECIMAL(20, 8),
+
+    
+
+    transaction_hash VARCHAR(66) UNIQUE NOT NULL,
+
+    block_number BIGINT,
+
+    
+
+    status VARCHAR(50) DEFAULT 'PENDING',
+
+    
+
+    invested_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+
+    confirmed_at TIMESTAMP,
+
+    
+
+    -- معلومات الأداء
+
+    current_value_usdt DECIMAL(20, 2),
+
+    roi_percentage DECIMAL(10, 2),
+
+    
+
+    metadata JSONB
+
+);
+
+
+
+-- جدول سجل الأداء
+
+CREATE TABLE Investment_Audit_Log (
+
+    id SERIAL PRIMARY KEY,
+
+    investment_id INTEGER REFERENCES Investments(id),
+
+    agent_id INTEGER REFERENCES Agents(id),
+
+    action VARCHAR(100) NOT NULL,
+
+    performed_by UUID REFERENCES Users(id),
+
+    old_status VARCHAR(50),
+
+    new_status VARCHAR(50),
+
+    details JSONB,
+
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+
+);
+
+
+
+-- جدول درجات المخاطر (من Agent #13)
+
+CREATE TABLE Risk_Scores (
+
+    id SERIAL PRIMARY KEY,
+
+    agent_id INTEGER REFERENCES Agents(id),
+
+    risk_level VARCHAR(20),
+
+    risk_score INTEGER CHECK (risk_score BETWEEN 0 AND 100),
+
+    risk_factors JSONB,
+
+    assessed_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+
+);
+
+
+
+-- جدول ملفات المستثمرين (User Profiles)
+
+CREATE TABLE User_Investment_Profiles (
+
+    id SERIAL PRIMARY KEY,
+
+    user_id UUID REFERENCES Users(id) UNIQUE,
+
+    
+
+    -- تفضيلات المخاطر
+
+    risk_tolerance VARCHAR(20) DEFAULT 'MEDIUM', -- LOW, MEDIUM, HIGH
+
+    
+
+    -- أسلوب الاستثمار
+
+    investment_style VARCHAR(50), -- CONSERVATIVE, BALANCED, AGGRESSIVE
+
+    
+
+    -- الاهتمامات
+
+    preferred_industries TEXT[],
+
+    preferred_agent_types TEXT[],
+
+    
+
+    -- القيود المالية
+
+    min_investment_amount DECIMAL(10, 2),
+
+    max_investment_amount DECIMAL(10, 2),
+
+    
+
+    -- التاريخ الاستثماري
+
+    total_investments INTEGER DEFAULT 0,
+
+    avg_investment_size DECIMAL(10, 2),
+
+    
+
+    -- البيانات السلوكية
+
+    last_viewed_agents INTEGER[],
+
+    favorite_agents INTEGER[],
+
+    
+
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+
+);
+
+
+
+-- فهارس للأداء
+
+CREATE INDEX idx_agents_industry ON Agents(industry);
+
+CREATE INDEX idx_agents_risk_level ON Agents(risk_level);
+
+CREATE INDEX idx_agents_is_active ON Agents(is_active);
+
+CREATE INDEX idx_agents_performance ON Agents(performance_score DESC);
+
+CREATE INDEX idx_investments_investor ON Investments(investor_user_id);
+
+CREATE INDEX idx_investments_agent ON Investments(agent_id);
+
+CREATE INDEX idx_user_profiles_user ON User_Investment_Profiles(user_id);
+
+
+
+-- Full-Text Search Index
+
+CREATE INDEX idx_agents_search ON Agents USING gin(to_tsvector('english', agent_name || ' ' || COALESCE(description, '')));
+
+
+
+-- Triggers
+
+CREATE TRIGGER update_agents_updated_at BEFORE UPDATE ON Agents
+
+    FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+
+
+
+CREATE TRIGGER update_projects_updated_at BEFORE UPDATE ON Projects
+
+    FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+
+```
+
+
+
+---
+
+
+
+## 🔧 التطبيق الكامل
+
+
+
+### 1️⃣ التكوين والاعتمادات
+
+
+
+```python
+
+# requirements.txt
+
+fastapi==0.104.1
+
+uvicorn==0.24.0
+
+pydantic==2.5.0
+
+sqlalchemy==2.0.23
+
+psycopg2-binary==2.9.9
+
+python-dotenv==1.0.0
+
+httpx==0.25.0
+
+redis==5.0.1
+
+
+
+# للوكيل #16 - MiniMax LLM
+
+openai==1.3.0  # يمكن استخدام نفس البنية مع MiniMax API
+
+numpy==1.26.2
+
+scikit-learn==1.3.2
+
+
+
+# .env
+
+DATABASE_URL=postgresql://user:password@localhost:5432/marketplace_db
+
+REDIS_URL=redis://localhost:6379/0
+
+
+
+# MiniMax API Configuration
+
+MINIMAX_API_KEY=your_minimax_api_key
+
+MINIMAX_API_URL=https://api.minimax.chat/v1
+
+MINIMAX_MODEL=abab5.5-chat
+
+
+
+# Service URLs
+
+AGENT_16_ADVISOR_URL=http://localhost:8016/internal/recommend
+
+
+
+# Cache Settings
+
+CACHE_TTL_SECONDS=300
+
+```
+
+
+
+### 2️⃣ النماذج (Models)
+
+
+
+```python
+
+# models.py
+
+from pydantic import BaseModel, Field, validator
+
+from typing import Optional, List
+
+from enum import Enum
+
+from datetime import datetime
+
+from decimal import Decimal
+
+import uuid
+
+
+
+class RiskLevel(str, Enum):
+
+    LOW = "LOW"
+
+    MEDIUM = "MEDIUM"
+
+    HIGH = "HIGH"
+
+
+
+class InvestmentStyle(str, Enum):
+
+    CONSERVATIVE = "CONSERVATIVE"
+
+    BALANCED = "BALANCED"
+
+    AGGRESSIVE = "AGGRESSIVE"
+
+
+
+class SortBy(str, Enum):
+
+    RECOMMENDATION_SCORE = "recommendation_score"
+
+    PERFORMANCE = "performance_score"
+
+    PRICE_LOW_HIGH = "price_asc"
+
+    PRICE_HIGH_LOW = "price_desc"
+
+    NEWEST = "newest"
+
+    MOST_INVESTED = "most_invested"
+
+
+
+# ===== Agent Models =====
+
+
+
+class AgentInfo(BaseModel):
+
+    """معلومات الوكيل في السوق"""
+
+    id: int
+
+    agent_name: str
+
+    agent_type: str
+
+    description: Optional[str]
+
+    
+
+    # Token Info
+
+    token_symbol: Optional[str]
+
+    token_price_usdt: Decimal
+
+    tokens_available: int
+
+    
+
+    # Investment Limits
+
+    min_investment_usdt: Decimal
+
+    max_investment_usdt: Optional[Decimal]
+
+    
+
+    # Financial Data
+
+    expected_roi_percentage: Optional[Decimal]
+
+    performance_score: Optional[Decimal]
+
+    risk_level: Optional[RiskLevel]
+
+    
+
+    # Classification
+
+    industry: Optional[str]
+
+    tags: List[str] = []
+
+    
+
+    # Statistics
+
+    total_investments_count: int = 0
+
+    total_raised_usdt: Decimal = Decimal("0.00")
+
+    
+
+    # Status
+
+    is_active: bool = True
+
+    is_featured: bool = False
+
+    
+
+    # Recommendation (added by Agent #16)
+
+    recommendation_score: Optional[int] = None
+
+    recommendation_reason: Optional[str] = None
+
+
+
+class MarketplaceFilters(BaseModel):
+
+    """فلاتر البحث في السوق"""
+
+    search: Optional[str] = None
+
+    industry: Optional[str] = None
+
+    risk_level: Optional[RiskLevel] = None
+
+    min_investment: Optional[Decimal] = None
+
+    max_investment: Optional[Decimal] = None
+
+    min_roi: Optional[Decimal] = None
+
+    tags: Optional[List[str]] = None
+
+    is_featured: Optional[bool] = None
+
+
+
+class MarketplaceRequest(BaseModel):
+
+    """طلب السوق"""
+
+    user_id: Optional[uuid.UUID] = None  # للتوصيات المخصصة
+
+    filters: Optional[MarketplaceFilters] = None
+
+    sort_by: SortBy = SortBy.RECOMMENDATION_SCORE
+
+    page: int = Field(1, ge=1)
+
+    page_size: int = Field(20, ge=1, le=100)
+
+    include_recommendations: bool = True
+
+
+
+class MarketplaceResponse(BaseModel):
+
+    """استجابة السوق"""
+
+    agents: List[AgentInfo]
+
+    total_count: int
+
+    page: int
+
+    page_size: int
+
+    has_more: bool
+
+    personalized: bool = False
+
+
+
+# ===== Recommendation Models =====
+
+
+
+class UserInvestmentProfile(BaseModel):
+
+    """ملف المستثمر"""
+
+    user_id: uuid.UUID
+
+    risk_tolerance: RiskLevel = RiskLevel.MEDIUM
+
+    investment_style: InvestmentStyle = InvestmentStyle.BALANCED
+
+    preferred_industries: List[str] = []
+
+    preferred_agent_types: List[str] = []
+
+    min_investment_amount: Optional[Decimal] = None
+
+    max_investment_amount: Optional[Decimal] = None
+
+    total_investments: int = 0
+
+    avg_investment_size: Optional[Decimal] = None
+
+
+
+class CandidateAgent(BaseModel):
+
+    """وكيل مرشح للتوصية"""
+
+    id: int
+
+    agent_name: str
+
+    agent_type: str
+
+    industry: Optional[str]
+
+    risk_level: Optional[RiskLevel]
+
+    expected_roi_percentage: Optional[Decimal]
+
+    performance_score: Optional[Decimal]
+
+    total_investments_count: int
+
+    token_price_usdt: Decimal
+
+
+
+class RecommendationRequest(BaseModel):
+
+    """طلب التوصيات (داخلي)"""
+
+    user_id: uuid.UUID
+
+    candidate_agents: List[CandidateAgent]
+
+
+
+class RankedAgent(BaseModel):
+
+    """وكيل مع درجة توصية"""
+
+    id: int
+
+    recommendation_score: int = Field(..., ge=0, le=100)
+
+    recommendation_reason: str
+
+
+
+class RecommendationResponse(BaseModel):
+
+    """استجابة التوصيات"""
+
+    ranked_agents: List[RankedAgent]
+
+```
+
+
+
+### 3️⃣ طبقة قاعدة البيانات
+
+
+
+```python
+
+# database.py
+
+from sqlalchemy import create_engine, text
+
+from sqlalchemy.orm import Session
+
+from typing import List, Dict, Any, Optional
+
+import os
+
+from decimal import Decimal
+
+import uuid
+
+
+
+DATABASE_URL = os.getenv("DATABASE_URL")
+
+engine = create_engine(DATABASE_URL, pool_pre_ping=True)
+
+
+
+class MarketplaceDatabase:
+
+    """عمليات قاعدة البيانات للسوق"""
+
+    
+
+    @staticmethod
+
+    def search_agents(
+
+        db: Session,
+
+        filters: Optional[Dict[str, Any]] = None,
+
+        page: int = 1,
+
+        page_size: int = 20
+
+    ) -> tuple[List[Dict[str, Any]], int]:
+
+        """
+
+        البحث والتصفية المتقدمة للوكلاء
+
+        Returns: (agents_list, total_count)
+
+        """
+
+        
+
+        # بناء الشروط
+
+        conditions = ["a.is_active = TRUE"]
+
+        params = {}
+
+        
+
+        if filters:
+
+            # البحث النصي
+
+            if filters.get("search"):
+
+                conditions.append("""
+
+                    (to_tsvector('english', a.agent_name || ' ' || COALESCE(a.description, '')) 
+
+                     @@ plainto_tsquery('english', :search))
+
+                """)
+
+                params["search"] = filters["search"]
+
+            
+
+            # الصناعة
+
+            if filters.get("industry"):
+
+                conditions.append("a.industry = :industry")
+
+                params["industry"] = filters["industry"]
+
+            
+
+            # مستوى المخاطر
+
+            if filters.get("risk_level"):
+
+                conditions.append("a.risk_level = :risk_level")
+
+                params["risk_level"] = filters["risk_level"]
+
+            
+
+            # نطاق الاستثمار
+
+            if filters.get("min_investment"):
+
+                conditions.append("a.min_investment_usdt >= :min_investment")
+
+                params["min_investment"] = float(filters["min_investment"])
+
+            
+
+            if filters.get("max_investment"):
+
+                conditions.append("a.min_investment_usdt <= :max_investment")
+
+                params["max_investment"] = float(filters["max_investment"])
+
+            
+
+            # العائد المتوقع
+
+            if filters.get("min_roi"):
+
+                conditions.append("a.expected_roi_percentage >= :min_roi")
+
+                params["min_roi"] = float(filters["min_roi"])
+
+            
+
+            # الوسوم (Tags)
+
+            if filters.get("tags"):
+
+                conditions.append("a.tags && :tags")
+
+                params["tags"] = filters["tags"]
+
+            
+
+            # المميزة
+
+            if filters.get("is_featured") is not None:
+
+                conditions.append("a.is_featured = :is_featured")
+
+                params["is_featured"] = filters["is_featured"]
+
+        
+
+        where_clause = " AND ".join(conditions)
+
+        
+
+        # الاستعلام الرئيسي
+
+        query = text(f"""
+
+            SELECT 
+
+                a.id,
+
+                a.agent_name,
+
+                a.agent_type,
+
+                a.description,
+
+                a.token_symbol,
+
+                a.token_price_usdt,
+
+                a.tokens_available,
+
+                a.min_investment_usdt,
+
+                a.max_investment_usdt,
+
+                a.expected_roi_percentage,
+
+                a.performance_score,
+
+                a.risk_level,
+
+                a.industry,
+
+                a.tags,
+
+                a.total_investments_count,
+
+                a.total_raised_usdt,
+
+                a.is_active,
+
+                a.is_featured
+
+            FROM Agents a
+
+            WHERE {where_clause}
+
+            ORDER BY a.is_featured DESC, a.performance_score DESC
+
+            LIMIT :limit OFFSET :offset
+
+        """)
+
+        
+
+        # حساب العدد الإجمالي
+
+        count_query = text(f"""
+
+            SELECT COUNT(*) FROM Agents a WHERE {where_clause}
+
+        """)
+
+        
+
+        offset = (page - 1) * page_size
+
+        params["limit"] = page_size
+
+        params["offset"] = offset
+
+        
+
+        # التنفيذ
+
+        results = db.execute(query, params).fetchall()
+
+        total_count = db.execute(count_query, params).scalar()
+
+        
+
+        # تحويل النتائج
+
+        agents = []
+
+        for row in results:
+
+            agents.append({
+
+                "id": row[0],
+
+                "agent_name": row[1],
+
+                "agent_type": row[2],
+
+                "description": row[3],
+
+                "token_symbol": row[4],
+
+                "token_price_usdt": row[5],
+
+                "tokens_available": row[6],
+
+                "min_investment_usdt": row[7],
+
+                "max_investment_usdt": row[8],
+
+                "expected_roi_percentage": row[9],
+
+                "performance_score": row[10],
+
+                "risk_level": row[11],
+
+                "industry": row[12],
+
+                "tags": row[13] or [],
+
+                "total_investments_count": row[14],
+
+                "total_raised_usdt": row[15],
+
+                "is_active": row[16],
+
+                "is_featured": row[17]
+
+            })
+
+        
+
+        return agents, total_count
+
+    
+
+    @staticmethod
+
+    def get_user_profile(db: Session, user_id: uuid.UUID) -> Optional[Dict[str, Any]]:
+
+        """الحصول على ملف المستثمر"""
+
+        query = text("""
+
+            SELECT 
+
+                user_id,
+
+                risk_tolerance,
+
+                investment_style,
+
+                preferred_industries,
+
+                preferred_agent_types,
+
+                min_investment_amount,
+
+                max_investment_amount,
+
+                total_investments,
+
+                avg_investment_size
+
+            FROM User_Investment_Profiles
+
+            WHERE user_id = :user_id
+
+        """)
+
+        
+
+        result = db.execute(query, {"user_id": str(user_id)}).fetchone()
+
+        
+
+        if result:
+
+            return {
+
+                "user_id": result[0],
+
+                "risk_tolerance": result[1],
+
+                "investment_style": result[2],
+
+                "preferred_industries": result[3] or [],
+
+                "preferred_agent_types": result[4] or [],
+
+                "min_investment_amount": result[5],
+
+                "max_investment_amount": result[6],
+
+                "total_investments": result[7],
+
+                "avg_investment_size": result[8]
+
+            }
+
+        return None
+
+    
+
+    @staticmethod
+
+    def get_user_investment_history(
+
+        db: Session,
+
+        user_id: uuid.UUID,
+
+        limit: int = 10
+
+    ) -> List[Dict[str, Any]]:
+
+        """الحصول على تاريخ استثمارات المستخدم"""
+
+        query = text("""
+
+            SELECT 
+
+                i.agent_id,
+
+                a.agent_name,
+
+                a.agent_type,
+
+                a.industry,
+
+                i.amount_usdt,
+
+                i.roi_percentage,
+
+                i.invested_at
+
+            FROM Investments i
+
+            JOIN Agents a ON i.agent_id = a.id
+
+            WHERE i.investor_user_id = :user_id
+
+                AND i.status = 'CONFIRMED'
+
+            ORDER BY i.invested_at DESC
+
+            LIMIT :limit
+
+        """)
+
+        
+
+        results = db.execute(query, {
+
+            "user_id": str(user_id),
+
+            "limit": limit
+
+        }).fetchall()
+
+        
+
+        return [
+
+            {
+
+                "agent_id": r[0],
+
+                "agent_name": r[1],
+
+                "agent_type": r[2],
+
+                "industry": r[3],
+
+                "amount_usdt": r[4],
+
+                "roi_percentage": r[5],
+
+                "invested_at": r[6]
+
+            }
+
+            for r in results
+
+        ]
+
+```
+
+
+
+### 4️⃣ الوكيل #14: مدير السوق
+
+
+
+```python
+
+# agent_14_marketplace.py
+
+from typing import List, Dict, Any, Optional
+
+from sqlalchemy.orm import Session
+
+import httpx
+
+import os
+
+import logging
+
+from models import *
+
+from database import MarketplaceDatabase
+
+import json
+
+
+
+logging.basicConfig(level=logging.INFO)
+
+logger = logging.getLogger(__name__)
+
+
+
+class MarketplaceManager:
+
+    """
+
+    الوكيل #14: مدير السوق
+
+    منطق برمجي صارم بدون LLM
+
+    """
+
+    
+
+    def __init__(self):
+
+        self.db_ops = MarketplaceDatabase()
+
+        self.advisor_url = os.getenv("AGENT_16_ADVISOR_URL")
+
+    
+
+    async def get_marketplace_agents(
+
+        self,
+
+        db: Session,
+
+        request: MarketplaceRequest
+
+    ) -> MarketplaceResponse:
+
+        """
+
+        الوظيفة الرئيسية: جلب وترتيب الوكلاء في السوق
+
+        
+
+        التدفق:
+
+        1. البحث والتصفية من قاعدة البيانات
+
+        2. استدعاء الوكيل #16 للتوصيات (إذا طُلب)
+
+        3. دمج النتائج وإرجاعها
+
+        """
+
+        
+
+        logger.info("🔍 Step 1: Searching and filtering agents")
+
+        
+
+        # تحويل الفلاتر إلى dict
+
+        filters_dict = None
+
+        if request.filters:
+
+            filters_dict = request.filters.model_dump(exclude_none=True)
+
+        
+
+        # البحث في قاعدة البيانات
+
+        agents_data, total_count = self.db_ops.search_agents(
+
+            db=db,
+
+            filters=filters_dict,
+
+            page=request.page,
+
+            page_size=request.page_size
+
+        )
+
+        
+
+        logger.info(f"   Found {len(agents_data)} agents")
+
+        
+
+        # تحويل إلى نماذج Pydantic
+
+        agents = [AgentInfo(**data) for data in agents_data]
+
+        
+
+        # استدعاء التوصيات إذا طُلب ذلك وكان هناك user_id
+
+        personalized = False
+
+        if request.include_recommendations and request.user_id:
+
+            logger.info("🧠 Step 2: Getting personalized recommendations")
+
+            try:
+
+                recommendations = await self.get_personalized_recommendations(
+
+                    db=db,
+
+                    user_id=request.user_id,
+
+                    agents=agents
+
+                )
+
+                
+
+                # دمج درجات التوصيات
+
+                agents = self._merge_recommendations(agents, recommendations)
+
+                personalized = True
+
+                
+
+                # إعادة الترتيب حسب درجة التوصية
+
+                if request.sort_by == SortBy.RECOMMENDATION_SCORE:
+
+                    agents.sort(
+
+                        key=lambda x: x.recommendation_score or 0,
+
+                        reverse=True
+
+                    )
+
+                
+
+            except Exception as e:
+
+                logger.warning(f"   Failed to get recommendations: {e}")
+
+                # الاستمرار بدون توصيات
+
+        
+
+        # الترتيب النهائي
+
+        agents = self._apply_sorting(agents, request.sort_by)
+
+        
+
+        # بناء الاستجابة
+
+        has_more = (request.page * request.page_size) < total_count
+
+        
+
+        return MarketplaceResponse(
+
+            agents=agents,
+
+            total_count=total_count,
+
+            page=request.page,
+
+            page_size=request.page_size,
+
+            has_more=has_more,
+
+            personalized=personalized
+
+        )
+
+    
+
+    async def get_personalized_recommendations(
+
+        self,
+
+        db: Session,
+
+        user_id: uuid.UUID,
+
+        agents: List[AgentInfo]
+
+    ) -> List[RankedAgent]:
+
+        """
+
+        الأداة: استدعاء الوكيل #16 للحصول على التوصيات المخصصة
+
+        """
+
+        
+
+        # تحويل الوكلاء إلى CandidateAgents
+
+        candidate_agents = [
+
+            CandidateAgent(
+
+                id=agent.id,
+
+                agent_name=agent.agent_name,
+
+                agent_type=agent.agent_type,
+
+                industry=agent.industry,
+
+                risk_level=agent.risk_level,
+
+                expected_roi_percentage=agent.expected_roi_percentage,
+
+                performance_score=agent.performance_score,
+
+                total_investments_count=agent.total_investments_count,
+
+                token_price_usdt=agent.token_price_usdt
+
+            )
+
+            for agent in agents
+
+        ]
+
+        
+
+        # استدعاء الوكيل #16
+
+        async with httpx.AsyncClient(timeout=30.0) as client:
+
+            response = await client.post(
+
+                self.advisor_url,
+
+                json={
+
+                    "user_id": str(user_id),
+
+                    "candidate_agents": [
+
+                        agent.model_dump() for agent in candidate_agents
+
+                    ]
+
+                }
+
+            )
+
+            response.raise_for_status()
+
+            data = response.json()
+
+        
+
+        # تحويل الاستجابة
+
+        return [RankedAgent(**item) for item in data["ranked_agents"]]
+
+    
+
+    def _merge_recommendations(
+
+        self,
+
+        agents: List[AgentInfo],
+
+        recommendations: List[RankedAgent]
+
+    ) -> List[AgentInfo]:
+
+        """دمج درجات التوصيات مع بيانات الوكلاء"""
+
+        
+
+        # إنشاء خريطة للتوصيات
+
+        rec_map = {rec.id: rec for rec in recommendations}
+
+        
+
+        # دمج البيانات
+
+        for agent in agents:
+
+            if agent.id in rec_map:
+
+                rec = rec_map[agent.id]
+
+                agent.recommendation_score = rec.recommendation_score
+
+                agent.recommendation_reason = rec.recommendation_reason
+
+        
+
+        return agents
+
+    
+
+    def _apply_sorting(
+
+        self,
+
+        agents: List[AgentInfo],
+
+        sort_by: SortBy
+
+    ) -> List[AgentInfo]:
+
+        """تطبيق الترتيب المطلوب"""
+
+        
+
+        if sort_by == SortBy.RECOMMENDATION_SCORE:
+
+            # تم الترتيب مسبقاً
+
+            pass
+
+        elif sort_by == SortBy.PERFORMANCE:
+
+            agents.sort(
+
+                key=lambda x: x.performance_score or 0,
+
+                reverse=True
+
+            )
+
+        elif sort_by == SortBy.PRICE_LOW_HIGH:
+
+            agents.sort(key=lambda x: x.token_price_usdt)
+
+        elif sort_by == SortBy.PRICE_HIGH_LOW:
+
+            agents.sort(key=lambda x: x.token_price_usdt, reverse=True)
+
+        elif sort_by == SortBy.NEWEST:
+
+            # يتطلب إضافة created_at في الاستعلام
+
+            pass
+
+        elif sort_by == SortBy.MOST_INVESTED:
+
+            agents.sort(
+
+                key=lambda x: x.total_raised_usdt,
+
+                reverse=True
+
+            )
+
+        
+
+        return agents
+
+```
+
+
+
+### 5️⃣ الوكيل #16: مستشار الاستثمار (MiniMax LLM)
+
+
+
+```python
+
+# agent_16_advisor.py
+
+from typing import List, Dict, Any
+
+from sqlalchemy.orm import Session
+
+import httpx
+
+import os
+
+import json
+
+import logging
+
+from models import *
+
+from database import MarketplaceDatabase
+
+
+
+logging.basicConfig(level=logging.INFO)
+
+logger = logging.getLogger(__name__)
+
+
+
+class InvestmentAdvisor:
+
+    """
+
+    الوكيل #16: مستشار الاستثمار
+
+    يستخدم MiniMax LLM للتوصيات الذكية
+
+    """
+
+    
+
+    SYSTEM_PROMPT = """أنت مستشار استثمار ذكي متخصص في تقييم وترتيب فرص الاستثمار في الوكلاء الذكيين للشركات الناشئة.
+
+
+
+مهمتك:
+
+1. تحليل ملف المستثمر (تاريخه، تفضيلاته، مستوى المخاطرة)
+
+2. مقارنة كل وكيل مع ملف المستثمر
+
+3. إعطاء درجة توصية من 0 إلى 100 لكل وكيل
+
+4. تقديم سبب واضح للتوصية
+
+
+
+معايير التقييم:
+
+- **التوافق مع المخاطر**: هل مستوى مخاطر الوكيل يتناسب مع قبول المستثمر للمخاطر؟
+
+- **التوافق مع الصناعة**: هل الوكيل في صناعة يفضلها المستثمر؟
+
+- **الأداء المالي**: الـ ROI المتوقع ودرجة الأداء
+
+- **التنويع**: هل سيضيف هذا الاستثمار تنويعاً لمحفظة المستثمر؟
+
+- **السعر**: هل السعر يتناسب مع ميزانية المستثمر؟
+
+
+
+يجب أن تكون توصياتك:
+
+- موضوعية ومبنية على البيانات
+
+- واضحة ومفسرة
+
+- متوازنة (لا تبالغ في التفاؤل أو التشاؤم)
+
+"""
+
+
+
+    def __init__(self):
+
+        self.minimax_api_key = os.getenv("MINIMAX_API_KEY")
+
+        self.minimax_api_url = os.getenv("MINIMAX_API_URL")
+
+        self.minimax_model = os.getenv("MINIMAX_MODEL", "abab5.5-chat")
+
+        self.db_ops = MarketplaceDatabase()
+
+    
+
+    async def generate_recommendations(
+
+        self,
+
+        db: Session,
+
+        request: RecommendationRequest
+
+    ) -> RecommendationResponse:
+
+        """
+
+        توليد التوصيات المخصصة باستخدام MiniMax LLM
+
+        """
+
+        
+
+        logger.info(f"🧠 Generating recommendations for user {request.user_id}")
+
+        
+
+        # 1. الحصول على ملف المستثمر
+
+        user_profile = self.db_ops.get_user_profile(db, request.user_id)
+
+        if not user_profile:
+
+            # إنشاء ملف افتراضي
+
+            user_profile = {
+
+                "risk_tolerance": "MEDIUM",
+
+                "investment_style": "BALANCED",
+
+                "preferred_industries": [],
+
+                "total_investments": 0
+
+            }
+
+        
+
+        # 2. الحصول على تاريخ الاستثمارات
+
+        investment_history = self.db_ops.get_user_investment_history(
+
+            db, request.user_id
+
+        )
+
+        
+
+        # 3. بناء السياق للـ LLM
+
+        context = self._build_context(
+
+            user_profile,
+
+            investment_history,
+
+            request.candidate_agents
+
+        )
+
+        
+
+        # 4. استدعاء MiniMax LLM
+
+        llm_response = await self._call_minimax_llm(context)
+
+        
+
+        # 5. استخراج النتائج
+
+        ranked_agents = self._parse_llm_response(llm_response)
+
+        
+
+        logger.info(f"   ✅ Generated {len(ranked_agents)} recommendations")
+
+        
+
+        return RecommendationResponse(ranked_agents=ranked_agents)
+
+    
+
+    def _build_context(
+
+        self,
+
+        user_profile: Dict[str, Any],
+
+        investment_history: List[Dict[str, Any]],
+
+        candidate_agents: List[CandidateAgent]
+
+    ) -> str:
+
+        """بناء السياق الكامل للـ LLM"""
+
+        
+
+        # ملف المستثمر
+
+        profile_text = f"""
+
+## ملف المستثمر:
+
+- مستوى قبول المخاطر: {user_profile.get('risk_tolerance', 'MEDIUM')}
+
+- أسلوب الاستثمار: {user_profile.get('investment_style', 'BALANCED')}
+
+- الصناعات المفضلة: {', '.join(user_profile.get('preferred_industries', [])) or 'لا توجد تفضيلات'}
+
+- عدد الاستثمارات السابقة: {user_profile.get('total_investments', 0)}
+
+- متوسط حجم الاستثمار: ${user_profile.get('avg_investment_size', 0)}
+
+"""
+
+        
+
+        # التاريخ الاستثماري
+
+        if investment_history:
+
+            history_text = "\n## التاريخ الاستثماري:\n"
+
+            for inv in investment_history[:5]:  # آخر 5 استثمارات
+
+                history_text += f"""
+
+- استثمر ${inv['amount_usdt']} في {inv['agent_name']} ({inv['industry']})
+
+  العائد: {inv['roi_percentage']}%
+
+"""
+
+        else:
+
+            history_text = "\n## التاريخ الاستثماري: لا توجد استثمارات سابقة (مستثمر جديد)\n"
+
+        
+
+        # الوكلاء المرشحون
+
+        agents_text = "\n## الوكلاء المتاحون للتقييم:\n"
+
+        for i, agent in enumerate(candidate_agents, 1):
+
+            agents_text += f"""
+
+{i}. **{agent.agent_name}** (ID: {agent.id})
+
+   - النوع: {agent.agent_type}
+
+   - الصناعة: {agent.industry or 'غير محدد'}
+
+   - مستوى المخاطر: {agent.risk_level or 'غير محدد'}
+
+   - العائد المتوقع: {agent.expected_roi_percentage or 0}%
+
+   - درجة الأداء: {agent.performance_score or 0}/100
+
+   - السعر: ${agent.token_price_usdt}
+
+   - عدد المستثمرين: {agent.total_investments_count}
+
+"""
+
+        
+
+        # التعليمات
+
+        instructions = """
+
+## المطلوب:
+
+قم بتقييم كل وكيل وإعطائه:
+
+1. **درجة توصية** (0-100): كلما كانت أعلى، كان الوكيل أكثر ملاءمة للمستثمر
+
+2. **سبب التوصية**: جملة واحدة توضح لماذا هذه الدرجة
+
+
+
+أرجع النتيجة بصيغة JSON فقط بهذا الشكل:
+
+```json
+
+{
+
+  "recommendations": [
+
+    {
+
+      "id": 107,
+
+      "recommendation_score": 95,
+
+      "recommendation_reason": "توافق عالي مع تفضيلاتك في مجال التكنولوجيا المالية وعائد متوقع ممتاز"
+
+    },
+
+    ...
+
+  ]
+
+}
+
+```
+
+"""
+
+        
+
+        return profile_text + history_text + agents_text + instructions
+
+    
+
+    async def _call_minimax_llm(self, context: str) -> str:
+
+        """استدعاء MiniMax LLM API"""
+
+        
+
+        # تكوين الطلب
+
+        payload = {
+
+            "model": self.minimax_model,
+
+            "messages": [
+
+                {"role": "system", "content": self.SYSTEM_PROMPT},
+
+                {"role": "user", "content": context}
+
+            ],
+
+            "temperature": 0.3,  # منخفضة للحصول على نتائج متسقة
+
+            "top_p": 0.9,
+
+            "response_format": {"type": "json_object"}
+
+        }
+
+        
+
+        headers = {
+
+            "Authorization": f"Bearer {self.minimax_api_key}",
+
+            "Content-Type": "application/json"
+
+        }
+
+        
+
+        try:
+
+            async with httpx.AsyncClient(timeout=60.0) as client:
+
+                response = await client.post(
+
+                    f"{self.minimax_api_url}/chat/completions",
+
+                    json=payload,
+
+                    headers=headers
+
+                )
+
+                response.raise_for_status()
+
+                data = response.json()
+
+            
+
+            # استخراج المحتوى
+
+            content = data["choices"][0]["message"]["content"]
+
+            return content
+
+            
+
+        except Exception as e:
+
+            logger.error(f"MiniMax API Error: {e}")
+
+            # في حالة الفشل، استخدام خوارزمية بسيطة
+
+            return self._fallback_scoring(context)
+
+    
+
+    def _parse_llm_response(self, llm_response: str) -> List[RankedAgent]:
+
+        """استخراج النتائج من استجابة LLM"""
+
+        
+
+        try:
+
+            data = json.loads(llm_response)
+
+            recommendations = data.get("recommendations", [])
+
+            
+
+            return [
+
+                RankedAgent(
+
+                    id=rec["id"],
+
+                    recommendation_score=min(100, max(0, rec["recommendation_score"])),
+
+                    recommendation_reason=rec["recommendation_reason"]
+
+                )
+
+                for rec in recommendations
+
+            ]
+
+        except Exception as e:
+
+            logger.error(f"Failed to parse LLM response: {e}")
+
+            return []
+
+    
+
+    def _fallback_scoring(self, context: str) -> str:
+
+        """
+
+        خوارزمية احتياطية بسيطة في حالة فشل LLM
+
+        تعتمد على قواعد محددة
+
+        """
+
+        # في الإنتاج، يمكن تطبيق خوارزمية تسجيل بسيطة
+
+        return json.dumps({"recommendations": []})
+
+```
+
+
+
+### 6️⃣ واجهات API الرئيسية
+
+
+
+```python
+
+# main.py
+
+from fastapi import FastAPI, HTTPException, Depends, Query
+
+from fastapi.middleware.cors import CORSMiddleware
+
+from sqlalchemy.orm import Session
+
+from database import engine
+
+from sqlalchemy.orm import sessionmaker
+
+from models import *
+
+from agent_14_marketplace import MarketplaceManager
+
+from agent_16_advisor import InvestmentAdvisor
+
+import logging
+
+import uuid
+
+
+
+logging.basicConfig(level=logging.INFO)
+
+logger = logging.getLogger(__name__)
+
+
+
+# تطبيق FastAPI الرئيسي
+
+app = FastAPI(
+
+    title="Discovery Loop API",
+
+    description="سوق ذكي للوكلاء مع توصيات مخصصة",
+
+    version="1.0.0"
+
+)
+
+
+
+app.add_middleware(
+
+    CORSMiddleware,
+
+    allow_origins=["*"],
+
+    allow_credentials=True,
+
+    allow_methods=["*"],
+
+    allow_headers=["*"],
+
+)
+
+
+
+# Database
+
+SessionLocal = sessionmaker(bind=engine)
+
+
+
+def get_db():
+
+    db = SessionLocal()
+
+    try:
+
+        yield db
+
+    finally:
+
+        db.close()
+
+
+
+# الوكلاء
+
+marketplace_manager = MarketplaceManager()
+
+investment_advisor = InvestmentAdvisor()
+
+
+
+# ========== Agent #14 Endpoints ==========
+
+
+
+@app.get(
+
+    "/api/marketplace/agents",
+
+    response_model=MarketplaceResponse,
+
+    summary="جلب وكلاء السوق",
+
+    description="البحث والتصفية والحصول على توصيات مخصصة للوكلاء"
+
+)
+
+async def get_marketplace_agents(
+
+    user_id: Optional[uuid.UUID] = Query(None, description="معرف المستثمر للتوصيات المخصصة"),
+
+    search: Optional[str] = Query(None, description="البحث النصي"),
+
+    industry: Optional[str] = Query(None, description="تصفية حسب الصناعة"),
+
+    risk_level: Optional[RiskLevel] = Query(None, description="تصفية حسب مستوى المخاطر"),
+
+    min_investment: Optional[Decimal] = Query(None, description="الحد الأدنى للاستثمار"),
+
+    max_investment: Optional[Decimal] = Query(None, description="الحد الأقصى للاستثمار"),
+
+    min_roi: Optional[Decimal] = Query(None, description="الحد الأدنى للعائد المتوقع"),
+
+    is_featured: Optional[bool] = Query(None, description="الوكلاء المميزة فقط"),
+
+    sort_by: SortBy = Query(SortBy.RECOMMENDATION_SCORE, description="الترتيب"),
+
+    page: int = Query(1, ge=1, description="رقم الصفحة"),
+
+    page_size: int = Query(20, ge=1, le=100, description="حجم الصفحة"),
+
+    include_recommendations: bool = Query(True, description="تضمين التوصيات المخصصة"),
+
+    db: Session = Depends(get_db)
+
+):
+
+    """
+
+    ## نقطة النهاية الرئيسية للسوق
+
+    
+
+    **الميزات:**
+
+    - البحث النصي الكامل
+
+    - تصفية متعددة المعايير
+
+    - توصيات مخصصة بالذكاء الاصطناعي
+
+    - ترتيب مرن
+
+    - Pagination
+
+    
+
+    **مثال:**
+
+    ```
+
+    GET /api/marketplace/agents?user_id=123...&search=crypto&min_investment=500&sort_by=recommendation_score
+
+    ```
+
+    """
+
+    
+
+    # بناء الفلاتر
+
+    filters = MarketplaceFilters(
+
+        search=search,
+
+        industry=industry,
+
+        risk_level=risk_level,
+
+        min_investment=min_investment,
+
+        max_investment=max_investment,
+
+        min_roi=min_roi,
+
+        is_featured=is_featured
+
+    )
+
+    
+
+    # بناء الطلب
+
+    request = MarketplaceRequest(
+
+        user_id=user_id,
+
+        filters=filters,
+
+        sort_by=sort_by,
+
+        page=page,
+
+        page_size=page_size,
+
+        include_recommendations=include_recommendations
+
+    )
+
+    
+
+    try:
+
+        result = await marketplace_manager.get_marketplace_agents(db, request)
+
+        return result
+
+    except Exception as e:
+
+        logger.error(f"Marketplace error: {e}")
+
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+
+
+
+@app.get("/api/marketplace/agents/{agent_id}")
+
+async def get_agent_details(
+
+    agent_id: int,
+
+    user_id: Optional[uuid.UUID] = Query(None),
+
+    db: Session = Depends(get_db)
+
+):
+
+    """الحصول على تفاصيل وكيل معين"""
+
+    from sqlalchemy import text
+
+    
+
+    query = text("""
+
+        SELECT 
+
+            id, agent_name, agent_type, description,
+
+            token_symbol, token_price_usdt, tokens_available,
+
+            min_investment_usdt, max_investment_usdt,
+
+            expected_roi_percentage, performance_score, risk_level,
+
+            industry, tags, total_investments_count, total_raised_usdt,
+
+            is_active, is_featured
+
+        FROM Agents
+
+        WHERE id = :agent_id
+
+    """)
+
+    
+
+    result = db.execute(query, {"agent_id": agent_id}).fetchone()
+
+    
+
+    if not result:
+
+        raise HTTPException(status_code=404, detail="الوكيل غير موجود")
+
+    
+
+    agent_data = {
+
+        "id": result[0],
+
+        "agent_name": result[1],
+
+        "agent_type": result[2],
+
+        "description": result[3],
+
+        "token_symbol": result[4],
+
+        "token_price_usdt": result[5],
+
+        "tokens_available": result[6],
+
+        "min_investment_usdt": result[7],
+
+        "max_investment_usdt": result[8],
+
+        "expected_roi_percentage": result[9],
+
+        "performance_score": result[10],
+
+        "risk_level": result[11],
+
+        "industry": result[12],
+
+        "tags": result[13] or [],
+
+        "total_investments_count": result[14],
+
+        "total_raised_usdt": result[15],
+
+        "is_active": result[16],
+
+        "is_featured": result[17]
+
+    }
+
+    
+
+    return AgentInfo(**agent_data)
+
+
+
+
+
+# ========== Agent #16 Endpoints (Internal) ==========
+
+
+
+@app.post(
+
+    "/internal/recommend",
+
+    response_model=RecommendationResponse,
+
+    summary="توليد التوصيات (داخلي)",
+
+    description="يستدعيه الوكيل #14 فقط"
+
+)
+
+async def generate_recommendations(
+
+    request: RecommendationRequest,
+
+    db: Session = Depends(get_db)
+
+):
+
+    """
+
+    ## نقطة نهاية داخلية للتوصيات
+
+    
+
+    يستدعيها الوكيل #14 فقط
+
+    تستخدم MiniMax LLM لتوليد توصيات ذكية
+
+    """
+
+    
+
+    try:
+
+        result = await investment_advisor.generate_recommendations(db, request)
+
+        return result
+
+    except Exception as e:
+
+        logger.error(f"Recommendation error: {e}")
+
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+
+
+
+# ========== Health & Utility Endpoints ==========
+
+
+
+@app.get("/health")
+
+async def health_check():
+
+    return {
+
+        "status": "healthy",
+
+        "services": {
+
+            "marketplace_manager": "Agent #14",
+
+            "investment_advisor": "Agent #16"
+
+        }
+
+    }
+
+
+
+
+
+@app.get("/api/marketplace/stats")
+
+async def get_marketplace_stats(db: Session = Depends(get_db)):
+
+    """إحصائيات السوق"""
+
+    from sqlalchemy import text
+
+    
+
+    query = text("""
+
+        SELECT 
+
+            COUNT(*) as total_agents,
+
+            SUM(total_raised_usdt) as total_raised,
+
+            SUM(total_investments_count) as total_investments,
+
+            COUNT(DISTINCT industry) as industries_count
+
+        FROM Agents
+
+        WHERE is_active = TRUE
+
+    """)
+
+    
+
+    result = db.execute(query).fetchone()
+
+    
+
+    return {
+
+        "total_agents": result[0],
+
+        "total_raised_usdt": float(result[1] or 0),
+
+        "total_investments": result[2],
+
+        "industries_count": result[3]
+
+    }
+
+
+
+
+
+if __name__ == "__main__":
+
+    import uvicorn
+
+    uvicorn.run(app, host="0.0.0.0", port=8014)
+
+```
+
+
+
+---
+
+
+
+## 📝 أمثلة على الاستخدام
+
+
+
+### مثال 1: البحث البسيط
+
+
+
+```bash
+
+curl "http://localhost:8014/api/marketplace/agents?search=blockchain&page=1&page_size=10"
+
+```
+
+
+
+```json
+
+{
+
+  "agents": [
+
+    {
+
+      "id": 107,
+
+      "agent_name": "Blockchain Validator",
+
+      "agent_type": "VALIDATOR",
+
+      "description": "وكيل متخصص في التحقق من صحة مشاريع البلوكشين",
+
+      "token_price_usdt": 10.50,
+
+      "tokens_available": 5000,
+
+      "min_investment_usdt": 100.00,
+
+      "expected_roi_percentage": 25.5,
+
+      "performance_score": 87.0,
+
+      "risk_level": "MEDIUM",
+
+      "industry": "BLOCKCHAIN",
+
+      "tags": ["blockchain", "crypto", "validation"],
+
+      "total_investments_count": 234,
+
+      "total_raised_usdt": 125000.00,
+
+      "is_featured": true
+
+    }
+
+  ],
+
+  "total_count": 15,
+
+  "page": 1,
+
+  "page_size": 10,
+
+  "has_more": true,
+
+  "personalized": false
+
+}
+
+```
+
+
+
+### مثال 2: توصيات مخصصة
+
+
+
+```bash
+
+curl "http://localhost:8014/api/marketplace/agents?user_id=123e4567-e89b-12d3-a456-426614174000&sort_by=recommendation_score&include_recommendations=true"
+
+```
+
+
+
+```json
+
+{
+
+  "agents": [
+
+    {
+
+      "id": 107,
+
+      "agent_name": "Blockchain Validator",
+
+      "recommendation_score": 95,
+
+      "recommendation_reason": "توافق عالي مع تفضيلاتك في مجال البلوكشين وعائد متوقع ممتاز يناسب أسلوبك الاستثماري المتوازن",
+
+      ...
+
+    },
+
+    {
+
+      "id": 89,
+
+      "agent_name": "AI Content Generator",
+
+      "recommendation_score": 82,
+
+      "recommendation_reason": "أداء قوي في مجال الذكاء الاصطناعي مع مخاطر متوسطة تتناسب مع ملفك",
+
+      ...
+
+    }
+
+  ],
+
+  "personalized": true
+
+}
+
+```
+
+
+
+### مثال 3: تصفية متعددة
+
+
+
+```bash
+
+curl "http://localhost:8014/api/marketplace/agents?industry=FINTECH&risk_level=LOW&min_investment=500&max_investment=5000&min_roi=15"
+
+```
+
+
+
+---
+
+
+
+## 🚀 التشغيل
+
+
+
+```bash
+
+# تثبيت
+
+pip install -r requirements.txt
+
+
+
+# إعداد قاعدة البيانات
+
+psql -U postgres -f schema.sql
+
+
+
+# تشغيل الخادم
+
+python main.py
+
+
+
+# الوصول للتوثيق التفاعلي
+
+open http://localhost:8014/docs
+
+```
+
+
+
+---
+
+
+
+## 🎨 تكامل الواجهة الأمامية (Frontend Integration)
+
+
+
+```javascript
+
+// مثال React/Next.js
+
+async function fetchMarketplaceAgents(userId, filters) {
+
+  const params = new URLSearchParams({
+
+    user_id: userId,
+
+    ...filters,
+
+    sort_by: 'recommendation_score',
+
+    include_recommendations: true
+
+  });
+
+  
+
+  const response = await fetch(
+
+    `http://localhost:8014/api/marketplace/agents?${params}`
+
+  );
+
+  
+
+  const data = await response.json();
+
+  
+
+  return data;
+
+}
+
+
+
+// عرض التوصيات المخصصة
+
+function RecommendedAgents({ userId }) {
+
+  const [agents, setAgents] = useState([]);
+
+  
+
+  useEffect(() => {
+
+    fetchMarketplaceAgents(userId, {})
+
+      .then(data => setAgents(data.agents));
+
+  }, [userId]);
+
+  
+
+  return (
+
+    <div className="marketplace">
+
+      {agents.map(agent => (
+
+        <AgentCard 
+
+          key={agent.id}
+
+          agent={agent}
+
+          showRecommendationScore={true}
+
+        />
+
+      ))}
+
+    </div>
+
+  );
+
+}
+
+```
+
+
+
+هل تريد إضافة ميزات إضافية مثل التصفية المتقدمة أو الإشعارات الفورية؟

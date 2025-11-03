@@ -1,0 +1,211 @@
+version: '3.8'
+
+services:
+  # Database
+  postgres:
+    image: postgres:15
+    container_name: stockon_postgres
+    environment:
+      POSTGRES_DB: stockon
+      POSTGRES_USER: stockon
+      POSTGRES_PASSWORD: stockon_dev
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./backend/schemas/migrations:/docker-entrypoint-initdb.d
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U stockon"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - stockon_network
+
+  # Redis for caching
+  redis:
+    image: redis:7-alpine
+    container_name: stockon_redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    networks:
+      - stockon_network
+
+  # Main Backend API
+  backend-api:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: stockon_backend_api
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./backend:/app
+      - backend_logs:/app/logs
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    environment:
+      - DATABASE_URL=postgresql://stockon:stockon_dev@postgres:5432/stockon
+      - REDIS_URL=redis://redis:6379
+      - ENVIRONMENT=development
+      - JWT_SECRET=${JWT_SECRET:-dev_jwt_secret}
+      - SUPABASE_URL=${SUPABASE_URL:-http://localhost:54321}
+      - SUPABASE_ANON_KEY=${SUPABASE_ANON_KEY:-local_anon_key}
+    stdin_open: true
+    tty: true
+    networks:
+      - stockon_network
+    restart: unless-stopped
+
+  # Main Frontend App
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile.dev
+    container_name: stockon_frontend
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    depends_on:
+      - backend-api
+    environment:
+      - REACT_APP_API_URL=http://localhost:8000
+      - REACT_APP_SUPABASE_URL=http://localhost:54321
+      - REACT_APP_SUPABASE_ANON_KEY=local_anon_key
+      - REACT_APP_ENVIRONMENT=development
+    stdin_open: true
+    tty: true
+    networks:
+      - stockon_network
+    restart: unless-stopped
+
+  # Supabase Local Stack
+  supabase_db:
+    image: supabase/postgres:15.1.0.117
+    container_name: stockon_supabase_db
+    environment:
+      POSTGRES_DB: postgres
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "54322:5432"
+    volumes:
+      - supabase_data:/var/lib/postgresql/data
+    networks:
+      - stockon_network
+
+  supabase_kong:
+    image: kong:2.8-alpine
+    container_name: stockon_supabase_kong
+    environment:
+      KONG_DATABASE: "off"
+      KONG_DECLARATIVE_CONFIG: /kong/kong.yml
+      KONG_DNS_ORDER: LAST,A,CNAME
+      KONG_PLUGINS: request-size-limiting,acl,cors,key-auth,rate-limiting,http-log
+    ports:
+      - "8001:8001"
+    volumes:
+      - ./infrastructure/supabase/kong.yml:/kong/kong.yml
+    depends_on:
+      - supabase_db
+    networks:
+      - stockon_network
+
+  # Elasticsearch for search and analytics
+  elasticsearch:
+    image: elasticsearch:8.8.0
+    container_name: stockon_elasticsearch
+    environment:
+      - discovery.type=single-node
+      - xpack.security.enabled=false
+      - ES_JAVA_OPTS=-Xms512m -Xmx512m
+    ports:
+      - "9200:9200"
+    volumes:
+      - elasticsearch_data:/usr/share/elasticsearch/data
+    networks:
+      - stockon_network
+
+  # Kibana for log visualization
+  kibana:
+    image: kibana:8.8.0
+    container_name: stockon_kibana
+    ports:
+      - "5601:5601"
+    depends_on:
+      - elasticsearch
+    environment:
+      - ELASTICSEARCH_HOSTS=http://elasticsearch:9200
+    networks:
+      - stockon_network
+
+  # Monitoring - Prometheus
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: stockon_prometheus
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./infrastructure/monitoring/prometheus.yml:/etc/prometheus/prometheus.yml
+      - prometheus_data:/prometheus
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+      - '--storage.tsdb.path=/prometheus'
+      - '--web.console.libraries=/etc/prometheus/console_libraries'
+      - '--web.console.templates=/etc/prometheus/consoles'
+    networks:
+      - stockon_network
+
+  # Monitoring - Grafana
+  grafana:
+    image: grafana/grafana:latest
+    container_name: stockon_grafana
+    ports:
+      - "3001:3000"
+    volumes:
+      - grafana_data:/var/lib/grafana
+      - ./infrastructure/monitoring/grafana/dashboards:/etc/grafana/provisioning/dashboards
+      - ./infrastructure/monitoring/grafana/datasources:/etc/grafana/provisioning/datasources
+    environment:
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+      - GF_USERS_ALLOW_SIGN_UP=false
+    networks:
+      - stockon_network
+
+  # Nginx Load Balancer (for production)
+  nginx:
+    image: nginx:alpine
+    container_name: stockon_nginx
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./infrastructure/nginx/nginx.conf:/etc/nginx/nginx.conf
+      - ./infrastructure/nginx/conf.d:/etc/nginx/conf.d
+    depends_on:
+      - backend-api
+      - frontend
+    networks:
+      - stockon_network
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+  redis_data:
+  supabase_data:
+  elasticsearch_data:
+  prometheus_data:
+  grafana_data:
+  backend_logs:
+
+networks:
+  default:
+    name: stockon_network
+    driver: bridge

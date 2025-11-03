@@ -1,0 +1,225 @@
+global:
+  smtp_smarthost: '${SMTP_SERVER}:587'
+  smtp_from: '${ALERT_FROM_EMAIL}'
+  smtp_auth_username: '${SMTP_USERNAME}'
+  smtp_auth_password: '${SMTP_PASSWORD}'
+  slack_api_url: '${SLACK_WEBHOOK_URL}'
+  pagerduty_url: 'https://events.pagerduty.com/v2/enqueue'
+
+# Templates for alert notifications
+templates:
+  - '/etc/alertmanager/templates/*.tmpl'
+
+# Route tree for alert routing
+route:
+  group_by: ['alertname', 'cluster', 'service']
+  group_wait: 30s
+  group_interval: 5m
+  repeat_interval: 12h
+  receiver: 'default'
+  routes:
+    # Critical alerts - immediate escalation
+    - match:
+        severity: critical
+      receiver: 'critical-alerts'
+      group_wait: 10s
+      repeat_interval: 1h
+      
+    # Database alerts
+    - match_re:
+        team: database
+      receiver: 'database-team'
+      group_wait: 30s
+      
+    # Infrastructure alerts
+    - match_re:
+        team: infrastructure
+      receiver: 'infrastructure-team'
+      group_wait: 1m
+      
+    # Monitoring alerts
+    - match_re:
+        team: monitoring
+      receiver: 'monitoring-team'
+      group_wait: 2m
+      
+    # Service availability
+    - match_re:
+        service_type: agent_service
+      receiver: 'sre-team'
+      group_wait: 30s
+      
+    # Security alerts
+    - match_re:
+        severity: security
+      receiver: 'security-team'
+      group_wait: 10s
+      repeat_interval: 30m
+
+# Inhibition rules
+inhibit_rules:
+  # Inhibit warning alerts if critical alert for same service is firing
+  - source_match:
+      severity: 'critical'
+    target_match:
+      severity: 'warning'
+    equal: ['alertname', 'service_name', 'instance']
+    
+  # Inhibit multiple similar alerts
+  - source_match:
+      service: 'agent-core'
+    target_match:
+      service: 'agent-core'
+    equal: ['alertname', 'instance']
+
+# Receivers configuration
+receivers:
+  - name: 'default'
+    email_configs:
+      - to: '${ALERT_DEFAULT_EMAIL}'
+        subject: '[Monitoring] {{ .GroupLabels.alertname }}'
+        body: |
+          {{ range .Alerts }}
+          Alert: {{ .Annotations.summary }}
+          Description: {{ .Annotations.description }}
+          Labels: {{ range .Labels.SortedPairs }}{{ .Name }}: {{ .Value }}{{ end }}
+          {{ end }}
+
+  - name: 'critical-alerts'
+    pagerduty_configs:
+      - service_key: '${PAGERDUTY_SERVICE_KEY}'
+        description: '{{ .GroupLabels.alertname }} - {{ .CommonAnnotations.summary }}'
+        severity: 'critical'
+        details:
+          group: '{{ .GroupLabels.cluster }}'
+          class: '{{ .GroupLabels.alertname }}'
+          component: '{{ .GroupLabels.service }}'
+    email_configs:
+      - to: '${ALERT_CRITICAL_EMAIL}'
+        subject: '[CRITICAL] {{ .GroupLabels.alertname }}'
+        body: |
+          🚨 CRITICAL ALERT 🚨
+          
+          {{ range .Alerts }}
+          Alert: {{ .Annotations.summary }}
+          Description: {{ .Annotations.description }}
+          Severity: {{ .Labels.severity }}
+          Instance: {{ .Labels.instance }}
+          Labels: {{ range .Labels.SortedPairs }}{{ .Name }}: {{ .Value }}{{ end }}
+          {{ end }}
+          
+          Time: {{ .CommonAnnotations.timestamp }}
+    slack_configs:
+      - channel: '#critical-alerts'
+        title: '🚨 Critical Alert'
+        text: '{{ range .Alerts }}{{ .Annotations.summary }}{{ end }}'
+        color: 'danger'
+
+  - name: 'database-team'
+    email_configs:
+      - to: '${ALERT_DATABASE_EMAIL}'
+        subject: '[Database] {{ .GroupLabels.alertname }}'
+        body: |
+          Database Team Alert:
+          
+          {{ range .Alerts }}
+          Alert: {{ .Annotations.summary }}
+          Description: {{ .Annotations.description }}
+          Database: {{ .Labels.instance }}
+          Severity: {{ .Labels.severity }}
+          {{ end }}
+    slack_configs:
+      - channel: '#database-alerts'
+        title: 'Database Alert'
+        text: '{{ range .Alerts }}{{ .Annotations.summary }}{{ end }}'
+        color: 'warning'
+
+  - name: 'infrastructure-team'
+    email_configs:
+      - to: '${ALERT_INFRASTRUCTURE_EMAIL}'
+        subject: '[Infrastructure] {{ .GroupLabels.alertname }}'
+        body: |
+          Infrastructure Team Alert:
+          
+          {{ range .Alerts }}
+          Alert: {{ .Annotations.summary }}
+          Description: {{ .Annotations.description }}
+          Host: {{ .Labels.instance }}
+          Severity: {{ .Labels.severity }}
+          {{ end }}
+    slack_configs:
+      - channel: '#infrastructure'
+        title: 'Infrastructure Alert'
+        text: '{{ range .Alerts }}{{ .Annotations.summary }}{{ end }}'
+
+  - name: 'monitoring-team'
+    email_configs:
+      - to: '${ALERT_MONITORING_EMAIL}'
+        subject: '[Monitoring] {{ .GroupLabels.alertname }}'
+        body: |
+          Monitoring Team Alert:
+          
+          {{ range .Alerts }}
+          Alert: {{ .Annotations.summary }}
+          Description: {{ .Annotations.description }}
+          Component: {{ .Labels.job }}
+          Severity: {{ .Labels.severity }}
+          {{ end }}
+    slack_configs:
+      - channel: '#monitoring'
+        title: 'Monitoring Alert'
+        text: '{{ range .Alerts }}{{ .Annotations.summary }}{{ end }}'
+
+  - name: 'sre-team'
+    email_configs:
+      - to: '${ALERT_SRE_EMAIL}'
+        subject: '[SRE] {{ .GroupLabels.alertname }}'
+        body: |
+          SRE Team Alert:
+          
+          {{ range .Alerts }}
+          Alert: {{ .Annotations.summary }}
+          Description: {{ .Annotations.description }}
+          Service: {{ .Labels.service_name }}
+          Endpoint: {{ .Labels.instance }}
+          {{ end }}
+    slack_configs:
+      - channel: '#sre-alerts'
+        title: 'SRE Alert'
+        text: '{{ range .Alerts }}{{ .Annotations.summary }}{{ end }}'
+
+  - name: 'security-team'
+    email_configs:
+      - to: '${ALERT_SECURITY_EMAIL}'
+        subject: '[SECURITY] {{ .GroupLabels.alertname }}'
+        body: |
+          🔒 SECURITY ALERT 🔒
+          
+          {{ range .Alerts }}
+          Alert: {{ .Annotations.summary }}
+          Description: {{ .Annotations.description }}
+          Source: {{ .Labels.source }}
+          Severity: {{ .Labels.severity }}
+          {{ end }}
+    slack_configs:
+      - channel: '#security'
+        title: '🔒 Security Alert'
+        text: '{{ range .Alerts }}{{ .Annotations.summary }}{{ end }}'
+        color: 'danger'
+
+# Time-based routing for maintenance windows
+time_intervals:
+  - name: 'maintenance'
+    time_intervals:
+      - times:
+          - start_time: '02:00'
+            end_time: '04:00'
+        weekdays: ['monday:tuesday', 'wednesday:thursday', 'friday:saturday', 'sunday']
+        duration: '0h'
+
+# Silence configuration for maintenance periods
+silence:
+  - match:
+      alertname: 'DiskSpaceLow'
+    time_intervals:
+      - 'maintenance'

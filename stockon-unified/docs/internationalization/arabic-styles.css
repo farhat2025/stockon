@@ -1,0 +1,12 @@
+/* Arabic RTL Styles */
+:root {
+  --direction: rtl;
+}
+
+/* Placeholder for Arabic RTL styles */
+.rtl-support {
+  direction: rtl;
+  text-align: right;
+}
+
+/* This file should contain comprehensive Arabic RTL styling */

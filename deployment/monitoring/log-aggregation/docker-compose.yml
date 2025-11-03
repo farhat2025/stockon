@@ -1,0 +1,154 @@
+version: '3.8'
+
+services:
+  # Elasticsearch for log storage and search
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:8.11.0
+    container_name: elasticsearch
+    ports:
+      - "9200:9200"
+      - "9300:9300"
+    environment:
+      - discovery.type=single-node
+      - ES_JAVA_OPTS=-Xms2g -Xmx2g
+      - xpack.security.enabled=false
+      - xpack.security.enrollment.enabled=false
+      - xpack.monitoring.collection.enabled=true
+    volumes:
+      - elasticsearch_data:/usr/share/elasticsearch/data
+    networks:
+      - monitoring
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9200/_cluster/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+
+  # Logstash for log processing
+  logstash:
+    image: docker.elastic.co/logstash/logstash:8.11.0
+    container_name: logstash
+    ports:
+      - "5044:5044"  # Beats input
+      - "5000:5000"  # TCP input
+      - "9600:9600"  # Monitoring
+    volumes:
+      - ./logstash/pipeline:/usr/share/logstash/pipeline:ro
+      - ./logstash/config/logstash.yml:/usr/share/logstash/config/logstash.yml:ro
+      - ./logstash/patterns:/usr/share/logstash/patterns:ro
+    environment:
+      - LS_JAVA_OPTS=-Xmx1g -Xms1g
+    networks:
+      - monitoring
+    restart: unless-stopped
+    depends_on:
+      elasticsearch:
+        condition: service_healthy
+
+  # Kibana for log visualization
+  kibana:
+    image: docker.elastic.co/kibana/kibana:8.11.0
+    container_name: kibana
+    ports:
+      - "5601:5601"
+    volumes:
+      - kibana_data:/usr/share/kibana/data
+      - ./kibana/dashboards:/usr/share/kibana/dashboards:ro
+    environment:
+      - ELASTICSEARCH_HOSTS=http://elasticsearch:9200
+      - SERVER_NAME=kibana
+      - SERVER_HOST=0.0.0.0
+      - XPACK_ENCRYPTEDSAVEDOBJECTS_ENCRYPTIONKEY=somelongrandomstringthatshouldbeexactly32characters
+      - XPACK_SECURITY_ENCRYPTIONKEY=somelongrandomstringthatshouldbeexactly32characters
+      - XPACK_REPORTING_ENCRYPTIONKEY=somelongrandomstringthatshouldbeexactly32characters
+    networks:
+      - monitoring
+    restart: unless-stopped
+    depends_on:
+      - elasticsearch
+
+  # Filebeat for log collection
+  filebeat:
+    image: docker.elastic.co/beats/filebeat:8.11.0
+    container_name: filebeat
+    user: root
+    volumes:
+      - ./filebeat/filebeat.yml:/usr/share/filebeat/filebeat.yml:ro
+      - /var/lib/docker/containers:/var/lib/docker/containers:ro
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - /var/log:/var/log:ro
+    command: filebeat -e -strict.perms=false
+    networks:
+      - monitoring
+    restart: unless-stopped
+    depends_on:
+      - logstash
+
+  # Custom log collector for agent services
+  log-collector:
+    image: node:18-alpine
+    container_name: log-collector
+    ports:
+      - "3002:3002"
+    volumes:
+      - ./log-collector:/app
+      - /var/run/docker.sock:/var/run/docker.sock
+    environment:
+      - ELASTICSEARCH_URL=http://elasticsearch:9200
+      - LOGSTASH_URL=http://logstash:5000
+      - NODE_ENV=production
+    networks:
+      - monitoring
+    restart: unless-stopped
+    depends_on:
+      - elasticsearch
+      - logstash
+
+  # Fluentd for alternative log collection
+  fluentd:
+    build:
+      context: ./fluentd
+      dockerfile: Dockerfile
+    container_name: fluentd
+    ports:
+      - "24224:24224"
+      - "24224:24224/udp"
+    volumes:
+      - ./fluentd/conf:/fluentd/etc
+      - /var/log:/var/log
+    networks:
+      - monitoring
+    restart: unless-stopped
+
+  # Log retention and archival
+  log-archiver:
+    image: alpine:latest
+    container_name: log-archiver
+    volumes:
+      - ./archiver:/app
+      - elasticsearch_data:/data/elasticsearch
+    environment:
+      - ELASTICSEARCH_URL=http://elasticsearch:9200
+      - ARCHIVE_RETENTION_DAYS=30
+    command: |
+      sh -c "
+        while true; do
+          apk add --no-cache curl
+          /app/archive-logs.sh
+          sleep 86400  # Run daily
+        done
+      "
+    networks:
+      - monitoring
+    restart: unless-stopped
+
+volumes:
+  elasticsearch_data:
+    driver: local
+  kibana_data:
+    driver: local
+
+networks:
+  monitoring:
+    driver: bridge

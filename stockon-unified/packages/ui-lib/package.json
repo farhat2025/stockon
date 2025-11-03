@@ -1,0 +1,15 @@
+{
+  "name": "@stockon/packages/ui-lib",
+  "version": "1.0.0",
+  "description": "StockOn UI Library",
+  "main": "index.js",
+  "scripts": {
+    "build": "echo 'Building UI lib'",
+    "dev": "echo 'Starting UI lib dev'",
+    "lint": "eslint . --ext .ts,.tsx,.js,.jsx",
+    "test": "echo 'No tests specified'"
+  },
+  "devDependencies": {
+    "typescript": "^5.0.0"
+  }
+}

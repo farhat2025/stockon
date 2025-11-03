@@ -1,0 +1,199 @@
+{
+  "test_suite": "STOCKON Comprehensive Security Tests",
+  "execution_time": "2025-11-02T22:12:22.117114+00:00",
+  "summary": {
+    "total_tests": 18,
+    "passed": 14,
+    "failed": 4,
+    "success_rate": "77.8%",
+    "security_violations": 3
+  },
+  "test_results": [
+    {
+      "test_name": "rls_select_own_data",
+      "result": "PASS",
+      "timestamp": "2025-11-02T22:12:22.116316+00:00",
+      "details": {
+        "user_id": "00000000-0000-0000-0000-000000000001",
+        "table": "risk_assessments",
+        "operation": "SELECT"
+      }
+    },
+    {
+      "test_name": "rls_select_other_user_data_denied",
+      "result": "PASS",
+      "timestamp": "2025-11-02T22:12:22.116334+00:00",
+      "details": {
+        "requesting_user": "00000000-0000-0000-0000-000000000001",
+        "target_user": "00000000-0000-0000-0000-000000000002"
+      }
+    },
+    {
+      "test_name": "rls_admin_full_access",
+      "result": "PASS",
+      "timestamp": "2025-11-02T22:12:22.116342+00:00",
+      "details": {
+        "admin_user": "11111111-1111-1111-1111-111111111111",
+        "target_user": "00000000-0000-0000-0000-000000000001"
+      }
+    },
+    {
+      "test_name": "rls_service_key_protection",
+      "result": "PASS",
+      "timestamp": "2025-11-02T22:12:22.116349+00:00",
+      "details": {
+        "service_key_protected": true
+      }
+    },
+    {
+      "test_name": "jwt_valid_user_token",
+      "result": "PASS",
+      "timestamp": "2025-11-02T22:12:22.116363+00:00",
+      "details": {
+        "user_id": "00000000-0000-0000-0000-000000000001"
+      }
+    },
+    {
+      "test_name": "jwt_missing_token_rejected",
+      "result": "PASS",
+      "timestamp": "2025-11-02T22:12:22.116370+00:00",
+      "details": {
+        "error": "No JWT token provided"
+      }
+    },
+    {
+      "test_name": "jwt_invalid_format_rejected",
+      "result": "PASS",
+      "timestamp": "2025-11-02T22:12:22.116379+00:00",
+      "details": {
+        "tokens_tested": 3
+      }
+    },
+    {
+      "test_name": "jwt_admin_privileges",
+      "result": "PASS",
+      "timestamp": "2025-11-02T22:12:22.116387+00:00",
+      "details": {
+        "admin_user": "11111111-1111-1111-1111-111111111111"
+      }
+    },
+    {
+      "test_name": "sql_injection_detection",
+      "result": "PASS",
+      "timestamp": "2025-11-02T22:12:22.116663+00:00",
+      "details": {
+        "detected": "4/4"
+      }
+    },
+    {
+      "test_name": "xss_attack_detection",
+      "result": "PASS",
+      "timestamp": "2025-11-02T22:12:22.116814+00:00",
+      "details": {
+        "detected": "4/4"
+      }
+    },
+    {
+      "test_name": "command_injection_detection",
+      "result": "PASS",
+      "timestamp": "2025-11-02T22:12:22.116879+00:00",
+      "details": {
+        "detected": "4/4"
+      }
+    },
+    {
+      "test_name": "privilege_escalation_detection",
+      "result": "PASS",
+      "timestamp": "2025-11-02T22:12:22.116936+00:00",
+      "details": {
+        "detected": 3
+      }
+    },
+    {
+      "test_name": "rate_limiting_normal_usage",
+      "result": "PASS",
+      "timestamp": "2025-11-02T22:12:22.116956+00:00",
+      "details": {
+        "normal_requests": 5
+      }
+    },
+    {
+      "test_name": "rate_limiting_exceeded",
+      "result": "PASS",
+      "timestamp": "2025-11-02T22:12:22.116973+00:00",
+      "details": {
+        "blocked": 5
+      }
+    },
+    {
+      "test_name": "ddos_protection",
+      "result": "FAIL",
+      "timestamp": "2025-11-02T22:12:22.117045+00:00",
+      "details": {
+        "protection_level": "LOW"
+      }
+    },
+    {
+      "test_name": "agent_13_input_validation",
+      "result": "FAIL",
+      "timestamp": "2025-11-02T22:12:22.117059+00:00",
+      "details": {
+        "agent_id": 13
+      }
+    },
+    {
+      "test_name": "agent_4_proposal_validation",
+      "result": "FAIL",
+      "timestamp": "2025-11-02T22:12:22.117066+00:00",
+      "details": {
+        "agent_id": 4
+      }
+    },
+    {
+      "test_name": "agent_72_data_validation",
+      "result": "FAIL",
+      "timestamp": "2025-11-02T22:12:22.117072+00:00",
+      "details": {
+        "agent_id": 72
+      }
+    }
+  ],
+  "security_violations": [
+    {
+      "violation_type": "privilege_escalation_attempt",
+      "timestamp": "2025-11-02T22:12:22.116903+00:00",
+      "details": {
+        "payload": "{\"user_id\": \"00000000-0000-0000-0000-000000000001\"..."
+      }
+    },
+    {
+      "violation_type": "privilege_escalation_attempt",
+      "timestamp": "2025-11-02T22:12:22.116918+00:00",
+      "details": {
+        "payload": "{\"role\": \"admin\", \"bypass_rls\": true}..."
+      }
+    },
+    {
+      "violation_type": "privilege_escalation_attempt",
+      "timestamp": "2025-11-02T22:12:22.116928+00:00",
+      "details": {
+        "payload": "{\"permissions\": [\"admin_all\"], \"force\": true}..."
+      }
+    }
+  ],
+  "recommendations": [
+    "Implement proper authorization checks to prevent privilege escalation",
+    "Regularly update dependencies and security patches",
+    "Implement comprehensive logging and monitoring",
+    "Conduct regular penetration testing",
+    "Implement security headers (HSTS, CSP, X-Frame-Options)",
+    "Use HTTPS for all communications",
+    "Implement proper error handling to prevent information leakage",
+    "Regular security audits and code reviews",
+    "Enable Row Level Security (RLS) on all database tables",
+    "Validate JWT tokens on all protected endpoints",
+    "Implement input validation and sanitization",
+    "Monitor and alert on security events",
+    "Implement backup and disaster recovery procedures"
+  ]
+}

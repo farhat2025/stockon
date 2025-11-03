@@ -1,0 +1,11 @@
+npm ERR! code ENOENT
+npm ERR! syscall open
+npm ERR! path /workspace/frontend/package.json
+npm ERR! errno -2
+npm ERR! enoent ENOENT: no such file or directory, open '/workspace/frontend/package.json'
+npm ERR! enoent This is related to npm not being able to find a file.
+npm ERR! enoent 
+
+npm ERR! A complete log of this run can be found in:
+npm ERR!     /home/minimax/.npm/_logs/2025-10-30T04_13_43_253Z-debug-0.log
+[WARNING] Frontend build failed

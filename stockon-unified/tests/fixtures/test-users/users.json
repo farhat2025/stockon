@@ -1,0 +1,177 @@
+{
+  "test_users": [
+    {
+      "id": "test_admin",
+      "email": "admin@test.com",
+      "username": "admin",
+      "password": "admin123",
+      "first_name": "Admin",
+      "last_name": "User",
+      "role": "admin",
+      "permissions": ["read", "write", "delete", "admin"],
+      "status": "active",
+      "email_verified": true,
+      "two_factor_enabled": true,
+      "created_at": "2024-01-01T00:00:00Z",
+      "last_login": "2024-10-31T09:15:00Z",
+      "preferences": {
+        "theme": "dark",
+        "currency": "USD",
+        "timezone": "America/New_York",
+        "notifications": {
+          "email": true,
+          "push": true,
+          "sms": false
+        }
+      }
+    },
+    {
+      "id": "test_trader",
+      "email": "trader@test.com",
+      "username": "trader",
+      "password": "trader123",
+      "first_name": "Test",
+      "last_name": "Trader",
+      "role": "trader",
+      "permissions": ["read", "write"],
+      "status": "active",
+      "email_verified": true,
+      "two_factor_enabled": false,
+      "created_at": "2024-01-15T00:00:00Z",
+      "last_login": "2024-10-31T10:30:00Z",
+      "preferences": {
+        "theme": "light",
+        "currency": "USD",
+        "timezone": "America/Los_Angeles",
+        "notifications": {
+          "email": true,
+          "push": true,
+          "sms": true
+        }
+      }
+    },
+    {
+      "id": "test_analyst",
+      "email": "analyst@test.com",
+      "username": "analyst",
+      "password": "analyst123",
+      "first_name": "Test",
+      "last_name": "Analyst",
+      "role": "analyst",
+      "permissions": ["read", "write"],
+      "status": "active",
+      "email_verified": true,
+      "two_factor_enabled": true,
+      "created_at": "2024-02-01T00:00:00Z",
+      "last_login": "2024-10-31T08:45:00Z",
+      "preferences": {
+        "theme": "dark",
+        "currency": "USD",
+        "timezone": "Europe/London",
+        "notifications": {
+          "email": true,
+          "push": false,
+          "sms": false
+        }
+      }
+    },
+    {
+      "id": "test_viewer",
+      "email": "viewer@test.com",
+      "username": "viewer",
+      "password": "viewer123",
+      "first_name": "Test",
+      "last_name": "Viewer",
+      "role": "viewer",
+      "permissions": ["read"],
+      "status": "active",
+      "email_verified": true,
+      "two_factor_enabled": false,
+      "created_at": "2024-03-01T00:00:00Z",
+      "last_login": "2024-10-30T16:20:00Z",
+      "preferences": {
+        "theme": "light",
+        "currency": "USD",
+        "timezone": "America/Chicago",
+        "notifications": {
+          "email": false,
+          "push": false,
+          "sms": false
+        }
+      }
+    },
+    {
+      "id": "test_suspended",
+      "email": "suspended@test.com",
+      "username": "suspended",
+      "password": "suspended123",
+      "first_name": "Suspended",
+      "last_name": "User",
+      "role": "trader",
+      "permissions": ["read"],
+      "status": "suspended",
+      "email_verified": true,
+      "two_factor_enabled": false,
+      "created_at": "2024-01-01T00:00:00Z",
+      "last_login": "2024-09-15T12:00:00Z",
+      "suspension_reason": "Terms of service violation",
+      "suspended_at": "2024-09-16T00:00:00Z",
+      "preferences": {}
+    }
+  ],
+  "demo_users": [
+    {
+      "id": "demo_user_001",
+      "email": "demo@stockon.com",
+      "username": "demouser",
+      "first_name": "Demo",
+      "last_name": "User",
+      "role": "trader",
+      "status": "active",
+      "email_verified": true,
+      "created_at": "2024-01-01T00:00:00Z",
+      "portfolio_count": 3,
+      "total_portfolio_value": 500000,
+      "total_return": 125000
+    },
+    {
+      "id": "demo_user_002",
+      "email": "premium@stockon.com",
+      "username": "premiumuser",
+      "first_name": "Premium",
+      "last_name": "User",
+      "role": "trader",
+      "status": "active",
+      "email_verified": true,
+      "created_at": "2024-01-01T00:00:00Z",
+      "portfolio_count": 5,
+      "total_portfolio_value": 1250000,
+      "total_return": 350000
+    }
+  ],
+  "api_test_users": [
+    {
+      "id": "api_test_001",
+      "email": "apitest@test.com",
+      "username": "apitest",
+      "role": "api_user",
+      "permissions": ["api_access"],
+      "status": "active",
+      "api_key": "sk_test_1234567890abcdef",
+      "api_secret": "secret_test_abcdef1234567890",
+      "rate_limit": 1000,
+      "created_at": "2024-01-01T00:00:00Z"
+    },
+    {
+      "id": "api_test_002",
+      "email": "webhook@test.com",
+      "username": "webhooktest",
+      "role": "webhook_user",
+      "permissions": ["webhook_access"],
+      "status": "active",
+      "webhook_secret": "whsec_test_webhook_secret_123",
+      "webhook_url": "https://test.com/webhook",
+      "created_at": "2024-01-01T00:00:00Z"
+    }
+  ]
+}

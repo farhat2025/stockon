@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لوحة التحليلات المالية - Agent #72</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', 'Tajawal', 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin-bottom: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            color: #667eea;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            color: #666;
+            font-size: 1.1em;
+        }
+        
+        .controls {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        
+        .controls label {
+            font-weight: bold;
+            color: #333;
+        }
+        
+        .controls select,
+        .controls input {
+            flex: 1;
+            min-width: 200px;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1em;
+        }
+        
+        .controls button {
+            padding: 12px 30px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+        
+        .controls button:hover {
+            background: #764ba2;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .controls button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .metric-card {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            transition: all 0.3s;
+        }
+        
+        .metric-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+        }
+        
+        .metric-card h3 {
+            color: #666;
+            font-size: 0.9em;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .metric-card .value {
+            font-size: 2.5em;
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 5px;
+        }
+        
+        .metric-card .change {
+            font-size: 0.9em;
+            padding: 5px 10px;
+            border-radius: 5px;
+            display: inline-block;
+        }
+        
+        .positive {
+            color: #10b981;
+            background: #d1fae5;
+        }
+        
+        .negative {
+            color: #ef4444;
+            background: #fee2e2;
+        }
+        
+        .section {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+        }
+        
+        .section h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 3px solid #667eea;
+        }
+        
+        .investor-info {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+        
+        .info-item {
+            padding: 15px;
+            background: #f8fafc;
+            border-radius: 10px;
+        }
+        
+        .info-item label {
+            display: block;
+            color: #666;
+            font-size: 0.9em;
+            margin-bottom: 5px;
+        }
+        
+        .info-item .value {
+            font-weight: bold;
+            color: #333;
+            font-size: 1.1em;
+        }
+        
+        .investment-list {
+            display: grid;
+            gap: 15px;
+        }
+        
+        .investment-item {
+            background: #f8fafc;
+            padding: 20px;
+            border-radius: 10px;
+            border-right: 5px solid #667eea;
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1fr;
+            gap: 15px;
+            align-items: center;
+        }
+        
+        @media (max-width: 768px) {
+            .investment-item {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .investment-name {
+            font-weight: bold;
+            color: #333;
+        }
+        
+        .investment-type {
+            color: #666;
+            font-size: 0.9em;
+        }
+        
+        .insights-list {
+            display: grid;
+            gap: 15px;
+        }
+        
+        .insight-item {
+            padding: 20px;
+            border-radius: 10px;
+            border-right: 5px solid;
+        }
+        
+        .insight-positive {
+            background: #d1fae5;
+            border-color: #10b981;
+            color: #065f46;
+        }
+        
+        .insight-warning {
+            background: #fef3c7;
+            border-color: #f59e0b;
+            color: #78350f;
+        }
+        
+        .insight-info {
+            background: #dbeafe;
+            border-color: #3b82f6;
+            color: #1e3a8a;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 50px;
+            font-size: 1.2em;
+            color: #667eea;
+        }
+        
+        .error {
+            background: #fee2e2;
+            color: #991b1b;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+        }
+        
+        .health-badge {
+            display: inline-block;
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 0.9em;
+        }
+        
+        .health-excellent {
+            background: #10b981;
+            color: white;
+        }
+        
+        .health-good {
+            background: #3b82f6;
+            color: white;
+        }
+        
+        .health-fair {
+            background: #f59e0b;
+            color: white;
+        }
+        
+        .health-needs_attention {
+            background: #ef4444;
+            color: white;
+        }
+
+        .recommendation-item {
+            background: #fef3c7;
+            padding: 20px;
+            border-radius: 10px;
+            border-right: 5px solid #f59e0b;
+            margin-bottom: 15px;
+        }
+
+        .priority-high {
+            border-color: #ef4444;
+            background: #fee2e2;
+        }
+
+        .priority-medium {
+            border-color: #f59e0b;
+        }
+
+        .priority-low {
+            border-color: #3b82f6;
+            background: #dbeafe;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- العنوان الرئيسي -->
+        <div class="header">
+            <h1>لوحة التحليلات المالية</h1>
+            <p>مدعومة بواسطة Financial Analyzer Agent #72</p>
+        </div>
+        
+        <!-- عناصر التحكم -->
+        <div class="controls">
+            <label for="investorSelect">اختر المستثمر:</label>
+            <select id="investorSelect">
+                <option value="">جاري التحميل...</option>
+            </select>
+            <button onclick="loadPortfolio()" id="analyzeBtn">تحليل المحفظة</button>
+            <button onclick="runDailyTask()" id="dailyTaskBtn">تشغيل المهمة اليومية</button>
+            <button onclick="runMonthlyTask()" id="monthlyTaskBtn">تشغيل المهمة الشهرية</button>
+        </div>
+        
+        <!-- المقاييس الرئيسية -->
+        <div id="metricsSection" style="display: none;">
+            <div class="metrics-grid">
+                <div class="metric-card">
+                    <h3>إجمالي الاستثمار</h3>
+                    <div class="value" id="totalInvestment">$0</div>
+                </div>
+                
+                <div class="metric-card">
+                    <h3>القيمة الحالية</h3>
+                    <div class="value" id="currentValue">$0</div>
+                </div>
+                
+                <div class="metric-card">
+                    <h3>العائد على الاستثمار</h3>
+                    <div class="value" id="roiValue">0%</div>
+                    <div class="change" id="roiChange"></div>
+                </div>
+                
+                <div class="metric-card">
+                    <h3>درجة التنويع</h3>
+                    <div class="value" id="diversificationScore">0</div>
+                    <div style="font-size: 0.8em; color: #666;">من 100</div>
+                </div>
+                
+                <div class="metric-card">
+                    <h3>نسبة شارب</h3>
+                    <div class="value" id="sharpeRatio">0.00</div>
+                </div>
+                
+                <div class="metric-card">
+                    <h3>صحة المحفظة</h3>
+                    <div style="margin-top: 15px;">
+                        <span class="health-badge" id="portfolioHealth">-</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- معلومات المستثمر -->
+        <div id="investorSection" class="section" style="display: none;">
+            <h2>معلومات المستثمر</h2>
+            <div class="investor-info" id="investorInfo"></div>
+        </div>
+        
+        <!-- الاستثمارات -->
+        <div id="investmentsSection" class="section" style="display: none;">
+            <h2>قائمة الاستثمارات</h2>
+            <div class="investment-list" id="investmentsList"></div>
+        </div>
+        
+        <!-- الرؤى -->
+        <div id="insightsSection" class="section" style="display: none;">
+            <h2>الرؤى والتحليلات</h2>
+            <div class="insights-list" id="insightsList"></div>
+        </div>
+
+        <!-- التوصيات -->
+        <div id="recommendationsSection" class="section" style="display: none;">
+            <h2>التوصيات</h2>
+            <div id="recommendationsList"></div>
+        </div>
+        
+        <!-- جاري التحميل -->
+        <div id="loading" class="loading" style="display: none;">
+            جاري تحليل البيانات...
+        </div>
+
+        <!-- رسالة خطأ -->
+        <div id="error" class="section error" style="display: none;"></div>
+    </div>
+    
+    <script>
+        // استبدل هذا بعنوان edge function الخاص بك
+        const API_BASE = 'https://uarsjurrcchaxxrvqgcm.supabase.co/functions/v1/financial-api';
+        const DAILY_TASK_URL = 'https://uarsjurrcchaxxrvqgcm.supabase.co/functions/v1/daily-roi-task';
+        const MONTHLY_TASK_URL = 'https://uarsjurrcchaxxrvqgcm.supabase.co/functions/v1/monthly-growth-task';
+        
+        // تحميل قائمة المستثمرين عند فتح الصفحة
+        async function loadInvestors() {
+            try {
+                // For demo, we'll use hardcoded investor IDs
+                // In production, you'd fetch from the database
+                const investorSelect = document.getElementById('investorSelect');
+                investorSelect.innerHTML = `
+                    <option value="1">Ahmed Mohammed</option>
+                    <option value="2">Sara Ali</option>
+                    <option value="3">Omar Hassan</option>
+                `;
+            } catch (error) {
+                console.error('Error loading investors:', error);
+            }
+        }
+
+        async function loadPortfolio() {
+            const investorId = document.getElementById('investorSelect').value;
+            
+            if (!investorId) {
+                alert('الرجاء اختيار مستثمر');
+                return;
+            }
+            
+            // إظهار التحميل
+            document.getElementById('loading').style.display = 'block';
+            document.getElementById('error').style.display = 'none';
+            hideAllSections();
+            
+            try {
+                const response = await fetch(`${API_BASE}/api/investors/${investorId}/portfolio`);
+                
+                if (!response.ok) {
+                    throw new Error('فشل تحميل البيانات');
+                }
+                
+                const data = await response.json();
+                displayPortfolio(data);
+                
+            } catch (error) {
+                console.error('Error:', error);
+                document.getElementById('error').textContent = 'خطأ في تحميل البيانات: ' + error.message;
+                document.getElementById('error').style.display = 'block';
+            } finally {
+                document.getElementById('loading').style.display = 'none';
+            }
+        }
+        
+        function displayPortfolio(data) {
+            // عرض المقاييس
+            document.getElementById('totalInvestment').textContent = 
+                '$' + data.portfolio.total_investment.toLocaleString();
+            document.getElementById('currentValue').textContent = 
+                '$' + data.portfolio.current_value.toLocaleString();
+            
+            const roi = data.portfolio.roi_percentage;
+            document.getElementById('roiValue').textContent = roi.toFixed(2) + '%';
+            
+            const roiChange = document.getElementById('roiChange');
+            roiChange.textContent = roi >= 0 ? 'ربح' : 'خسارة';
+            roiChange.className = 'change ' + (roi >= 0 ? 'positive' : 'negative');
+            
+            document.getElementById('diversificationScore').textContent = 
+                data.portfolio.diversification_score.toFixed(0);
+            document.getElementById('sharpeRatio').textContent = 
+                data.portfolio.sharpe_ratio.toFixed(2);
+            
+            // صحة المحفظة
+            const healthBadge = document.getElementById('portfolioHealth');
+            const health = data.portfolio.portfolio_health;
+            const healthText = {
+                'excellent': 'ممتاز',
+                'good': 'جيد',
+                'fair': 'مقبول',
+                'needs_attention': 'يحتاج اهتمام'
+            };
+            healthBadge.textContent = healthText[health] || health;
+            healthBadge.className = 'health-badge health-' + health;
+            
+            // معلومات المستثمر
+            const memberSince = new Date(data.investor.member_since);
+            document.getElementById('investorInfo').innerHTML = `
+                <div class="info-item">
+                    <label>الاسم</label>
+                    <div class="value">${data.investor.name}</div>
+                </div>
+                <div class="info-item">
+                    <label>البريد الإلكتروني</label>
+                    <div class="value">${data.investor.email}</div>
+                </div>
+                <div class="info-item">
+                    <label>عضو منذ</label>
+                    <div class="value">${memberSince.toLocaleDateString('ar')}</div>
+                </div>
+                <div class="info-item">
+                    <label>عدد الاستثمارات</label>
+                    <div class="value">${data.investments.length}</div>
+                </div>
+            `;
+            
+            // الاستثمارات
+            const investmentsList = document.getElementById('investmentsList');
+            investmentsList.innerHTML = data.investments.map(inv => {
+                const purchaseDate = new Date(inv.purchase_date);
+                return `
+                    <div class="investment-item">
+                        <div>
+                            <div class="investment-name">${inv.asset_name}</div>
+                            <div class="investment-type">${translateAssetType(inv.asset_type)}</div>
+                        </div>
+                        <div>
+                            <div style="font-size: 0.8em; color: #666;">القيمة الحالية</div>
+                            <strong>$${parseFloat(inv.current_value).toLocaleString()}</strong>
+                        </div>
+                        <div>
+                            <div style="font-size: 0.8em; color: #666;">العائد</div>
+                            <strong class="${inv.roi_percentage >= 0 ? 'positive' : 'negative'}">
+                                ${inv.roi_percentage.toFixed(2)}%
+                            </strong>
+                        </div>
+                        <div>
+                            <div style="font-size: 0.8em; color: #666;">تاريخ الشراء</div>
+                            <strong>${purchaseDate.toLocaleDateString('ar')}</strong>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            
+            // الرؤى
+            const insightsList = document.getElementById('insightsList');
+            insightsList.innerHTML = data.insights.map(insight => `
+                <div class="insight-item insight-${insight.type}">
+                    <strong>${insight.category}</strong>
+                    <p>${insight.message_ar}</p>
+                </div>
+            `).join('');
+            
+            // التوصيات
+            const recommendationsList = document.getElementById('recommendationsList');
+            if (data.recommendations && data.recommendations.length > 0) {
+                recommendationsList.innerHTML = data.recommendations.map(rec => `
+                    <div class="recommendation-item priority-${rec.priority}">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                            <strong>توصية</strong>
+                            <span style="background: rgba(0,0,0,0.1); padding: 4px 12px; border-radius: 12px; font-size: 0.8em;">
+                                ${rec.priority === 'high' ? 'أولوية عالية' : rec.priority === 'medium' ? 'أولوية متوسطة' : 'أولوية منخفضة'}
+                            </span>
+                        </div>
+                        <p>${rec.action_ar}</p>
+                    </div>
+                `).join('');
+                document.getElementById('recommendationsSection').style.display = 'block';
+            }
+            
+            // إظهار الأقسام
+            document.getElementById('metricsSection').style.display = 'block';
+            document.getElementById('investorSection').style.display = 'block';
+            document.getElementById('investmentsSection').style.display = 'block';
+            document.getElementById('insightsSection').style.display = 'block';
+        }
+        
+        function translateAssetType(type) {
+            const translations = {
+                'stocks': 'أسهم',
+                'crypto': 'عملات رقمية',
+                'bonds': 'سندات',
+                'real_estate': 'عقارات'
+            };
+            return translations[type] || type;
+        }
+        
+        function hideAllSections() {
+            document.getElementById('metricsSection').style.display = 'none';
+            document.getElementById('investorSection').style.display = 'none';
+            document.getElementById('investmentsSection').style.display = 'none';
+            document.getElementById('insightsSection').style.display = 'none';
+            document.getElementById('recommendationsSection').style.display = 'none';
+        }
+
+        async function runDailyTask() {
+            const btn = document.getElementById('dailyTaskBtn');
+            btn.disabled = true;
+            btn.textContent = 'جاري التشغيل...';
+
+            try {
+                const response = await fetch(DAILY_TASK_URL, { method: 'POST' });
+                const result = await response.json();
+                
+                alert(`تمت المهمة اليومية بنجاح!\nتم تحديث ${result.investments_updated} استثمار`);
+                
+                // Reload current portfolio
+                loadPortfolio();
+            } catch (error) {
+                alert('خطأ في تشغيل المهمة اليومية: ' + error.message);
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'تشغيل المهمة اليومية';
+            }
+        }
+
+        async function runMonthlyTask() {
+            const btn = document.getElementById('monthlyTaskBtn');
+            btn.disabled = true;
+            btn.textContent = 'جاري التشغيل...';
+
+            try {
+                const response = await fetch(MONTHLY_TASK_URL, { method: 'POST' });
+                const result = await response.json();
+                
+                alert(`تمت المهمة الشهرية بنجاح!\nتم تحليل ${result.investors_analyzed} مستثمر`);
+                
+                // Reload current portfolio
+                loadPortfolio();
+            } catch (error) {
+                alert('خطأ في تشغيل المهمة الشهرية: ' + error.message);
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'تشغيل المهمة الشهرية';
+            }
+        }
+        
+        // تحميل تلقائي عند فتح الصفحة
+        window.addEventListener('load', () => {
+            loadInvestors();
+            // Auto-load first investor
+            setTimeout(() => {
+                document.getElementById('investorSelect').value = '1';
+                loadPortfolio();
+            }, 500);
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,186 @@
+# APM-specific alerting rules for 17-agent ecosystem
+
+groups:
+  - name: apm.rules
+    interval: 30s
+    rules:
+      # High request latency
+      - alert: HighRequestLatency
+        expr: histogram_quantile(0.95, http_request_duration_seconds_bucket) > 1
+        for: 2m
+        labels:
+          severity: warning
+          team: platform
+        annotations:
+          summary: "High request latency detected on {{ $labels.service_name }}"
+          description: "95th percentile request latency is {{ $value }}s for service {{ $labels.service_name }}"
+
+      # Critical service health
+      - alert: ServiceUnhealthy
+        expr: agent_health_status == 0
+        for: 1m
+        labels:
+          severity: critical
+          team: sre
+        annotations:
+          summary: "Service {{ $labels.service_name }} is unhealthy"
+          description: "Service {{ $labels.service_name }} has been unhealthy for more than 1 minute"
+
+      # High error rate
+      - alert: HighErrorRate
+        expr: rate(http_requests_total{status_code=~"5.."}[5m]) > 0.1
+        for: 2m
+        labels:
+          severity: warning
+          team: backend
+        annotations:
+          summary: "High error rate on {{ $labels.service_name }}"
+          description: "Error rate is {{ $value | humanizePercentage }} for {{ $labels.service_name }}"
+
+      # Low business operations
+      - alert: LowBusinessOperations
+        expr: rate(business_operations_total[5m]) < 0.1
+        for: 5m
+        labels:
+          severity: warning
+          team: product
+        annotations:
+          summary: "Low business operations for {{ $labels.operation_type }}"
+          description: "Business operation rate is {{ $value }} ops/sec, expected > 0.1"
+
+      # Memory usage critical
+      - alert: HighMemoryUsage
+        expr: (1 - (node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes)) * 100 > 90
+        for: 2m
+        labels:
+          severity: critical
+          team: infrastructure
+        annotations:
+          summary: "High memory usage detected"
+          description: "Memory usage is {{ $value }}% on {{ $labels.instance }}"
+
+      # Disk space critical
+      - alert: LowDiskSpace
+        expr: (1 - (node_filesystem_avail_bytes / node_filesystem_size_bytes)) * 100 > 85
+        for: 3m
+        labels:
+          severity: warning
+          team: infrastructure
+        annotations:
+          summary: "Low disk space on {{ $labels.instance }}"
+          description: "Disk usage is {{ $value }}% on {{ $labels.mountpoint }}"
+
+      # CPU usage high
+      - alert: HighCPUUsage
+        expr: 100 - (avg by (instance) (irate(node_cpu_seconds_total{mode="idle"}[5m])) * 100) > 80
+        for: 3m
+        labels:
+          severity: warning
+          team: infrastructure
+        annotations:
+          summary: "High CPU usage on {{ $labels.instance }}"
+          description: "CPU usage is {{ $value }}% on {{ $labels.instance }}"
+
+      # APM agent down
+      - alert: APMAgentDown
+        expr: up{job="apm-agent"} == 0
+        for: 1m
+        labels:
+          severity: critical
+          team: monitoring
+        annotations:
+          summary: "APM Agent is down"
+          description: "APM Agent has been down for more than 1 minute"
+
+      # Service discovery issues
+      - alert: ServiceDiscoveryDown
+        expr: up{job="service-discovery"} == 0
+        for: 2m
+        labels:
+          severity: critical
+          team: sre
+        annotations:
+          summary: "Service Discovery is down"
+          description: "Service Discovery mechanism is not responding"
+
+  - name: business.rules
+    interval: 60s
+    rules:
+      # Agent marketplace transactions
+      - alert: LowAgentMarketplaceActivity
+        expr: rate(business_operations_total{operation_type="marketplace_transaction"}[10m]) < 0.01
+        for: 5m
+        labels:
+          severity: warning
+          team: product
+        annotations:
+          summary: "Low agent marketplace activity"
+          description: "Agent marketplace transactions are below expected rate"
+
+      # Trading volume
+      - alert: LowTradingVolume
+        expr: rate(business_operations_total{operation_type="trade_execution"}[10m]) < 0.05
+        for: 5m
+        labels:
+          severity: warning
+          team: trading
+        annotations:
+          summary: "Low trading volume detected"
+          description: "Trading volume is below normal levels"
+
+      # Portfolio updates
+      - alert: PortfolioUpdateLag
+        expr: rate(business_operations_total{operation_type="portfolio_update"}[10m]) < 0.1
+        for: 10m
+        labels:
+          severity: warning
+          team: portfolio
+        annotations:
+          summary: "Portfolio update lag detected"
+          description: "Portfolio updates are delayed or infrequent"
+
+  - name: infrastructure.rules
+    interval: 30s
+    rules:
+      # Database connection pool
+      - alert: DatabaseConnectionPoolExhausted
+        expr: pg_stat_database_numbackends / pg_settings_max_connections > 0.9
+        for: 2m
+        labels:
+          severity: warning
+          team: database
+        annotations:
+          summary: "Database connection pool near exhaustion"
+          description: "Connection pool usage is {{ $value | humanizePercentage }}"
+
+      # Redis memory usage
+      - alert: RedisHighMemoryUsage
+        expr: redis_memory_used_bytes / redis_memory_max_bytes > 0.8
+        for: 2m
+        labels:
+          severity: warning
+          team: cache
+        annotations:
+          summary: "Redis memory usage high"
+          description: "Redis memory usage is {{ $value | humanizePercentage }}"
+
+      # Elasticsearch cluster health
+      - alert: ElasticsearchClusterYellow
+        expr: elasticsearch_cluster_health_status == 1
+        for: 2m
+        labels:
+          severity: warning
+          team: logging
+        annotations:
+          summary: "Elasticsearch cluster health is yellow"
+          description: "Elasticsearch cluster health status is yellow"
+
+      - alert: ElasticsearchClusterRed
+        expr: elasticsearch_cluster_health_status == 2
+        for: 1m
+        labels:
+          severity: critical
+          team: logging
+        annotations:
+          summary: "Elasticsearch cluster health is red"
+          description: "Elasticsearch cluster health status is red"

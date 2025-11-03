@@ -1,0 +1,23 @@
+CREATE TABLE user_subscriptions (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    user_id UUID NOT NULL,
+    tier_id UUID NOT NULL,
+    subscription_status VARCHAR(20) DEFAULT 'active',
+    billing_cycle VARCHAR(20) DEFAULT 'monthly',
+    stripe_customer_id VARCHAR(100),
+    stripe_subscription_id VARCHAR(100),
+    stripe_payment_method_id VARCHAR(100),
+    current_period_start TIMESTAMP WITH TIME ZONE NOT NULL,
+    current_period_end TIMESTAMP WITH TIME ZONE NOT NULL,
+    trial_ends_at TIMESTAMP WITH TIME ZONE,
+    canceled_at TIMESTAMP WITH TIME ZONE,
+    current_ai_requests INTEGER DEFAULT 0,
+    current_agent_deployments INTEGER DEFAULT 0,
+    current_marketplace_listings INTEGER DEFAULT 0,
+    current_validations INTEGER DEFAULT 0,
+    pending_tier_id UUID,
+    scheduled_change_date TIMESTAMP WITH TIME ZONE,
+    metadata JSONB DEFAULT '{}',
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+    updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+);

@@ -1,0 +1,741 @@
+openapi: 3.0.3
+info:
+  title: Stockon AI Agent Platform API
+  description: |
+    Comprehensive API documentation for the Stockon AI Agent Platform - a decentralized AI agent ecosystem for investment analysis, project validation, and financial services.
+
+    ## Authentication
+    All endpoints require JWT Bearer token authentication via the `Authorization: Bearer <token>` header.
+
+    ## Rate Limiting
+    - **Tier 1 (Free)**: 100 requests/hour
+    - **Tier 2 (Premium)**: 1,000 requests/hour  
+    - **Tier 3 (Enterprise)**: 10,000 requests/hour
+
+    ## Response Format
+    All responses follow a consistent format:
+    ```json
+    {
+      "data": {}, // Response data
+      "error": null // Error object if applicable
+    }
+    ```
+
+    ## Error Codes
+    - `INVALID_REQUEST`: Malformed request data
+    - `AUTHENTICATION_ERROR`: Invalid or missing JWT token
+    - `RATE_LIMIT_EXCEEDED`: Too many requests
+    - `INTERNAL_ERROR`: Server-side error
+    - `VALIDATION_ERROR`: Data validation failed
+  version: 1.0.0
+  contact:
+    name: Stockon API Support
+    email: api-support@stockon.io
+    url: https://docs.stockon.io
+  license:
+    name: MIT
+    url: https://opensource.org/licenses/MIT
+
+servers:
+  - url: https://api.stockon.io/v1
+    description: Production server
+  - url: https://staging-api.stockon.io/v1
+    description: Staging server
+  - url: http://localhost:54321/functions/v1
+    description: Local development server
+
+security:
+  - BearerAuth: []
+
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  schemas:
+    # Common schemas
+    Error:
+      type: object
+      properties:
+        code:
+          type: string
+          description: Error code
+        message:
+          type: string
+          description: Human-readable error message
+        details:
+          type: object
+          description: Additional error details
+
+    Pagination:
+      type: object
+      properties:
+        page:
+          type: integer
+          description: Current page number (1-based)
+        limit:
+          type: integer
+          description: Number of items per page
+        total:
+          type: integer
+          description: Total number of items
+
+    # Agent 1: Project Validator
+    ProjectValidatorRequest:
+      type: object
+      required:
+        - project_name
+        - problem_statement
+        - target_industry
+      properties:
+        project_name:
+          type: string
+          description: Name of the project
+          example: "AI-Powered Fitness App"
+        problem_statement:
+          type: string
+          description: Description of the problem being solved
+          example: "People struggle to maintain consistent workout routines"
+        target_industry:
+          type: string
+          enum: [HEALTHTECH, FINTECH, EDTECH, ECOMMERCE, GAMING, OTHER]
+          description: Target industry for the project
+          example: "HEALTHTECH"
+        solution_description:
+          type: string
+          description: Proposed solution description
+          example: "Personalized AI fitness coach with progress tracking"
+
+    ProjectValidatorResponse:
+      type: object
+      properties:
+        validation_id:
+          type: string
+          description: Unique validation ID
+        project_name:
+          type: string
+          description: Project name
+        viability_score:
+          type: number
+          format: float
+          minimum: 0
+          maximum: 100
+          description: Project viability score (0-100)
+        risk_assessment:
+          type: object
+          properties:
+            overall_risk:
+              type: string
+              enum: [LOW, MEDIUM, HIGH]
+            risk_factors:
+              type: array
+              items:
+                type: string
+        recommendations:
+          type: array
+          items:
+            type: string
+        market_analysis:
+          type: object
+          properties:
+            market_size:
+              type: number
+              format: float
+            competition_level:
+              type: string
+              enum: [LOW, MEDIUM, HIGH]
+
+    # Agent 2: Smart Contract
+    SmartContractRequest:
+      type: object
+      required:
+        - contract_type
+        - project_id
+      properties:
+        contract_type:
+          type: string
+          enum: [INVESTMENT_POOL, PORTFOLIO_TRACKER, PREDICTION_MARKET, DEFI_INTEGRATION]
+          description: Type of smart contract to generate
+        project_id:
+          type: string
+          description: Unique project identifier
+        contract_parameters:
+          type: object
+          description: Contract-specific parameters
+          additionalProperties: true
+
+    SmartContractResponse:
+      type: object
+      properties:
+        contract_id:
+          type: string
+          description: Unique contract identifier
+        contract_address:
+          type: string
+          description: Deployed contract address
+        contract_abi:
+          type: array
+          description: Contract ABI
+        contract_code:
+          type: string
+          description: Generated Solidity contract code
+        deployment_status:
+          type: string
+          enum: [PENDING, DEPLOYED, FAILED]
+        gas_estimate:
+          type: integer
+          description: Estimated gas cost for deployment
+
+    # Agent 13: Risk Score
+    RiskScoreRequest:
+      type: object
+      required:
+        - idea_text
+        - target_industry
+      properties:
+        idea_text:
+          type: string
+          description: Description of the business idea
+          example: "AI-powered personal fitness companion that provides personalized workout plans"
+        target_industry:
+          type: string
+          enum: [HEALTHTECH, FINTECH, EDTECH, ECOMMERCE, GAMING, OTHER]
+          description: Target industry
+          example: "HEALTHTECH"
+        project_name:
+          type: string
+          description: Optional project name
+          example: "FitAI"
+
+    RiskScoreResponse:
+      type: object
+      properties:
+        risk_score:
+          type: integer
+          minimum: 0
+          maximum: 100
+          description: Overall risk score (0-100, higher is better)
+        risk_level:
+          type: string
+          enum: [LOW, MEDIUM, HIGH, CRITICAL]
+        risk_categories:
+          type: object
+          properties:
+            market_risk:
+              type: number
+              format: float
+            execution_risk:
+              type: number
+              format: float
+            financial_risk:
+              type: number
+              format: float
+            team_risk:
+              type: number
+              format: float
+        benchmarks:
+          type: object
+          properties:
+            industry_avg:
+              type: number
+              format: float
+            similar_projects:
+              type: number
+              format: float
+        recommendations:
+          type: array
+          items:
+            type: string
+
+    # Agent 72: Financial Analyzer
+    FinancialAnalyzerRequest:
+      type: object
+      required:
+        - agent_id
+      properties:
+        agent_id:
+          type: string
+          description: Agent identifier
+        action:
+          type: string
+          enum: [analyze, calculate_roi, assess_risk, generate_portfolio_metrics]
+          default: analyze
+          description: Action to perform
+        financial_data:
+          type: object
+          description: Financial data for analysis
+          additionalProperties: true
+
+    FinancialAnalyzerResponse:
+      type: object
+      properties:
+        agent_id:
+          type: string
+          description: Agent identifier
+        roi_percentage:
+          type: number
+          format: float
+          description: Return on investment percentage
+        performance_score:
+          type: number
+          format: float
+          description: Performance score (0-100)
+        risk_assessment:
+          type: object
+          properties:
+            risk_score:
+              type: number
+              format: float
+            risk_level:
+              type: string
+        analysis_timestamp:
+          type: string
+          format: date-time
+        recommendation:
+          type: string
+          description: Investment recommendation
+
+    # Agent 14: Marketplace
+    MarketplaceRequest:
+      type: object
+      required:
+        - action
+      properties:
+        action:
+          type: string
+          enum: [list_agents, get_agent, purchase_agent, rate_agent, search_agents]
+          description: Marketplace action
+        agent_id:
+          type: string
+          description: Agent ID (for get_agent, purchase_agent, rate_agent)
+        search_query:
+          type: string
+          description: Search query (for search_agents)
+        filters:
+          type: object
+          description: Search filters
+        purchase_data:
+          type: object
+          description: Purchase information
+
+    MarketplaceResponse:
+      type: object
+      properties:
+        agents:
+          type: array
+          items:
+            type: object
+            properties:
+              agent_id:
+                type: string
+              name:
+                type: string
+              description:
+                type: string
+              price:
+                type: number
+                format: float
+              rating:
+                type: number
+                format: float
+              category:
+                type: string
+        total_count:
+          type: integer
+        page:
+          type: integer
+        limit:
+          type: integer
+
+    # Agent 16: Investment Advisor
+    InvestmentAdvisorRequest:
+      type: object
+      required:
+        - portfolio_data
+      properties:
+        portfolio_data:
+          type: object
+          description: Current portfolio composition
+        investment_goals:
+          type: object
+          description: Investment objectives
+        risk_tolerance:
+          type: string
+          enum: [CONSERVATIVE, MODERATE, AGGRESSIVE]
+        time_horizon:
+          type: string
+          enum: [SHORT_TERM, MEDIUM_TERM, LONG_TERM]
+
+    InvestmentAdvisorResponse:
+      type: object
+      properties:
+        recommendations:
+          type: array
+          items:
+            type: object
+            properties:
+              action:
+                type: string
+                enum: [BUY, SELL, HOLD]
+              asset:
+                type: string
+              percentage:
+                type: number
+                format: float
+              reasoning:
+                type: string
+        portfolio_score:
+          type: number
+          format: float
+        diversification_analysis:
+          type: object
+        rebalancing_suggestions:
+          type: array
+          items:
+            type: string
+
+    # Agent 18: Security Monitoring
+    SecurityMonitoringRequest:
+      type: object
+      required:
+        - action
+      properties:
+        action:
+          type: string
+          enum: [scan_system, check_vulnerabilities, monitor_threats, generate_report]
+        target_system:
+          type: string
+          description: System to monitor
+        scan_parameters:
+          type: object
+          description: Scan configuration
+
+    SecurityMonitoringResponse:
+      type: object
+      properties:
+        security_score:
+          type: number
+          format: float
+        vulnerabilities:
+          type: array
+          items:
+            type: object
+            properties:
+              severity:
+                type: string
+                enum: [LOW, MEDIUM, HIGH, CRITICAL]
+              description:
+                type: string
+              recommendation:
+                type: string
+        threat_level:
+          type: string
+          enum: [LOW, MEDIUM, HIGH, CRITICAL]
+        scan_timestamp:
+          type: string
+          format: date-time
+
+    # Health Check
+    HealthCheckResponse:
+      type: object
+      properties:
+        status:
+          type: string
+          enum: [healthy, degraded, unhealthy]
+        timestamp:
+          type: string
+          format: date-time
+        version:
+          type: string
+        uptime:
+          type: number
+          format: float
+        services:
+          type: object
+          properties:
+            database:
+              type: string
+            authentication:
+              type: string
+            storage:
+              type: string
+
+paths:
+  # Agent 1: Project Validator
+  /agent-1-project-validator:
+    post:
+      tags:
+        - Project Validation
+      summary: Validate project idea and assess feasibility
+      description: |
+        Analyzes a project idea and provides comprehensive validation including:
+        - Viability score calculation
+        - Risk assessment
+        - Market analysis
+        - Recommendations for improvement
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProjectValidatorRequest'
+            examples:
+              simple_project:
+                summary: Simple project validation
+                value:
+                  project_name: "Mobile Fitness App"
+                  problem_statement: "People struggle to maintain consistent workout routines"
+                  target_industry: "HEALTHTECH"
+                  solution_description: "AI-powered personal fitness coach with progress tracking"
+      responses:
+        '200':
+          description: Project validation completed successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/ProjectValidatorResponse'
+        '400':
+          description: Invalid request data
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  # Agent 2: Smart Contract
+  /agent-2-smart-contract:
+    post:
+      tags:
+        - Smart Contracts
+      summary: Generate and deploy smart contracts
+      description: |
+        Generates Solidity smart contracts for various use cases:
+        - Investment pools
+        - Portfolio tracking
+        - Prediction markets
+        - DeFi integration
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SmartContractRequest'
+      responses:
+        '200':
+          description: Smart contract generated successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/SmartContractResponse'
+
+  # Agent 13: Risk Score
+  /agent-13-risk-score:
+    post:
+      tags:
+        - Risk Assessment
+      summary: Calculate risk score for business idea
+      description: |
+        Analyzes a business idea and calculates comprehensive risk scores:
+        - Overall risk assessment
+        - Category-specific risk breakdown
+        - Industry benchmarking
+        - Mitigation recommendations
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RiskScoreRequest'
+            examples:
+              fitness_app:
+                summary: Fitness app risk assessment
+                value:
+                  idea_text: "AI-powered personal fitness companion that provides personalized workout plans and nutrition guidance"
+                  target_industry: "HEALTHTECH"
+                  project_name: "FitAI"
+      responses:
+        '200':
+          description: Risk assessment completed successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/RiskScoreResponse'
+
+  # Agent 72: Financial Analyzer
+  /agent-72-financial-analyzer:
+    post:
+      tags:
+        - Financial Analysis
+      summary: Perform financial analysis and ROI calculation
+      description: |
+        Comprehensive financial analysis including:
+        - ROI calculation
+        - Performance scoring
+        - Risk assessment
+        - Portfolio metrics
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FinancialAnalyzerRequest'
+      responses:
+        '200':
+          description: Financial analysis completed successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/FinancialAnalyzerResponse'
+
+  # Agent 14: Marketplace
+  /agent-14-marketplace:
+    post:
+      tags:
+        - Marketplace
+      summary: Access AI agent marketplace
+      description: |
+        Browse, search, and purchase AI agents:
+        - List available agents
+        - Search with filters
+        - Purchase agent access
+        - Rate and review agents
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MarketplaceRequest'
+      responses:
+        '200':
+          description: Marketplace operation completed successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/MarketplaceResponse'
+
+  # Agent 16: Investment Advisor
+  /agent-16-investment-advisor:
+    post:
+      tags:
+        - Investment Advisory
+      summary: Get investment recommendations
+      description: |
+        AI-powered investment advisory service:
+        - Portfolio analysis
+        - Investment recommendations
+        - Rebalancing suggestions
+        - Risk assessment
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InvestmentAdvisorRequest'
+      responses:
+        '200':
+          description: Investment advisory completed successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/InvestmentAdvisorResponse'
+
+  # Agent 18: Security Monitoring
+  /agent-18-security-monitoring:
+    post:
+      tags:
+        - Security
+      summary: Monitor system security and threats
+      description: |
+        Comprehensive security monitoring:
+        - Vulnerability scanning
+        - Threat detection
+        - Security scoring
+        - Compliance reporting
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SecurityMonitoringRequest'
+      responses:
+        '200':
+          description: Security monitoring completed successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/SecurityMonitoringResponse'
+
+  # Health Check
+  /health:
+    get:
+      tags:
+        - System
+      summary: Check API health status
+      description: Returns the current health status of all API services
+      responses:
+        '200':
+          description: System is healthy
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthCheckResponse'
+
+tags:
+  - name: Project Validation
+    description: Project idea validation and feasibility analysis
+  - name: Smart Contracts
+    description: Smart contract generation and deployment
+  - name: Risk Assessment
+    description: Business idea risk scoring and analysis
+  - name: Financial Analysis
+    description: ROI calculation and financial performance analysis
+  - name: Marketplace
+    description: AI agent marketplace operations
+  - name: Investment Advisory
+    description: AI-powered investment recommendations
+  - name: Security
+    description: Security monitoring and threat detection
+  - name: System
+    description: System health and monitoring endpoints

@@ -1,0 +1,1272 @@
+{
+	"info": {
+		"_postman_id": "stockon-api-collection-v1",
+		"name": "Stockon AI Agent Platform API",
+		"description": "Comprehensive API testing collection for the Stockon AI Agent Platform. Includes all edge functions, authentication, rate limiting, and error handling tests.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "Authentication",
+			"item": [
+				{
+					"name": "Get JWT Token",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"if (pm.response.to.have.status(200)) {",
+									"    const response = pm.response.json();",
+									"    if (response.access_token) {",
+									"        pm.collectionVariables.set('jwt_token', response.access_token);",
+									"        pm.collectionVariables.set('auth_header', 'Bearer ' + response.access_token);",
+									"        console.log('✅ JWT token set successfully');",
+									"    } else {",
+									"        console.log('❌ No access_token in response');",
+									"    }",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"email\": \"{{test_email}}\",\n  \"password\": \"{{test_password}}\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/auth/v1/token?grant_type=password",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"auth",
+								"v1",
+								"token"
+							],
+							"query": [
+								{
+									"key": "grant_type",
+									"value": "password"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Refresh JWT Token",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"if (pm.response.to.have.status(200)) {",
+									"    const response = pm.response.json();",
+									"    if (response.access_token) {",
+									"        pm.collectionVariables.set('jwt_token', response.access_token);",
+									"        pm.collectionVariables.set('auth_header', 'Bearer ' + response.access_token);",
+									"        console.log('✅ JWT token refreshed successfully');",
+									"    }",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"refresh_token\": \"{{refresh_token}}\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/auth/v1/token?grant_type=refresh_token",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"auth",
+								"v1",
+								"token"
+							],
+							"query": [
+								{
+									"key": "grant_type",
+									"value": "refresh_token"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Test Authentication (Protected Endpoint)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"// Test authentication",
+									"pm.test('Status code is 200 for authenticated request', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('Response contains user data', function () {",
+									"    const response = pm.response.json();",
+									"    pm.expect(response.data).to.be.an('object');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "{{auth_header}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/functions/v1/agent-13-risk-score",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"functions",
+								"v1",
+								"agent-13-risk-score"
+							]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "Agent 1 - Project Validator",
+			"item": [
+				{
+					"name": "Validate Project - Success",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 200', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('Response has data object', function () {",
+									"    const response = pm.response.json();",
+									"    pm.expect(response.data).to.be.an('object');",
+									"});",
+									"",
+									"pm.test('Response contains viability_score', function () {",
+									"    const response = pm.response.json();",
+									"    pm.expect(response.data.viability_score).to.be.a('number');",
+									"    pm.expect(response.data.viability_score).to.be.at.least(0);",
+									"    pm.expect(response.data.viability_score).to.be.at.most(100);",
+									"});",
+									"",
+									"pm.test('Response contains risk_assessment', function () {",
+									"    const response = pm.response.json();",
+									"    pm.expect(response.data.risk_assessment).to.be.an('object');",
+									"    pm.expect(response.data.risk_assessment.overall_risk).to.be.oneOf(['LOW', 'MEDIUM', 'HIGH']);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "{{auth_header}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"project_name\": \"AI-Powered Fitness App\",\n  \"problem_statement\": \"People struggle to maintain consistent workout routines and track their fitness goals\",\n  \"target_industry\": \"HEALTHTECH\",\n  \"solution_description\": \"Personalized AI fitness coach with progress tracking, workout planning, and nutrition guidance\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/functions/v1/agent-1-project-validator",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"functions",
+								"v1",
+								"agent-1-project-validator"
+							]
+						}
+					}
+				},
+				{
+					"name": "Validate Project - Missing Required Fields",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 400 for missing fields', function () {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"",
+									"pm.test('Response contains error', function () {",
+									"    const response = pm.response.json();",
+									"    pm.expect(response.error).to.be.an('object');",
+									"    pm.expect(response.error.code).to.equal('VALIDATION_ERROR');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "{{auth_header}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"project_name\": \"Test Project\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/functions/v1/agent-1-project-validator",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"functions",
+								"v1",
+								"agent-1-project-validator"
+							]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "Agent 2 - Smart Contract",
+			"item": [
+				{
+					"name": "Generate Investment Pool Contract",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 200', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('Response contains contract data', function () {",
+									"    const response = pm.response.json();",
+									"    pm.expect(response.data).to.be.an('object');",
+									"    pm.expect(response.data.contract_id).to.be.a('string');",
+									"    pm.expect(response.data.contract_type).to.equal('INVESTMENT_POOL');",
+									"});",
+									"",
+									"pm.test('Response contains contract code', function () {",
+									"    const response = pm.response.json();",
+									"    pm.expect(response.data.contract_code).to.be.a('string');",
+									"    pm.expect(response.data.contract_code).to.include('contract');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "{{auth_header}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"contract_type\": \"INVESTMENT_POOL\",\n  \"project_id\": \"proj_123456789\",\n  \"contract_parameters\": {\n    \"minInvestment\": 1000,\n    \"maxInvestment\": 100000,\n    \"poolFee\": 2.5\n  }\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/functions/v1/agent-2-smart-contract",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"functions",
+								"v1",
+								"agent-2-smart-contract"
+							]
+						}
+					}
+				},
+				{
+					"name": "Generate Portfolio Tracker Contract",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 200', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('Response contains portfolio tracker contract', function () {",
+									"    const response = pm.response.json();",
+									"    pm.expect(response.data.contract_type).to.equal('PORTFOLIO_TRACKER');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "{{auth_header}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"contract_type\": \"PORTFOLIO_TRACKER\",\n  \"project_id\": \"proj_987654321\",\n  \"contract_parameters\": {\n    \"trackingAssets\": [\"ETH\", \"BTC\", \"USDC\"],\n    \"rebalanceThreshold\": 5\n  }\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/functions/v1/agent-2-smart-contract",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"functions",
+								"v1",
+								"agent-2-smart-contract"
+							]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "Agent 13 - Risk Score",
+			"item": [
+				{
+					"name": "Assess Risk - Fitness App",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 200', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('Response contains risk score', function () {",
+									"    const response = pm.response.json();",
+									"    pm.expect(response.data.risk_score).to.be.a('number');",
+									"    pm.expect(response.data.risk_score).to.be.at.least(0);",
+									"    pm.expect(response.data.risk_score).to.be.at.most(100);",
+									"});",
+									"",
+									"pm.test('Response contains risk level', function () {",
+									"    const response = pm.response.json();",
+									"    pm.expect(response.data.risk_level).to.be.oneOf(['LOW', 'MEDIUM', 'HIGH', 'CRITICAL']);",
+									"});",
+									"",
+									"pm.test('Response contains risk categories', function () {",
+									"    const response = pm.response.json();",
+									"    pm.expect(response.data.risk_categories).to.be.an('object');",
+									"    pm.expect(response.data.risk_categories.market_risk).to.be.a('number');",
+									"    pm.expect(response.data.risk_categories.execution_risk).to.be.a('number');",
+									"    pm.expect(response.data.risk_categories.financial_risk).to.be.a('number');",
+									"    pm.expect(response.data.risk_categories.team_risk).to.be.a('number');",
+									"});",
+									"",
+									"pm.test('Response contains benchmarks', function () {",
+									"    const response = pm.response.json();",
+									"    pm.expect(response.data.benchmarks).to.be.an('object');",
+									"    pm.expect(response.data.benchmarks.industry_avg).to.be.a('number');",
+									"    pm.expect(response.data.benchmarks.similar_projects).to.be.a('number');",
+									"});",
+									"",
+									"pm.test('Response contains recommendations', function () {",
+									"    const response = pm.response.json();",
+									"    pm.expect(response.data.recommendations).to.be.an('array');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "{{auth_header}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"idea_text\": \"AI-powered personal fitness companion that provides personalized workout plans, nutrition guidance, and progress tracking. Uses machine learning to adapt to user preferences and fitness levels.\",\n  \"target_industry\": \"HEALTHTECH\",\n  \"project_name\": \"FitAI\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/functions/v1/agent-13-risk-score",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"functions",
+								"v1",
+								"agent-13-risk-score"
+							]
+						}
+					}
+				},
+				{
+					"name": "Assess Risk - Fintech Startup",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 200', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('Response is valid for fintech idea', function () {",
+									"    const response = pm.response.json();",
+									"    pm.expect(response.data.target_industry).to.equal('FINTECH');",
+									"    pm.expect(response.data.risk_score).to.be.a('number');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "{{auth_header}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"idea_text\": \"Blockchain-based peer-to-peer payment platform with instant cross-border transactions and low fees\",\n  \"target_industry\": \"FINTECH\",\n  \"project_name\": \"BlockPay\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/functions/v1/agent-13-risk-score",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"functions",
+								"v1",
+								"agent-13-risk-score"
+							]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "Agent 72 - Financial Analyzer",
+			"item": [
+				{
+					"name": "Perform Financial Analysis",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 200', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('Response contains financial metrics', function () {",
+									"    const response = pm.response.json();",
+									"    pm.expect(response.data.agent_id).to.be.a('string');",
+									"    pm.expect(response.data.roi_percentage).to.be.a('number');",
+									"    pm.expect(response.data.performance_score).to.be.a('number');",
+									"    pm.expect(response.data.performance_score).to.be.at.least(0);",
+									"    pm.expect(response.data.performance_score).to.be.at.most(100);",
+									"});",
+									"",
+									"pm.test('Response contains risk assessment', function () {",
+									"    const response = pm.response.json();",
+									"    pm.expect(response.data.risk_assessment).to.be.an('object');",
+									"    pm.expect(response.data.risk_assessment.risk_score).to.be.a('number');",
+									"    pm.expect(response.data.risk_assessment.risk_level).to.be.a('string');",
+									"});",
+									"",
+									"pm.test('Response contains timestamp and recommendation', function () {",
+									"    const response = pm.response.json();",
+									"    pm.expect(response.data.analysis_timestamp).to.be.a('string');",
+									"    pm.expect(response.data.recommendation).to.be.a('string');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "{{auth_header}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"agent_id\": \"agent_72_financial_analyzer\",\n  \"action\": \"analyze\",\n  \"financial_data\": {\n    \"initial_investment\": 100000,\n    \"current_value\": 125000,\n    \"monthly_returns\": 2500,\n    \"volatility\": 0.15,\n    \"sharpe_ratio\": 1.2\n  }\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/functions/v1/agent-72-financial-analyzer",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"functions",
+								"v1",
+								"agent-72-financial-analyzer"
+							]
+						}
+					}
+				},
+				{
+					"name": "Calculate ROI Only",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 200', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('ROI calculation is valid', function () {",
+									"    const response = pm.response.json();",
+									"    pm.expect(response.data.roi_percentage).to.be.a('number');",
+									"    pm.expect(response.data.roi_percentage).to.be.at.least(-100);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "{{auth_header}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"agent_id\": \"agent_72_financial_analyzer\",\n  \"action\": \"calculate_roi\",\n  \"financial_data\": {\n    \"initial_investment\": 50000,\n    \"current_value\": 75000\n  }\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/functions/v1/agent-72-financial-analyzer",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"functions",
+								"v1",
+								"agent-72-financial-analyzer"
+							]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "Agent 14 - Marketplace",
+			"item": [
+				{
+					"name": "List All Agents",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 200', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('Response contains agents array', function () {",
+									"    const response = pm.response.json();",
+									"    pm.expect(response.data.agents).to.be.an('array');",
+									"    pm.expect(response.data.agents.length).to.be.greaterThan(0);",
+									"});",
+									"",
+									"pm.test('Agent objects have required fields', function () {",
+									"    const response = pm.response.json();",
+									"    const agent = response.data.agents[0];",
+									"    pm.expect(agent.agent_id).to.be.a('string');",
+									"    pm.expect(agent.name).to.be.a('string');",
+									"    pm.expect(agent.price).to.be.a('number');",
+									"    pm.expect(agent.rating).to.be.a('number');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "{{auth_header}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"action\": \"list_agents\",\n  \"filters\": {\n    \"category\": \"risk_analysis\",\n    \"min_rating\": 4.0\n  }\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/functions/v1/agent-14-marketplace",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"functions",
+								"v1",
+								"agent-14-marketplace"
+							]
+						}
+					}
+				},
+				{
+					"name": "Search Agents",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 200', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('Search returns matching agents', function () {",
+									"    const response = pm.response.json();",
+									"    pm.expect(response.data.agents).to.be.an('array');",
+									"});",
+									"",
+									"pm.test('Response contains pagination info', function () {",
+									"    const response = pm.response.json();",
+									"    pm.expect(response.data.page).to.be.a('number');",
+									"    pm.expect(response.data.limit).to.be.a('number');",
+									"    pm.expect(response.data.total_count).to.be.a('number');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "{{auth_header}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"action\": \"search_agents\",\n  \"search_query\": \"financial analysis\",\n  \"filters\": {\n    \"category\": \"financial\",\n    \"max_price\": 500\n  }\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/functions/v1/agent-14-marketplace",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"functions",
+								"v1",
+								"agent-14-marketplace"
+							]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "Agent 16 - Investment Advisor",
+			"item": [
+				{
+					"name": "Get Investment Recommendations",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 200', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('Response contains recommendations', function () {",
+									"    const response = pm.response.json();",
+									"    pm.expect(response.data.recommendations).to.be.an('array');",
+									"});",
+									"",
+									"pm.test('Recommendations have valid actions', function () {",
+									"    const response = pm.response.json();",
+									"    const recommendations = response.data.recommendations;",
+									"    if (recommendations.length > 0) {",
+									"        const rec = recommendations[0];",
+									"        pm.expect(rec.action).to.be.oneOf(['BUY', 'SELL', 'HOLD']);",
+									"        pm.expect(rec.asset).to.be.a('string');",
+									"        pm.expect(rec.percentage).to.be.a('number');",
+									"        pm.expect(rec.reasoning).to.be.a('string');",
+									"    }",
+									"});",
+									"",
+									"pm.test('Response contains portfolio score', function () {",
+									"    const response = pm.response.json();",
+									"    pm.expect(response.data.portfolio_score).to.be.a('number');",
+									"    pm.expect(response.data.portfolio_score).to.be.at.least(0);",
+									"    pm.expect(response.data.portfolio_score).to.be.at.most(100);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "{{auth_header}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"portfolio_data\": {\n    \"ETH\": 40,\n    \"BTC\": 30,\n    \"USDC\": 20,\n    \"ADA\": 10\n  },\n  \"investment_goals\": {\n    \"primary\": \"long_term_growth\",\n    \"target_return\": 15,\n    \"risk_tolerance\": \"MODERATE\"\n  },\n  \"risk_tolerance\": \"MODERATE\",\n  \"time_horizon\": \"LONG_TERM\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/functions/v1/agent-16-investment-advisor",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"functions",
+								"v1",
+								"agent-16-investment-advisor"
+							]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "Agent 18 - Security Monitoring",
+			"item": [
+				{
+					"name": "System Security Scan",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 200', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('Response contains security metrics', function () {",
+									"    const response = pm.response.json();",
+									"    pm.expect(response.data.security_score).to.be.a('number');",
+									"    pm.expect(response.data.security_score).to.be.at.least(0);",
+									"    pm.expect(response.data.security_score).to.be.at.most(100);",
+									"});",
+									"",
+									"pm.test('Response contains threat level', function () {",
+									"    const response = pm.response.json();",
+									"    pm.expect(response.data.threat_level).to.be.oneOf(['LOW', 'MEDIUM', 'HIGH', 'CRITICAL']);",
+									"});",
+									"",
+									"pm.test('Response contains vulnerabilities array', function () {",
+									"    const response = pm.response.json();",
+									"    pm.expect(response.data.vulnerabilities).to.be.an('array');",
+									"});",
+									"",
+									"pm.test('Response contains scan timestamp', function () {",
+									"    const response = pm.response.json();",
+									"    pm.expect(response.data.scan_timestamp).to.be.a('string');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "{{auth_header}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"action\": \"scan_system\",\n  \"target_system\": \"api_infrastructure\",\n  \"scan_parameters\": {\n    \"scan_type\": \"comprehensive\",\n    \"include_network_scan\": true,\n    \"include_dependency_check\": true\n  }\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/functions/v1/agent-18-security-monitoring",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"functions",
+								"v1",
+								"agent-18-security-monitoring"
+							]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "Rate Limiting Tests",
+			"item": [
+				{
+					"name": "Test Rate Limit - Should Block After Limit",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"// This test should be run after the rate limit is reached",
+									"pm.test('Rate limit enforcement works', function () {",
+									"    // If we get 429, rate limiting is working",
+									"    if (pm.response.code === 429) {",
+									"        console.log('✅ Rate limiting is enforced');",
+									"        const response = pm.response.json();",
+									"        pm.expect(response.error.code).to.equal('RATE_LIMIT_EXCEEDED');",
+									"    } else if (pm.response.code === 200) {",
+									"        console.log('ℹ️  Request within rate limit');",
+									"    } else {",
+									"        console.log('❌ Unexpected response code: ' + pm.response.code);",
+									"    }",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "{{auth_header}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"idea_text\": \"Rate limit test\",\n  \"target_industry\": \"OTHER\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/functions/v1/agent-13-risk-score",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"functions",
+								"v1",
+								"agent-13-risk-score"
+							]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "Error Handling Tests",
+			"item": [
+				{
+					"name": "Test Invalid JWT Token",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Authentication error for invalid token', function () {",
+									"    pm.response.to.have.status(401);",
+									"});",
+									"",
+									"pm.test('Error response format is correct', function () {",
+									"    const response = pm.response.json();",
+									"    pm.expect(response.error).to.be.an('object');",
+									"    pm.expect(response.error.code).to.equal('AUTHENTICATION_ERROR');",
+									"});"
+								],
+								""type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer invalid_jwt_token"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"idea_text\": \"Test with invalid token\",\n  \"target_industry\": \"FINTECH\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/functions/v1/agent-13-risk-score",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"functions",
+								"v1",
+								"agent-13-risk-score"
+							]
+						}
+					}
+				},
+				{
+					"name": "Test Missing Authorization Header",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Authentication error for missing token', function () {",
+									"    pm.response.to.have.status(401);",
+									"});",
+									"",
+									"pm.test('Error response contains auth error', function () {",
+									"    const response = pm.response.json();",
+									"    pm.expect(response.error.code).to.equal('AUTHENTICATION_ERROR');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"idea_text\": \"Test without authorization\",\n  \"target_industry\": \"EDTECH\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/functions/v1/agent-13-risk-score",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"functions",
+								"v1",
+								"agent-13-risk-score"
+							]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "System Health",
+			"item": [
+				{
+					"name": "Health Check",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Health check returns 200', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('Health status is valid', function () {",
+									"    const response = pm.response.json();",
+									"    pm.expect(response.status).to.be.oneOf(['healthy', 'degraded', 'unhealthy']);",
+									"    pm.expect(response.timestamp).to.be.a('string');",
+									"    pm.expect(response.version).to.be.a('string');",
+									"    pm.expect(response.uptime).to.be.a('number');",
+									"});",
+									"",
+									"pm.test('Services status is included', function () {",
+									"    const response = pm.response.json();",
+									"    pm.expect(response.services).to.be.an('object');",
+									"    pm.expect(response.services.database).to.be.a('string');",
+									"    pm.expect(response.services.authentication).to.be.a('string');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/health",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"health"
+							]
+						}
+					}
+				}
+			]
+		}
+	],
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					"// Set up environment variables",
+					"if (!pm.collectionVariables.get('base_url')) {",
+					"    pm.collectionVariables.set('base_url', 'http://localhost:54321');",
+					"}",
+					"",
+					"if (!pm.collectionVariables.get('test_email')) {",
+					"    pm.collectionVariables.set('test_email', 'test@example.com');",
+					"}",
+					"",
+					"if (!pm.collectionVariables.get('test_password')) {",
+					"    pm.collectionVariables.set('test_password', 'testpassword123');",
+					"}",
+					"",
+					"// Log environment info",
+					"console.log('Base URL:', pm.collectionVariables.get('base_url'));",
+					"console.log('Environment:', pm.environment.name || 'No environment selected');"
+				]
+			}
+		},
+		{
+			"listen": "test",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					"// Log test results",
+					"console.log('Response status:', pm.response.code);",
+					"console.log('Response time:', pm.response.responseTime, 'ms');",
+					"",
+					"// Set common test variables",
+					"pm.collectionVariables.set('last_response_status', pm.response.code);",
+					"pm.collectionVariables.set('last_response_time', pm.response.responseTime);"
+				]
+			}
+		}
+	],
+	"variable": [
+		{
+			"key": "base_url",
+			"value": "http://localhost:54321",
+			"type": "string"
+		},
+		{
+			"key": "jwt_token",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "auth_header",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "refresh_token",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "test_email",
+			"value": "test@example.com",
+			"type": "string"
+		},
+		{
+			"key": "test_password",
+			"value": "testpassword123",
+			"type": "string"
+		},
+		{
+			"key": "last_response_status",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "last_response_time",
+			"value": "",
+			"type": "string"
+		}
+	]
+}

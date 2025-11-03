@@ -1,0 +1,27 @@
+# Frontend Development Dockerfile
+FROM node:18-alpine
+
+# Set working directory
+WORKDIR /app
+
+# Install dependencies
+COPY stockon-platform/package*.json ./
+RUN npm install --prefer-offline
+
+# Install additional dev dependencies
+RUN npm install -g nodemon
+
+# Copy source code
+COPY stockon-platform/ .
+
+# Set environment variables
+ENV NODE_ENV=development
+ENV REACT_APP_API_URL=http://localhost:8000
+ENV REACT_APP_SUPABASE_URL=http://localhost:54321
+ENV REACT_APP_SUPABASE_ANON_KEY=local_anon_key
+
+# Expose port
+EXPOSE 3000
+
+# Default command for development
+CMD ["npm", "run", "dev"]

@@ -1,0 +1,456 @@
+{
+  "demo_portfolios": [
+    {
+      "id": "demo_main",
+      "name": "Main Investment Portfolio",
+      "user_id": "demo_user",
+      "description": "Primary diversified investment portfolio",
+      "initial_balance": 100000,
+      "current_value": 127500.50,
+      "cash_balance": 15000.25,
+      "invested_amount": 112500.25,
+      "total_return": 27500.50,
+      "total_return_percent": 27.5,
+      "day_change": 1250.75,
+      "day_change_percent": 0.99,
+      "risk_level": "moderate",
+      "status": "active",
+      "created_at": "2024-01-01T00:00:00Z",
+      "positions": [
+        {
+          "symbol": "AAPL",
+          "name": "Apple Inc.",
+          "shares": 500,
+          "average_cost": 165.50,
+          "current_price": 175.43,
+          "market_value": 87715.00,
+          "total_return": 4965.00,
+          "total_return_percent": 6.0,
+          "day_change": 1075.00,
+          "day_change_percent": 1.24,
+          "weight": 68.8
+        },
+        {
+          "symbol": "GOOGL",
+          "name": "Alphabet Inc.",
+          "shares": 200,
+          "average_cost": 135.25,
+          "current_price": 140.25,
+          "market_value": 28050.00,
+          "total_return": 1000.00,
+          "total_return_percent": 3.7,
+          "day_change": -290.00,
+          "day_change_percent": -1.02,
+          "weight": 22.0
+        },
+        {
+          "symbol": "MSFT",
+          "name": "Microsoft Corporation",
+          "shares": 50,
+          "average_cost": 350.00,
+          "current_price": 382.91,
+          "market_value": 19145.50,
+          "total_return": 1645.50,
+          "total_return_percent": 9.4,
+          "day_change": 261.50,
+          "day_change_percent": 1.38,
+          "weight": 15.0
+        }
+      ]
+    },
+    {
+      "id": "demo_growth",
+      "name": "Growth Strategy Portfolio",
+      "user_id": "demo_user",
+      "description": "High-growth technology-focused portfolio",
+      "initial_balance": 50000,
+      "current_value": 68500.25,
+      "cash_balance": 2500.25,
+      "invested_amount": 66000.00,
+      "total_return": 18500.25,
+      "total_return_percent": 37.0,
+      "day_change": 890.50,
+      "day_change_percent": 1.31,
+      "risk_level": "high",
+      "status": "active",
+      "created_at": "2024-02-01T00:00:00Z"
+    }
+  ],
+  "demo_trades": [
+    {
+      "id": "trade_001",
+      "portfolio_id": "demo_main",
+      "symbol": "AAPL",
+      "name": "Apple Inc.",
+      "action": "buy",
+      "shares": 100,
+      "price": 175.50,
+      "total_value": 17550.00,
+      "fees": 7.95,
+      "timestamp": "2024-10-31T09:30:00Z",
+      "status": "executed",
+      "order_type": "market",
+      "strategy": "DCA"
+    },
+    {
+      "id": "trade_002",
+      "portfolio_id": "demo_main",
+      "symbol": "MSFT",
+      "name": "Microsoft Corporation",
+      "action": "sell",
+      "shares": 25,
+      "price": 382.50,
+      "total_value": 9562.50,
+      "fees": 4.95,
+      "timestamp": "2024-10-31T08:15:00Z",
+      "status": "executed",
+      "order_type": "limit",
+      "strategy": "profit_taking"
+    }
+  ],
+  "demo_market_data": {
+    "indices": [
+      {
+        "symbol": "^GSPC",
+        "name": "S&P 500",
+        "value": 4532.88,
+        "change": 25.12,
+        "change_percent": 0.56,
+        "timestamp": "2024-10-31T10:30:00Z"
+      },
+      {
+        "symbol": "^DJI",
+        "name": "Dow Jones",
+        "value": 35420.50,
+        "change": -45.20,
+        "change_percent": -0.13,
+        "timestamp": "2024-10-31T10:30:00Z"
+      },
+      {
+        "symbol": "^IXIC",
+        "name": "NASDAQ",
+        "value": 14285.25,
+        "change": 89.45,
+        "change_percent": 0.63,
+        "timestamp": "2024-10-31T10:30:00Z"
+      }
+    ],
+    "stocks": [
+      {
+        "symbol": "AAPL",
+        "name": "Apple Inc.",
+        "price": 175.43,
+        "change": 2.15,
+        "change_percent": 1.24,
+        "volume": 45678912,
+        "market_cap": 2800000000000,
+        "pe_ratio": 28.5,
+        "dividend_yield": 0.5,
+        "timestamp": "2024-10-31T10:30:00Z"
+      },
+      {
+        "symbol": "GOOGL",
+        "name": "Alphabet Inc.",
+        "price": 140.25,
+        "change": -1.45,
+        "change_percent": -1.02,
+        "volume": 23156789,
+        "market_cap": 1750000000000,
+        "pe_ratio": 24.2,
+        "dividend_yield": 0.0,
+        "timestamp": "2024-10-31T10:30:00Z"
+      },
+      {
+        "symbol": "MSFT",
+        "name": "Microsoft Corporation",
+        "price": 382.91,
+        "change": 5.23,
+        "change_percent": 1.38,
+        "volume": 18765432,
+        "market_cap": 2850000000000,
+        "pe_ratio": 32.1,
+        "dividend_yield": 0.7,
+        "timestamp": "2024-10-31T10:30:00Z"
+      },
+      {
+        "symbol": "TSLA",
+        "name": "Tesla Inc.",
+        "price": 248.87,
+        "change": -3.78,
+        "change_percent": -1.50,
+        "volume": 62345678,
+        "market_cap": 790000000000,
+        "pe_ratio": 65.3,
+        "dividend_yield": 0.0,
+        "timestamp": "2024-10-31T10:30:00Z"
+      },
+      {
+        "symbol": "AMZN",
+        "name": "Amazon.com Inc.",
+        "price": 146.92,
+        "change": 0.85,
+        "change_percent": 0.58,
+        "volume": 34567890,
+        "market_cap": 1520000000000,
+        "pe_ratio": 48.7,
+        "dividend_yield": 0.0,
+        "timestamp": "2024-10-31T10:30:00Z"
+      }
+    ],
+    "cryptocurrencies": [
+      {
+        "symbol": "BTC",
+        "name": "Bitcoin",
+        "price": 67500.25,
+        "change": 1250.50,
+        "change_percent": 1.89,
+        "volume": 25000000000,
+        "market_cap": 1320000000000,
+        "timestamp": "2024-10-31T10:30:00Z"
+      },
+      {
+        "symbol": "ETH",
+        "name": "Ethereum",
+        "price": 2850.75,
+        "change": -45.25,
+        "change_percent": -1.56,
+        "volume": 15000000000,
+        "market_cap": 342000000000,
+        "timestamp": "2024-10-31T10:30:00Z"
+      }
+    ]
+  },
+  "demo_performance": {
+    "portfolio_performance": {
+      "demo_main": {
+        "daily": {
+          "return": 1250.75,
+          "return_percent": 0.99
+        },
+        "weekly": {
+          "return": 5670.25,
+          "return_percent": 4.65
+        },
+        "monthly": {
+          "return": 15230.50,
+          "return_percent": 13.58
+        },
+        "yearly": {
+          "return": 27500.50,
+          "return_percent": 27.5
+        }
+      }
+    },
+    "benchmark_comparison": {
+      "sp500": {
+        "yearly_return": 22.5,
+        "portfolio_return": 27.5,
+        "outperformance": 5.0
+      }
+    },
+    "risk_metrics": {
+      "demo_main": {
+        "volatility": 15.2,
+        "sharpe_ratio": 1.85,
+        "max_drawdown": -8.5,
+        "beta": 1.12,
+        "var_95": -2500.0,
+        "sortino_ratio": 2.15
+      }
+    }
+  },
+  "demo_alerts": [
+    {
+      "id": "alert_001",
+      "type": "price_target",
+      "symbol": "AAPL",
+      "title": "Price Target Reached",
+      "message": "AAPL has reached your target price of $175.00",
+      "severity": "info",
+      "read": false,
+      "created_at": "2024-10-31T08:45:00Z"
+    },
+    {
+      "id": "alert_002",
+      "type": "volatility",
+      "title": "High Volatility Alert",
+      "message": "Portfolio volatility has increased above your threshold",
+      "severity": "warning",
+      "read": false,
+      "created_at": "2024-10-31T09:15:00Z"
+    },
+    {
+      "id": "alert_003",
+      "type": "rebalancing",
+      "title": "Rebalancing Recommended",
+      "message": "Portfolio allocation has drifted from target weights",
+      "severity": "info",
+      "read": true,
+      "created_at": "2024-10-31T07:30:00Z"
+    }
+  ],
+  "demo_agents": [
+    {
+      "id": "agent_001",
+      "name": "Momentum Trader Pro",
+      "type": "trading",
+      "status": "active",
+      "strategy": "momentum",
+      "risk_level": "medium",
+      "created_at": "2024-01-01T00:00:00Z",
+      "performance": {
+        "total_trades": 247,
+        "win_rate": 0.72,
+        "total_return": 0.186,
+        "sharpe_ratio": 1.95,
+        "max_drawdown": -0.045,
+        "last_trade": "2024-10-31T09:30:00Z"
+      },
+      "current_positions": [
+        {
+          "symbol": "AAPL",
+          "action": "buy",
+          "shares": 100,
+          "entry_price": 175.50,
+          "current_price": 175.43,
+          "unrealized_pnl": -7.00
+        }
+      ]
+    },
+    {
+      "id": "agent_002",
+      "name": "Value Scanner AI",
+      "type": "screening",
+      "status": "paused",
+      "strategy": "value",
+      "risk_level": "low",
+      "created_at": "2024-03-01T00:00:00Z",
+      "performance": {
+        "total_trades": 0,
+        "win_rate": 0,
+        "total_return": 0,
+        "sharpe_ratio": 0,
+        "max_drawdown": 0,
+        "last_scan": "2024-10-30T15:20:00Z"
+      },
+      "screening_criteria": {
+        "pe_ratio_max": 15,
+        "debt_to_equity_max": 0.5,
+        "roe_min": 15,
+        "dividend_yield_min": 2.0
+      }
+    }
+  ],
+  "demo_debates": [
+    {
+      "id": "debate_001",
+      "title": "AI Trading vs Human Traders",
+      "topic": "Will AI trading algorithms replace human traders?",
+      "description": "A formal debate about the future of AI in financial markets",
+      "debate_type": "formal",
+      "status": "active",
+      "participants": [
+        {
+          "id": "user_001",
+          "position": "pro",
+          "arguments_count": 3,
+          "last_activity": "2024-10-31T10:15:00Z"
+        },
+        {
+          "id": "user_002",
+          "position": "con",
+          "arguments_count": 2,
+          "last_activity": "2024-10-31T10:20:00Z"
+        }
+      ],
+      "messages": [
+        {
+          "id": "msg_001",
+          "user_id": "user_001",
+          "content": "AI can process vast amounts of data faster than any human, making it superior for pattern recognition in markets.",
+          "timestamp": "2024-10-31T09:30:00Z",
+          "type": "argument"
+        },
+        {
+          "id": "msg_002",
+          "user_id": "user_002",
+          "content": "Human intuition and emotional intelligence cannot be replicated by algorithms, especially in volatile markets.",
+          "timestamp": "2024-10-31T09:45:00Z",
+          "type": "rebuttal"
+        }
+      ],
+      "created_at": "2024-10-31T09:00:00Z",
+      "started_at": "2024-10-31T09:15:00Z"
+    }
+  ],
+  "demo_ventures": [
+    {
+      "id": "venture_001",
+      "name": "QuantumAI Trading Platform",
+      "description": "Next-generation trading platform using quantum computing and AI",
+      "industry": "FinTech",
+      "stage": "prototype",
+      "funding_goal": 2500000,
+      "funding_raised": 750000,
+      "equity_offered": 18.0,
+      "equity_sold": 5.4,
+      "team_size": 8,
+      "milestones_completed": 3,
+      "total_milestones": 8,
+      "target_market": "Institutional traders and hedge funds",
+      "business_model": "SaaS platform with performance-based pricing",
+      "created_at": "2024-01-01T00:00:00Z",
+      "updated_at": "2024-10-31T10:30:00Z",
+      "metrics": {
+        "monthly_recurring_revenue": 50000,
+        "customer_acquisition_cost": 2500,
+        "customer_lifetime_value": 25000,
+        "churn_rate": 0.05
+      }
+    }
+  ],
+  "demo_websocket_events": [
+    {
+      "type": "market_data",
+      "symbol": "AAPL",
+      "price": 175.43,
+      "change": 2.15,
+      "change_percent": 1.24,
+      "timestamp": "2024-10-31T10:30:00Z"
+    },
+    {
+      "type": "trade_update",
+      "portfolio_id": "demo_main",
+      "symbol": "AAPL",
+      "action": "buy",
+      "shares": 100,
+      "price": 175.50,
+      "timestamp": "2024-10-31T09:30:00Z"
+    },
+    {
+      "type": "portfolio_update",
+      "portfolio_id": "demo_main",
+      "total_value": 127500.50,
+      "day_change": 1250.75,
+      "day_change_percent": 0.99,
+      "timestamp": "2024-10-31T10:30:00Z"
+    },
+    {
+      "type": "agent_status",
+      "agent_id": "agent_001",
+      "status": "active",
+      "last_trade": "2024-10-31T09:30:00Z",
+      "performance": {
+        "daily_return": 0.015,
+        "win_rate": 0.72
+      },
+      "timestamp": "2024-10-31T10:30:00Z"
+    },
+    {
+      "type": "system_alert",
+      "severity": "info",
+      "message": "Portfolio rebalancing completed successfully",
+      "timestamp": "2024-10-31T08:00:00Z"
+    }
+  ]
+}

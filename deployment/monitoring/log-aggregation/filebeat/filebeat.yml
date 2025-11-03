@@ -1,0 +1,246 @@
+# Filebeat configuration for 17-agent ecosystem
+
+filebeat.inputs:
+# System logs
+- type: log
+  enabled: true
+  paths:
+    - /var/log/syslog
+    - /var/log/auth.log
+    - /var/log/kern.log
+  fields:
+    log_type: system
+  fields_under_root: true
+
+# Docker container logs
+- type: container
+  paths:
+    - "/var/lib/docker/containers/*/*.log"
+  processors:
+    - add_docker_metadata: ~
+    - add_kubernetes_metadata:
+        host: ${NODE_NAME}
+        matchers:
+        - logs_path:
+            logs_path: "/var/lib/docker/containers"
+
+# Agent service specific logs (if they write to files)
+- type: log
+  enabled: false  # Enable if services write to files
+  paths:
+    - /var/log/agent-core/*.log
+    - /var/log/api-gateway/*.log
+    - /var/log/auth-service/*.log
+    - /var/log/agent-marketplace/*.log
+    - /var/log/portfolio-manager/*.log
+    - /var/log/risk-analyzer/*.log
+    - /var/log/trade-executor/*.log
+    - /var/log/blockchain-service/*.log
+    - /var/log/notification-service/*.log
+    - /var/log/file-storage/*.log
+    - /var/log/email-service/*.log
+    - /var/log/analytics-service/*.log
+    - /var/log/websocket-service/*.log
+    - /var/log/search-service/*.log
+    - /var/log/cache-layer/*.log
+  fields:
+    log_type: application
+    service_category: agent_services
+  fields_under_root: true
+  multiline.pattern: '^\d{4}-\d{2}-\d{2}'
+  multiline.negate: true
+  multiline.match: after
+
+# Nginx access logs
+- type: log
+  enabled: true
+  paths:
+    - /var/log/nginx/access.log
+  fields:
+    log_type: nginx_access
+  fields_under_root: true
+
+# Nginx error logs
+- type: log
+  enabled: true
+  paths:
+    - /var/log/nginx/error.log
+  fields:
+    log_type: nginx_error
+  fields_under_root: true
+
+# Database logs
+- type: log
+  enabled: true
+  paths:
+    - /var/log/postgresql/*.log
+  fields:
+    log_type: postgres
+  fields_under_root: true
+
+# Redis logs
+- type: log
+  enabled: true
+  paths:
+    - /var/log/redis/*.log
+  fields:
+    log_type: redis
+  fields_under_root: true
+
+# Application-specific log patterns
+- type: log
+  enabled: true
+  paths:
+    - /var/log/app/*.log
+  fields:
+    log_type: application
+  fields_under_root: true
+  json.keys_under_root: true
+  json.add_error_key: true
+
+# Security logs
+- type: log
+  enabled: true
+  paths:
+    - /var/log/audit/*.log
+  fields:
+    log_type: audit
+  fields_under_root: true
+
+# Monitoring logs
+- type: log
+  enabled: true
+  paths:
+    - /var/log/prometheus/*.log
+    - /var/log/grafana/*.log
+    - /var/log/alertmanager/*.log
+  fields:
+    log_type: monitoring
+  fields_under_root: true
+
+# Filebeat own logs
+- type: log
+  paths:
+    - /var/log/filebeat/filebeat
+  fields:
+    log_type: filebeat
+  fields_under_root: true
+
+# Global fields for all logs
+fields:
+  environment: production
+  cluster: 17-agent-ecosystem
+  team: sre
+fields_under_root: true
+
+# Processors for log enrichment
+processors:
+# Add Docker metadata
+- add_docker_metadata: ~
+
+# Add Kubernetes metadata (if running in K8s)
+- add_kubernetes_metadata:
+    host: ${NODE_NAME}
+    matchers:
+    - logs_path:
+        logs_path: "/var/lib/docker/containers"
+
+# Extract container ID
+- dissect:
+    tokenizer: "/var/lib/docker/containers/%{container.id}/%{container.id}-json.log"
+    field: "log.file.path"
+    target_prefix: "docker"
+
+# Drop debug logs
+- drop_fields:
+    fields: ["ecs", "agent", "input", "host"]
+    ignore_missing: true
+
+# Add timestamp
+- timestamp:
+    field: "@timestamp"
+    layouts:
+      - '2006-01-02T15:04:05.000Z'
+      - '2006-01-02 15:04:05'
+
+# Extract HTTP information from Nginx logs
+- if fields.log_type == nginx_access:
+    grok:
+      field: message
+      patterns:
+        - '%{COMBINEDAPACHELOG}'
+      ignore_missing: true
+
+# Extract error severity from various log formats
+- if fields.log_type == nginx_error or fields.log_type == application:
+    dissect:
+      tokenizer: '%{timestamp} [%{log_level}] %{message}'
+      field: message
+      target_prefix: parsed
+
+# Security event detection
+- if fields.log_type == audit or fields.log_type == system or contains.message, "login":
+    mutate:
+      add_field:
+        security_relevant: "true"
+
+# Performance monitoring
+- if contains.message, "duration":
+    mutate:
+      add_field:
+        performance_log: "true"
+
+# Error detection
+- if contains.message, "ERROR" or contains.message, "Exception":
+    mutate:
+      add_field:
+        is_error: "true"
+      add_tag: ["error"]
+
+# Warning detection
+- if contains.message, "WARN" or contains.message, "WARNING":
+    mutate:
+      add_field:
+        is_warning: "true"
+      add_tag: ["warning"]
+
+# Setup filebeat to send to Logstash
+output.logstash:
+  hosts: ["logstash:5044"]
+  # Use compression for better performance
+  compression_level: 5
+
+# Alternative: Send directly to Elasticsearch (enable if Logstash is not available)
+# output.elasticsearch:
+#   hosts: ["elasticsearch:9200"]
+#   index: "filebeat-%{+yyyy.MM.dd}"
+
+# Monitoring configuration
+xpack.monitoring.enabled: true
+xpack.monitoring.elasticsearch.hosts: ["elasticsearch:9200"]
+
+# Logging configuration
+logging.level: info
+logging.to_files: true
+logging.files:
+  path: /var/log/filebeat
+  name: filebeat
+  keepfiles: 7
+  permissions: 0644
+
+# Queue configuration
+queue.mem:
+  events: 4096
+  flush.min_events: 512
+  flush.timeout: 5s
+
+# Shipper configuration
+shipper:
+  name: "17-agent-ecosystem"
+  tags: ["production", "monitoring", "docker"]
+
+# Network configuration
+network:
+  read_timeout: 30s
+  write_timeout: 30s
+  compress_level: 5

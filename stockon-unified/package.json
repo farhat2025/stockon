@@ -1,0 +1,50 @@
+{
+  "name": "stockon-unified",
+  "version": "1.0.0",
+  "description": "StockOn Unified Project - AI-powered stock analysis and venture building platform",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*",
+    "shared/*",
+    "tools/*"
+  ],
+  "scripts": {
+    "dev": "concurrently \"npm run dev:frontend\" \"npm run dev:backend\"",
+    "dev:frontend": "npm run dev --workspace=apps/main-app",
+    "dev:backend": "cd backend/orchestrator && python -m uvicorn src.main:app --reload",
+    "build": "npm run build:frontend && npm run build:backend",
+    "build:frontend": "npm run build --workspace=apps/main-app",
+    "build:backend": "cd backend/orchestrator && python -m py_compile -r src/",
+    "test": "npm run test:all",
+    "test:frontend": "npm run test --workspace=apps/main-app",
+    "test:backend": "cd backend/orchestrator && python -m pytest tests/",
+    "test:all": "concurrently \"npm run test:frontend\" \"npm run test:backend\" \"npm run test:integration\" \"npm run test:e2e\"",
+    "test:integration": "npm run test --workspace=testing/integration",
+    "test:e2e": "npm run test --workspace=testing/e2e",
+    "lint": "eslint . --ext .ts,.tsx,.js,.jsx",
+    "format": "prettier --write .",
+    "clean": "npm run clean:frontend && npm run clean:backend",
+    "clean:frontend": "npm run clean --workspace=apps/main-app",
+    "clean:backend": "cd backend && find . -type f -name \"*.pyc\" -delete && find . -type d -name \"__pycache__\" -delete",
+    "docker:build": "docker-compose build",
+    "docker:up": "docker-compose up -d",
+    "docker:down": "docker-compose down",
+    "deploy:staging": "./scripts/deployment/deploy-staging.sh",
+    "deploy:production": "./scripts/deployment/deploy-production.sh"
+  },
+  "devDependencies": {
+    "@typescript-eslint/eslint-plugin": "^6.0.0",
+    "@typescript-eslint/parser": "^6.0.0",
+    "concurrently": "^8.2.0",
+    "eslint": "^8.45.0",
+    "eslint-config-prettier": "^8.8.0",
+    "eslint-plugin-prettier": "^5.0.0",
+    "prettier": "^3.0.0",
+    "typescript": "^5.1.6"
+  },
+  "engines": {
+    "node": ">=18.0.0",
+    "npm": ">=9.0.0"
+  }
+}

@@ -1,0 +1,7 @@
+
+> stockon-complete-platform@1.0.0 build /workspace/stockon-complete-vercel-final
+> vite build
+
+sh: 1: vite: Permission denied
+ ELIFECYCLE  Command failed.
+ WARN   Local package.json exists, but node_modules missing, did you mean to install?

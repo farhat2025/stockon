@@ -1,0 +1,311 @@
+{
+  "test_suite": "STOCKON Comprehensive Security Tests",
+  "execution_time": "2025-11-02T22:11:08.715511+00:00",
+  "summary": {
+    "total_tests": 32,
+    "passed": 0,
+    "failed": 32,
+    "success_rate": "0.0%",
+    "security_violations": 0
+  },
+  "test_results": [
+    {
+      "test_name": "test_rls_admin_full_access",
+      "result": "FAIL",
+      "timestamp": "2025-11-02T22:11:08.714956+00:00",
+      "details": {
+        "error": "TestRLSIntegrity.test_rls_admin_full_access() missing 1 required positional argument: 'security_suite'",
+        "error_type": "TypeError"
+      }
+    },
+    {
+      "test_name": "test_rls_anonymous_limited_access",
+      "result": "FAIL",
+      "timestamp": "2025-11-02T22:11:08.714975+00:00",
+      "details": {
+        "error": "TestRLSIntegrity.test_rls_anonymous_limited_access() missing 1 required positional argument: 'security_suite'",
+        "error_type": "TypeError"
+      }
+    },
+    {
+      "test_name": "test_rls_insert_user_forgery_fails",
+      "result": "FAIL",
+      "timestamp": "2025-11-02T22:11:08.714985+00:00",
+      "details": {
+        "error": "TestRLSIntegrity.test_rls_insert_user_forgery_fails() missing 1 required positional argument: 'security_suite'",
+        "error_type": "TypeError"
+      }
+    },
+    {
+      "test_name": "test_rls_select_user_access_own_data",
+      "result": "FAIL",
+      "timestamp": "2025-11-02T22:11:08.714993+00:00",
+      "details": {
+        "error": "TestRLSIntegrity.test_rls_select_user_access_own_data() missing 1 required positional argument: 'security_suite'",
+        "error_type": "TypeError"
+      }
+    },
+    {
+      "test_name": "test_rls_select_user_cannot_access_other_user_data",
+      "result": "FAIL",
+      "timestamp": "2025-11-02T22:11:08.715001+00:00",
+      "details": {
+        "error": "TestRLSIntegrity.test_rls_select_user_cannot_access_other_user_data() missing 1 required positional argument: 'security_suite'",
+        "error_type": "TypeError"
+      }
+    },
+    {
+      "test_name": "test_rls_service_key_protection",
+      "result": "FAIL",
+      "timestamp": "2025-11-02T22:11:08.715009+00:00",
+      "details": {
+        "error": "TestRLSIntegrity.test_rls_service_key_protection() missing 1 required positional argument: 'security_suite'",
+        "error_type": "TypeError"
+      }
+    },
+    {
+      "test_name": "test_jwt_admin_privileges",
+      "result": "FAIL",
+      "timestamp": "2025-11-02T22:11:08.715039+00:00",
+      "details": {
+        "error": "TestJWTValidation.test_jwt_admin_privileges() missing 1 required positional argument: 'security_suite'",
+        "error_type": "TypeError"
+      }
+    },
+    {
+      "test_name": "test_jwt_invalid_format",
+      "result": "FAIL",
+      "timestamp": "2025-11-02T22:11:08.715047+00:00",
+      "details": {
+        "error": "TestJWTValidation.test_jwt_invalid_format() missing 1 required positional argument: 'security_suite'",
+        "error_type": "TypeError"
+      }
+    },
+    {
+      "test_name": "test_jwt_missing_token",
+      "result": "FAIL",
+      "timestamp": "2025-11-02T22:11:08.715054+00:00",
+      "details": {
+        "error": "TestJWTValidation.test_jwt_missing_token() missing 1 required positional argument: 'security_suite'",
+        "error_type": "TypeError"
+      }
+    },
+    {
+      "test_name": "test_jwt_permission_validation",
+      "result": "FAIL",
+      "timestamp": "2025-11-02T22:11:08.715061+00:00",
+      "details": {
+        "error": "TestJWTValidation.test_jwt_permission_validation() missing 1 required positional argument: 'security_suite'",
+        "error_type": "TypeError"
+      }
+    },
+    {
+      "test_name": "test_jwt_token_expiry_simulation",
+      "result": "FAIL",
+      "timestamp": "2025-11-02T22:11:08.715068+00:00",
+      "details": {
+        "error": "TestJWTValidation.test_jwt_token_expiry_simulation() missing 1 required positional argument: 'security_suite'",
+        "error_type": "TypeError"
+      }
+    },
+    {
+      "test_name": "test_jwt_valid_user_token",
+      "result": "FAIL",
+      "timestamp": "2025-11-02T22:11:08.715076+00:00",
+      "details": {
+        "error": "TestJWTValidation.test_jwt_valid_user_token() missing 1 required positional argument: 'security_suite'",
+        "error_type": "TypeError"
+      }
+    },
+    {
+      "test_name": "test_audit_log_critical_operations",
+      "result": "FAIL",
+      "timestamp": "2025-11-02T22:11:08.715105+00:00",
+      "details": {
+        "error": "TestAuditLogging.test_audit_log_critical_operations() missing 2 required positional arguments: 'security_suite' and 'audit_logger_mock'",
+        "error_type": "TypeError"
+      }
+    },
+    {
+      "test_name": "test_audit_log_data_access",
+      "result": "FAIL",
+      "timestamp": "2025-11-02T22:11:08.715113+00:00",
+      "details": {
+        "error": "TestAuditLogging.test_audit_log_data_access() missing 2 required positional arguments: 'security_suite' and 'audit_logger_mock'",
+        "error_type": "TypeError"
+      }
+    },
+    {
+      "test_name": "test_audit_log_security_violation",
+      "result": "FAIL",
+      "timestamp": "2025-11-02T22:11:08.715121+00:00",
+      "details": {
+        "error": "TestAuditLogging.test_audit_log_security_violation() missing 2 required positional arguments: 'security_suite' and 'audit_logger_mock'",
+        "error_type": "TypeError"
+      }
+    },
+    {
+      "test_name": "test_audit_log_user_login",
+      "result": "FAIL",
+      "timestamp": "2025-11-02T22:11:08.715129+00:00",
+      "details": {
+        "error": "TestAuditLogging.test_audit_log_user_login() missing 2 required positional arguments: 'security_suite' and 'audit_logger_mock'",
+        "error_type": "TypeError"
+      }
+    },
+    {
+      "test_name": "test_command_injection_attack_detection",
+      "result": "FAIL",
+      "timestamp": "2025-11-02T22:11:08.715157+00:00",
+      "details": {
+        "error": "TestPenetrationScenarios.test_command_injection_attack_detection() missing 1 required positional argument: 'security_suite'",
+        "error_type": "TypeError"
+      }
+    },
+    {
+      "test_name": "test_path_traversal_attack",
+      "result": "FAIL",
+      "timestamp": "2025-11-02T22:11:08.715165+00:00",
+      "details": {
+        "error": "TestPenetrationScenarios.test_path_traversal_attack() missing 1 required positional argument: 'security_suite'",
+        "error_type": "TypeError"
+      }
+    },
+    {
+      "test_name": "test_privilege_escalation_attempts",
+      "result": "FAIL",
+      "timestamp": "2025-11-02T22:11:08.715172+00:00",
+      "details": {
+        "error": "TestPenetrationScenarios.test_privilege_escalation_attempts() missing 1 required positional argument: 'security_suite'",
+        "error_type": "TypeError"
+      }
+    },
+    {
+      "test_name": "test_sql_injection_attack_detection",
+      "result": "FAIL",
+      "timestamp": "2025-11-02T22:11:08.715179+00:00",
+      "details": {
+        "error": "TestPenetrationScenarios.test_sql_injection_attack_detection() missing 1 required positional argument: 'security_suite'",
+        "error_type": "TypeError"
+      }
+    },
+    {
+      "test_name": "test_xss_attack_detection",
+      "result": "FAIL",
+      "timestamp": "2025-11-02T22:11:08.715186+00:00",
+      "details": {
+        "error": "TestPenetrationScenarios.test_xss_attack_detection() missing 1 required positional argument: 'security_suite'",
+        "error_type": "TypeError"
+      }
+    },
+    {
+      "test_name": "test_agent_13_risk_score_security",
+      "result": "FAIL",
+      "timestamp": "2025-11-02T22:11:08.715212+00:00",
+      "details": {
+        "error": "TestAgentSecurity.test_agent_13_risk_score_security() missing 1 required positional argument: 'security_suite'",
+        "error_type": "TypeError"
+      }
+    },
+    {
+      "test_name": "test_agent_4_dao_governance_security",
+      "result": "FAIL",
+      "timestamp": "2025-11-02T22:11:08.715220+00:00",
+      "details": {
+        "error": "TestAgentSecurity.test_agent_4_dao_governance_security() missing 1 required positional argument: 'security_suite'",
+        "error_type": "TypeError"
+      }
+    },
+    {
+      "test_name": "test_agent_72_financial_analyzer_security",
+      "result": "FAIL",
+      "timestamp": "2025-11-02T22:11:08.715227+00:00",
+      "details": {
+        "error": "TestAgentSecurity.test_agent_72_financial_analyzer_security() missing 1 required positional argument: 'security_suite'",
+        "error_type": "TypeError"
+      }
+    },
+    {
+      "test_name": "test_all_agents_jwt_requirement",
+      "result": "FAIL",
+      "timestamp": "2025-11-02T22:11:08.715234+00:00",
+      "details": {
+        "error": "TestAgentSecurity.test_all_agents_jwt_requirement() missing 1 required positional argument: 'security_suite'",
+        "error_type": "TypeError"
+      }
+    },
+    {
+      "test_name": "test_ddos_protection",
+      "result": "FAIL",
+      "timestamp": "2025-11-02T22:11:08.715260+00:00",
+      "details": {
+        "error": "TestRateLimiting.test_ddos_protection() missing 1 required positional argument: 'security_suite'",
+        "error_type": "TypeError"
+      }
+    },
+    {
+      "test_name": "test_rate_limiting_different_agents",
+      "result": "FAIL",
+      "timestamp": "2025-11-02T22:11:08.715268+00:00",
+      "details": {
+        "error": "TestRateLimiting.test_rate_limiting_different_agents() missing 1 required positional argument: 'security_suite'",
+        "error_type": "TypeError"
+      }
+    },
+    {
+      "test_name": "test_rate_limiting_exceeded",
+      "result": "FAIL",
+      "timestamp": "2025-11-02T22:11:08.715419+00:00",
+      "details": {
+        "error": "TestRateLimiting.test_rate_limiting_exceeded() missing 1 required positional argument: 'security_suite'",
+        "error_type": "TypeError"
+      }
+    },
+    {
+      "test_name": "test_rate_limiting_normal_usage",
+      "result": "FAIL",
+      "timestamp": "2025-11-02T22:11:08.715430+00:00",
+      "details": {
+        "error": "TestRateLimiting.test_rate_limiting_normal_usage() missing 1 required positional argument: 'security_suite'",
+        "error_type": "TypeError"
+      }
+    },
+    {
+      "test_name": "test_input_character_validation",
+      "result": "FAIL",
+      "timestamp": "2025-11-02T22:11:08.715460+00:00",
+      "details": {
+        "error": "TestInputValidation.test_input_character_validation() missing 1 required positional argument: 'security_suite'",
+        "error_type": "TypeError"
+      }
+    },
+    {
+      "test_name": "test_input_size_validation",
+      "result": "FAIL",
+      "timestamp": "2025-11-02T22:11:08.715467+00:00",
+      "details": {
+        "error": "TestInputValidation.test_input_size_validation() missing 1 required positional argument: 'security_suite'",
+        "error_type": "TypeError"
+      }
+    },
+    {
+      "test_name": "test_json_structure_validation",
+      "result": "FAIL",
+      "timestamp": "2025-11-02T22:11:08.715475+00:00",
+      "details": {
+        "error": "TestInputValidation.test_json_structure_validation() missing 1 required positional argument: 'security_suite'",
+        "error_type": "TypeError"
+      }
+    }
+  ],
+  "security_violations": [],
+  "recommendations": [
+    "Regularly update dependencies and security patches",
+    "Implement comprehensive logging and monitoring",
+    "Conduct regular penetration testing",
+    "Implement security headers (HSTS, CSP, X-Frame-Options)",
+    "Use HTTPS for all communications",
+    "Implement proper error handling to prevent information leakage",
+    "Regular security audits and code reviews"
+  ]
+}

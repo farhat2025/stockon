@@ -1,0 +1,28 @@
+
+> react_repo@0.0.0 build
+> pnpm install --prefer-offline && rm -rf node_modules/.vite-temp && tsc -b && vite build
+
+Lockfile is up to date, resolution step is skipped
+Already up to date
+
+╭ Warning ─────────────────────────────────────────────────────────────────────╮
+│                                                                              │
+│   Ignored build scripts: esbuild.                                            │
+│   Run "pnpm approve-builds" to pick which dependencies should be allowed     │
+│   to run scripts.                                                            │
+│                                                                              │
+╰──────────────────────────────────────────────────────────────────────────────╯
+
+Done in 1.4s using pnpm v10.12.4
+[36mvite v6.2.6 [32mbuilding for production...[36m[39m
+transforming...
+Browserslist: browsers data (caniuse-lite) is 6 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+[32m✓[39m 120 modules transformed.
+rendering chunks...
+computing gzip size...
+[2mdist/[22m[32mindex.html                 [39m[1m[2m  0.35 kB[22m[1m[22m[2m │ gzip:   0.25 kB[22m
+[2mdist/[22m[2massets/[22m[35mindex-DDenRQHT.css  [39m[1m[2m 14.39 kB[22m[1m[22m[2m │ gzip:   3.27 kB[22m
+[2mdist/[22m[2massets/[22m[36mindex-CrydzAFB.js   [39m[1m[2m443.98 kB[22m[1m[22m[2m │ gzip: 102.99 kB[22m
+[32m✓ built in 4.08s[39m

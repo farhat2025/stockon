@@ -1,0 +1,37 @@
+{
+  "version": 2,
+  "functions": {
+    "api/**/*.js": {
+      "maxDuration": 30
+    },
+    "api/**/*.ts": {
+      "maxDuration": 30
+    }
+  },
+  "rewrites": [
+    { "source": "/api/agent-5-market-maker", "destination": "/api/agent-5-market-maker" },
+    { "source": "/api/agent-6-kyc-aml", "destination": "/api/agent-6-kyc-aml" },
+    { "source": "/api/agent-7-analytics", "destination": "/api/agent-7-analytics" },
+    { "source": "/api/agent-8-legal-compliance", "destination": "/api/agent-8-legal-compliance" },
+    { "source": "/api/agent-9-token-economics", "destination": "/api/agent-9-token-economics" },
+    { "source": "/api/agent-10-project-onboarding", "destination": "/api/agent-10-project-onboarding" },
+    { "source": "/api/agent-11-community-manager", "destination": "/api/agent-11-community-manager" },
+    { "source": "/api/agent-12-smart-contract-deployer", "destination": "/api/agent-12-smart-contract-deployer" },
+    { "source": "/api/agent-15-marketing-growth", "destination": "/api/agent-15-marketing-growth" },
+    { "source": "/api/agent-17-oracle", "destination": "/api/agent-17-oracle" },
+    { "source": "/api/agent-18-security-monitoring", "destination": "/api/agent-18-security-monitoring" },
+    { "source": "/api/agent-19-education", "destination": "/api/agent-19-education" },
+    { "source": "/api/agent-20-ai-assistant", "destination": "/api/agent-20-ai-assistant" }
+  ],
+  "headers": [
+    {
+      "source": "/api/(.*)",
+      "headers": [
+        { "key": "Access-Control-Allow-Credentials", "value": "false" },
+        { "key": "Access-Control-Allow-Origin", "value": "*" },
+        { "key": "Access-Control-Allow-Methods", "value": "GET,OPTIONS,PATCH,DELETE,POST,PUT" },
+        { "key": "Access-Control-Allow-Headers", "value": "X-CSRF-Token, X-Requested-With, Accept, Accept-Version, Content-Length, Content-MD5, Content-Type, Date, X-Api-Version, Authorization, x-client-info, apikey" }
+      ]
+    }
+  ]
+}

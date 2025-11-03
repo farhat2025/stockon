@@ -1,0 +1,90 @@
+
+
+🏛️ المعيار الموحد لبنية وكلاء Stockon (The Agent Blueprint)سنتبنى بنية الخدمات المصغرة الآلية (Autonomous Microservices)، حيث يتم تصنيف كل وكيل إلى نوعين رئيسيين بناءً على حاجته لاستخدام نموذج اللغة الكبير (LLM).I. التصنيف الموحد للوكلاء (Agent Types)لدينا نوعان فقط من الوكلاء، وهذا يقلل التعقيد ويوضح متطلبات الحوسبة:النوعالوصفالاستخدام الرئيسيمتطلبات الحوسبةأمثلة (مما تم بناؤه)1. الوكيل الذكي (LLM-Powered)وكيل يتخذ قرارات نوعية (Qualitative) أو إبداعية (Creative) أو تحليلية معقدة.التقييم، التلخيص، التوصية، التصميم.عالية (يتطلب MiniMax LLM وذاكرة Vector).#1 Validator, #4 DAO Engine, #16 Advisor2. الوكيل الصارم (Deterministic)وكيل يتخذ قرارات كمية (Quantitative) أو تنفيذية (Transactional) أو إجرائية (Procedural).معالجة الدفع، تسجيل البيانات، الفرز، المتابعة الزمنية.منخفضة (منطق برمجي صارم/Python/SQL).#2 Custodian, #13 Risk Score, #72 PerformanceII. البنية المعمارية الموحدة (The Standard Stack)سيتبع كل وكيل نفس مكدس التكنولوجيا لضمان التوافق:المكونالمعيار الموحدالوصف1. الأساسPython (FastAPI)إطار عمل موحد لجميع الوكلاء (Deterministic و LLM) لسرعة التنفيذ ونقاط API.2. الـ LLMMiniMax LLMالمكون الأساسي للوكلاء الذكية (Type 1). يتم استدعاؤه كواجهة API خارجية.3. الذاكرة الرئيسيةPostgreSQL (Supabase)جميع الوكلاء يقرأون ويكتبون من وإلى قاعدة بيانات موحدة (الـ Schemas التي صممناها).4. الأدوات (Tools/I/O)HTTP/FastAPI Callsيجب أن يتصل الوكلاء ببعضهم البعض عبر واجهات API موحدة (Agents call Agents).5. التزامن/الجدولةCron Jobs / WebSocketsAgent #72 (الـ Cron Job) هو المسؤول عن تفعيل الوكلاء الآخرين بشكل دوري.III. توحيد واجهات الوكيل (Standardized I/O and Communication)هذه هي القواعد التي يجب أن يتبعها المبرمج لتتمكن الوكلاء من التفاهم:القاعدةالوصفمثال1. نقطة API موحدةيجب أن ينشر كل وكيل واجهة /api/{agent-name}/.../api/dao/proposals، /api/payments/escrow2. الاستدعاء كأداةيجب أن يُبنى كل وكيل بحيث يمكن استدعاؤه كـ tool.function() من داخل وكيل آخر.Agent #1 يستدعي tool.call_agent_13_risk()3. حالة الخطأ (Error State)يجب أن يُرجع الوكيل دائماً استجابة (JSON) تحتوي على حقل success: bool وحقل error_code في حالة الفشل.يمنع هذا فشل سلسلة التفكير (Chain of Thought) للوكيل المُستدعي.4. الذاكرة المرجعيةيجب أن يحمل كل طلب user_id أو agent_id مرجعي للسماح للوكلاء بالاطلاع على السياق في الذاكرة المشتركة.يتم تمرير proposer_id في كل خطوة حوكمة.IV. تصنيف الـ 15 وكيلًا المتبقيين لضمان التوافقسنقوم الآن بتطبيق هذا المعيار على الوكلاء الـ 15 المتبقين في هيكلك العام (بافتراض التصنيفات الوظيفية القياسية):الوكيل (Agent)النوع الموحدالوظيفة الرئيسية#3 Viral Growth Agentذكي (LLM-Powered)تحليل سلوك المستخدمين (Usage Logs) وتوليد خطط نمو تجريبية.#5 Regulatory Monitorذكي (LLM-Powered)تحليل اللوائح الجديدة وتقييم الامتثال للمشاريع.#7 Business Model Designerذكي (LLM-Powered)اقتراح نماذج إيرادات مبتكرة (B2B, SaaS, DAO).#88 Tax Reporting Agentصارم (Deterministic)حساب الضرائب وتوليد تقارير الامتثال المالي (IRS/VAT).#11 Quality Assurance (QA)صارم (Deterministic)تشغيل اختبارات الكود (Test Runner) والتحقق من التغطية.#34 DevOps Agentصارم (Deterministic)إدارة مستودعات GitHub، وتفعيل CI/CD، وإدارة البيئات.#89 Project Managerصارم (Deterministic)تتبع حالة المهام، إدارة Bounties، ومراقبة الجداول الزمنية.
+
+
+🏛️ المعيار الموحد لبنية وكلاء Stockon (The Agent Blueprint)
+📋 جدول المحتويات
+التصنيف الموحد
+البنية المعمارية
+القوالب القياسية
+نظام الاتصال
+دليل التطوير
+تطبيقات عملية
+I. التصنيف الموحد للوكلاء
+📊 جدول التصنيف الكامل
+الوكيل	النوع	الوظيفة	LLM	الأدوات الرئيسية
+#1 Validator	🧠 ذكي	تقييم فكرة المشروع	MiniMax	Market Data, Risk Assessment
+#2 Custodian	⚙️ صارم	إدارة العقود الذكية	❌	Blockchain, Escrow Lock
+#4 DAO Engine	🧠 ذكي	إدارة الحوكمة	MiniMax	Proposal Summary, Impact Assessment
+#13 Risk Analyzer	⚙️ صارم	حساب درجة المخاطر	❌	Statistical Models, Historical Data
+#16 Advisor	🧠 ذكي	التوصيات الاستثمارية	MiniMax	User Profile, Portfolio Analysis
+#72 Performance	⚙️ صارم	تحليل الأداء المالي	❌	ROI Calculations, Revenue Tracking
+#3 Viral Growth	🧠 ذكي	استراتيجيات النمو	MiniMax	User Behavior, Growth Hacks
+#5 Regulatory	🧠 ذكي	مراقبة الامتثال	MiniMax	Legal APIs, Policy Documents
+#7 Business Designer	🧠 ذكي	تصميم نماذج الأعمال	MiniMax	Revenue Models, Market Analysis
+#8 Tax Reporter	⚙️ صارم	التقارير الضريبية	❌	Tax Calculations, IRS/VAT APIs
+#11 QA Agent	⚙️ صارم	ضمان الجودة	❌	Test Runner, Code Coverage
+#34 DevOps	⚙️ صارم	إدارة البنية التحتية	❌	GitHub, CI/CD, Docker
+#89 Project Manager	⚙️ صارم	إدارة المشاريع	❌	Task Tracking, Bounties
+#14 Marketplace	⚙️ صارم	إدارة السوق	❌	Search, Filter, Pagination
+#21 Support Bot	🧠 ذكي	الدعم الفني	MiniMax	Chat, Knowledge Base
+II. البنية المعمارية الموحدة
+🔧 المكدس التقني القياسي
+YAML
+
+# agent_stack.yaml - المعيار الموحد
+
+core:
+  framework: FastAPI 0.104+
+  language: Python 3.11+
+  async: asyncio / httpx
+
+intelligence:
+  llm_provider: MiniMax
+  model: abab5.5-chat
+  fallback: Rule-based Logic
+
+memory:
+  primary_db: PostgreSQL 15+ (Supabase)
+  cache: Redis 7+
+  vector_store: pgvector (للوكلاء الذكية)
+
+communication:
+  protocol: HTTP/REST
+  format: JSON
+  authentication: JWT / API Keys
+
+tools:
+  inter_agent: HTTP Client (httpx)
+  blockchain: Web3.py / Ethers.js
+  scheduler: APScheduler
+
+monitoring:
+  logging: Python logging / Loguru
+  metrics: Prometheus (optional)
+  tracing: OpenTelemetry (optional)
+📁 هيكل المجلدات الموحد
+text
+
+stockon-agents/
+├── 
+🏛️ إكمال المعيار الموحد لبنية وكلاء Stockonلإنهاء هذه الوثيقة المعمارية بالكامل، نحتاج إلى إكمال الأقسام المتبقية التي تحدد كيفية تواصل الوكلاء وتنفيذ التعليمات بشكل قياسي.III. القوالب القياسية وهيكل المجلدات الموحديجب أن نحدد ملفاً مرجعياً واحداً يتبعه كل مبرمج عند إنشاء وكيل جديد.stockon-agents/
+├── agent-xx-name/                      # مجلد الوكيل (Agent #XX)
+│   ├── main.py                         # نقطة البداية وواجهات API (FastAPI)
+│   ├── core/                           # منطق الوكيل الأساسي
+│   │   ├── logic.py                  # المنطق البرمجي الصارم (للوكيل الصارم)
+│   │   └── llm_manager.py            # معالجة استدعاءات MiniMax (للوكيل الذكي)
+│   ├── tools/                          # أدوات الاتصال الخارجي والداخلي
+│   │   ├── database_ops.py           # عمليات القراءة/الكتابة لـ PostgreSQL
+│   │   ├── agent_calls.py            # استدعاء وكلاء آخرين (مثلاً: Agent #1 يستدعي Agent #13)
+│   │   └── external_services.py      # أدوات خارجية (GitHub, Stripe, Legal APIs)
+│   ├── models/                         # نماذج Pydantic للـ I/O
+│   │   └── models.py                 # نماذج البيانات الخاصة بالوكيل
+│   └── tests/                          # ملفات الاختبار
+├── shared/                             # المكونات المشتركة بين جميع الوكلاء
+│   ├── db_session.py                 # إعداد Session لقاعدة البيانات
+│   ├── error_handling.py             # معالجة الأخطاء القياسية
+│   └── blockchain_utils.py           # محاكاة البلوكشين (للكل)
+└── .env                                # ملف الإعدادات البيئية
+IV. نظام الاتصال والتعاون بين الوكلاء (Inter-Agent Communication)لضمان أن الوكلاء الـ 15 يمكنهم العمل معاً بسلاسة، يجب أن تكون هناك قاعدة واضحة لكيفية اتصال الوكيل بزميله:القاعدةالوصفمثال تطبيقي1. الاستدعاء المتزامن (Synchronous Call)الوكيل A يستدعي الوكيل B مباشرة عبر HTTP/REST API وينتظر الاستجابة فوراً.Agent #1 (Validator) يستدعي Agent #13 (Risk Analyzer) للحصول على درجة المخاطر قبل إنهاء تقريره.2. الاستدعاء غير المتزامن (Asynchronous Call)الوكيل A يطلق أمراً (Event) لـ وكيل B ويستمر في العمل دون انتظار الرد. يتم استخدام نظام System_Events في قاعدة البيانات (أو WebSockets).Agent #2 (Custodian) يطلق أمراً "Payment_Confirmed" إلى Agent #28 (Notification) لإرسال إشعار للمستثمر.3. التوثيق المتبادل (Mutual Trust)لا يوجد وكيل يثق في بيانات وكيل آخر ما لم يكن المصدر موثقاً. يتم استخدام مفاتيح API داخلية مشتركة (JWT/API Key) بين الوكلاء.يجب أن يتأكد Agent #2 أن الطلب بتنفيذ قرار DAO قد جاء فعلاً من Agent #4 وليس من مصدر خارجي.V. دليل التطوير وتطبيقات عملية: الوكيل #5 (Regulatory Monitor)لإنهاء الوثيقة، نطبق المعيار على وكيل جديد كدليل للمبرمجين:الوكيل المستهدف: #5 Regulatory Monitor (وكيل ذكي - LLM-Powered)المكونالتطبيق العملي لـ Agent #5الهدففحص فكرة المشروع (من Agent #1) وتحديد ما إذا كانت تنتهك لوائح معينة (GDPR, MiCA, SEC).العقل (LLM Core)MiniMax LLM مُغذى بملفات النصوص القانونية الأساسية للمنطقة المستهدفة (باستخدام Vector Store).الأدوات (Tools)query_legal_database(keyword, region): للبحث في النصوص القانونية. call_agent_13_risk(): لفحص المخاطر القانونية الأولية.التخطيط/المنطقيحلل LLM فكرة المؤسس ويقارنها بالقواعد القانونية، ثم يولد تقريراً يُرجع Compliance_Status: 'CLEAN' or 'BLOCKED'.بهذا، أصبحت لديك الوثيقة المعمارية الكاملة والنهائية لجميع الوكلاء الـ 15.

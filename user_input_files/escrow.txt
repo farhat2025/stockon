@@ -1,0 +1,5424 @@
+💡 الفكرة:
+StockOn = منصة DAO تعمل بالـ Crypto
+↓
+Agent #2 (Custodian) = شركة Escrow
+↓
+المستخدمون يحولون Crypto في أي مكان بأمان
+
+text
+
+
+---
+
+## 🏗️ **التصميم المقترح:**
+
+### **الوكيل #2 (Custodian) كـ Escrow Provider:**
+┌─────────────────────────────────────────┐
+│ Agent #2: Custodian (Escrow) │
+│ - يحتفظ بالأموال بأمان │
+│ - يضمن تنفيذ الشروط │
+│ - يحمي الطرفين │
+└─────────────────────────────────────────┘
+↓ ↓
+Smart Contracts Multi-Sig Wallets
+
+text
+
+
+---
+
+## 🔥 **حالات الاستخدام:**
+
+### **1. تحويل P2P آمن (Peer-to-Peer)**
+المرسل → يودع Crypto في Escrow (Agent #2)
+↓
+المستلم يؤكد الاستلام
+↓
+Agent #2 يطلق الأموال
+
+text
+
+
+### **2. تمويل المشاريع**
+المستثمر → يودع USDT في Escrow
+↓
+المشروع ينجز Milestone
+↓
+Agent #13 يقيم + Agent #2 يؤكد
+↓
+إطلاق الأموال
+
+text
+
+
+### **3. التداول الآمن (Trading)**
+البائع يودع Tokens → Escrow
+المشتري يودع USDT → Escrow
+↓
+تبادل آلي آمن
+
+text
+
+
+---
+
+## 🛡️ **مميزات استخدام Agent #2 كـ Escrow:**
+
+### ✅ **الثقة (Trust)**
+- Agent #2 محايد تماماً
+- Smart Contract يضمن الشفافية
+- لا يمكن التلاعب بالأموال
+
+### ✅ **الأمان (Security)**
+- Multi-Signature Wallets (مثلاً 2-of-3)
+- Agent #13 يقيم المخاطر قبل الإطلاق
+- Audit Trail كامل على Blockchain
+
+### ✅ **الامتثال (Compliance)**
+- KYC/AML تلقائي (Agent #13)
+- تسجيل كل المعاملات
+- حماية من غسل الأموال
+
+---
+
+## 🏦 **البنية التقنية المقترحة:**
+
+### **Layer 1: Blockchain**
+Ethereum / Polygon / Arbitrum
+↓
+Smart Contracts:
+
+EscrowContract
+DAOTreasury
+TokenContract
+Layer 2: Agent #2 (Custodian)
+pythonclass EscrowAgent:
+text
+
+def create_escrow(self, sender, receiver, amount, conditions):
+    """
+    إنشاء Escrow جديد
+    - يقفل الأموال في Smart Contract
+    - يحدد شروط الإطلاق
+    """
+    
+def verify_conditions(self, escrow_id):
+    """
+    التحقق من الشروط
+    - Agent #13 يقيم المخاطر
+    - Agent #4 يتحقق من DAO approval
+    """
+    
+def release_funds(self, escrow_id):
+    """
+    إطلاق الأموال بعد تحقق الشروط
+    """
+    
+def refund(self, escrow_id, reason):
+    """
+    استرجاع الأموال في حالة فشل الشروط
+    """
+Layer 3: Database (Supabase)
+sqlCREATE TABLE escrow_transactions (
+id UUID PRIMARY KEY,
+
+text
+
+-- الأطراف
+sender_id UUID REFERENCES auth.users(id),
+receiver_id UUID REFERENCES auth.users(id),
+
+-- التفاصيل
+amount DECIMAL(20, 8),
+currency VARCHAR(10), -- USDT, ETH, BTC
+
+-- Blockchain
+smart_contract_address VARCHAR(42),
+transaction_hash VARCHAR(66),
+block_number BIGINT,
+
+-- الشروط
+conditions JSONB, -- { "type": "milestone", "required_approval": "dao" }
+
+-- الحالة
+status VARCHAR(20), -- LOCKED, RELEASED, REFUNDED, DISPUTED
+
+-- الموافقات
+approved_by_sender BOOLEAN DEFAULT FALSE,
+approved_by_receiver BOOLEAN DEFAULT FALSE,
+approved_by_agent2 BOOLEAN DEFAULT FALSE,
+
+-- المخاطر (من Agent #13)
+risk_score DECIMAL(5, 2),
+risk_flags JSONB,
+
+-- Timestamps
+created_at TIMESTAMPTZ DEFAULT NOW(),
+released_at TIMESTAMPTZ,
+expires_at TIMESTAMPTZ
+);
+
+text
+
+
+---
+
+## 🔐 **الأمان: Multi-Sig Wallet**
+┌─────────────────────────────────┐
+│ Escrow Wallet (2-of-3) │
+│ │
+│ Key 1: Agent #2 │
+│ Key 2: Smart Contract │
+│ Key 3: DAO Governance │
+└─────────────────────────────────┘
+
+أي تحويل يحتاج 2 موافقات من 3
+
+text
+
+
+---
+
+## 🚀 **التدفق الكامل (End-to-End):**
+
+### **مثال: مستثمر يمول مشروع**
+المستثمر يطلب تمويل مشروع بـ 10,000 USDT
+↓
+Agent #2 ينشئ Escrow Smart Contract
+↓
+المستثمر يحول 10,000 USDT → Contract
+↓
+الأموال مقفلة (LOCKED)
+↓
+المشروع يبدأ العمل
+↓
+عند إنجاز Milestone:
+Agent #4 (DAO) يصوت للموافقة
+Agent #13 يقيم: Risk Score = 25 (منخفض)
+Agent #2 يؤكد الشروط
+↓
+Smart Contract يطلق الأموال تلقائياً
+↓
+المشروع يستلم 10,000 USDT
+↓
+تسجيل في Blockchain + Supabase
+⚡ المميزات التنافسية:
+مقارنة مع Western Union:
+الميزةWestern UnionStockOn + Agent #2السرعةدقائق - ساعاتثواني (على Polygon)الرسوم5-10%0.1-1% (Gas Fees)الشفافية❌ مخفية✅ كل شيء على Blockchainالأمان⚠️ وسيط مركزي✅ Smart Contract + Multi-Sigالعالميةمحدود بالدول✅ في أي مكانEscrow❌ غير موجود✅ مدمج
+
+🎯 الخطوة التالية:
+ماذا تريد أن نبني أولاً؟
+A) Smart Contract للـ Escrow
+
+Solidity code
+Deploy على Testnet
+Integration مع Agent #2
+
+B) Agent #2 Logic
+
+API endpoints
+Integration مع Blockchain
+Multi-Sig management
+
+C) Database Schema
+
+الجداول الكاملة
+RLS policies
+Audit logging
+
+D) User Interface
+
+صفحة إنشاء Escrow
+Dashboard لمتابعة الحالة
+WebSocket real-time updates
+
+أخبرني من أين نبدأ! 🚀Retry
+StockOn = منصة DAO تعمل بالـ Crypto ↓Agent #2 (Custodian) = شركة Escrow ↓المستخدمون يحولون Crypto في أي مكان بأمان---## 🏗️ **التصميم المقترح:**### **الوكيل #2 (Custodian) كـ Escrow Provider:**┌─────────────────────────────────────────┐│ Agent #2: Custodian (Escrow) ││ - يحتفظ بالأموال بأمان pastedY🎯 ممتاز! خطة محكمة
+أنت على حق تماماً - البداية من Database Schema هي الأذكى لتجنب "Data Debt" ولضمان أن كل شيء موثق ومُدقق من اليوم الأول.
+
+📊 مخطط قاعدة البيانات الكامل لنظام Escrow
+دعني أوسع ما بدأته وأضيف الجداول المفقودة:
+
+الجدول الرئيسي: escrow_transactions
+sqlCREATE TABLE escrow_transactions (
+id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+
+-- الأطراف
+sender_id UUID NOT NULL REFERENCES auth.users(id),
+receiver_id UUID NOT NULL REFERENCES auth.users(id),
+
+-- التفاصيل المالية
+amount DECIMAL(20, 8) NOT NULL,
+currency VARCHAR(10) NOT NULL, -- USDT, ETH, BTC, MATIC
+fee_amount DECIMAL(20, 8) DEFAULT 0,
+
+-- Blockchain Info
+smart_contract_address VARCHAR(42) NOT NULL,
+transaction_hash VARCHAR(66),
+block_number BIGINT,
+network VARCHAR(20) NOT NULL, -- ethereum, polygon, arbitrum
+
+-- الشروط
+escrow_type VARCHAR(30) NOT NULL, -- P2P, PROJECT_FUNDING, TOKEN_SWAP
+conditions JSONB NOT NULL,
+
+-- الحالة
+status VARCHAR(20) NOT NULL DEFAULT 'PENDING',
+-- PENDING, FUNDED, LOCKED, CONDITIONS_MET, RELEASED, REFUNDED, DISPUTED, EXPIRED
+
+-- الموافقات (Multi-Sig)
+approved_by_sender BOOLEAN DEFAULT FALSE,
+approved_by_receiver BOOLEAN DEFAULT FALSE,
+approved_by_agent2 BOOLEAN DEFAULT FALSE,
+approved_by_dao BOOLEAN DEFAULT FALSE, -- إذا كان يحتاج موافقة DAO
+
+-- المخاطر (من Agent #13)
+risk_score DECIMAL(5, 2),
+risk_assessment_id UUID REFERENCES risk_assessments(id),
+is_flagged BOOLEAN DEFAULT FALSE,
+flag_reason TEXT,
+
+-- Timestamps
+created_at TIMESTAMPTZ DEFAULT NOW(),
+funded_at TIMESTAMPTZ,
+locked_at TIMESTAMPTZ,
+released_at TIMESTAMPTZ,
+expires_at TIMESTAMPTZ NOT NULL, -- مدة صلاحية الـ Escrow
+
+-- Metadata
+description TEXT,
+metadata JSONB,
+
+-- Audit
+created_by UUID REFERENCES auth.users(id),
+updated_at TIMESTAMPTZ DEFAULT NOW()
+
+);
+
+-- Indexes للأداء
+CREATE INDEX idx_escrow_sender ON escrow_transactions(sender_id);
+CREATE INDEX idx_escrow_receiver ON escrow_transactions(receiver_id);
+CREATE INDEX idx_escrow_status ON escrow_transactions(status);
+CREATE INDEX idx_escrow_contract ON escrow_transactions(smart_contract_address);
+
+جدول الشروط: escrow_conditions ✅
+sqlCREATE TABLE escrow_conditions (
+id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+escrow_id UUID NOT NULL REFERENCES escrow_transactions(id) ON DELETE CASCADE,
+
+-- نوع الشرط
+condition_type VARCHAR(50) NOT NULL,
+-- MILESTONE_COMPLETE, SHIPMENT_RECEIVED, RISK_SCORE_OK,
+-- DAO_APPROVAL, TIME_ELAPSED, MANUAL_CONFIRMATION
+
+-- التفاصيل
+condition_name VARCHAR(255) NOT NULL,
+required_value JSONB, -- القيمة المطلوبة للتحقق
+current_value JSONB, -- القيمة الحالية
+
+-- الحالة
+is_met BOOLEAN DEFAULT FALSE,
+is_required BOOLEAN DEFAULT TRUE, -- هل هو شرط إلزامي؟
+
+-- التحقق
+verified_by VARCHAR(50), -- agent_13, agent_4, agent_2, user
+verified_by_user_id UUID REFERENCES auth.users(id),
+verification_date TIMESTAMPTZ,
+verification_proof JSONB, -- أدلة التحقق
+
+-- الأولوية
+order_index INTEGER DEFAULT 0, -- ترتيب التنفيذ
+
+created_at TIMESTAMPTZ DEFAULT NOW(),
+updated_at TIMESTAMPTZ DEFAULT NOW()
+
+);
+
+CREATE INDEX idx_conditions_escrow ON escrow_conditions(escrow_id);
+CREATE INDEX idx_conditions_type ON escrow_conditions(condition_type);
+
+جدول المحافظ Multi-Sig: multi_sig_wallets ✅
+sqlCREATE TABLE multi_sig_wallets (
+id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+
+-- عنوان المحفظة
+wallet_address VARCHAR(42) UNIQUE NOT NULL,
+network VARCHAR(20) NOT NULL,
+
+-- نوع المحفظة
+wallet_type VARCHAR(50) NOT NULL,
+-- ESCROW_MAIN, DAO_TREASURY, PROJECT_TREASURY, RESERVE_POOL
+
+-- إعدادات Multi-Sig
+required_signatures INTEGER NOT NULL DEFAULT 2,
+total_signers INTEGER NOT NULL DEFAULT 3,
+
+-- الموقعون (Signers)
+signer_1_role VARCHAR(50), -- AGENT_2_CUSTODIAN
+signer_1_address VARCHAR(42),
+
+signer_2_role VARCHAR(50), -- DAO_GOVERNANCE
+signer_2_address VARCHAR(42),
+
+signer_3_role VARCHAR(50), -- EMERGENCY_KEY
+signer_3_address VARCHAR(42),
+
+-- معلومات إضافية
+is_active BOOLEAN DEFAULT TRUE,
+balance_usdt DECIMAL(20, 8) DEFAULT 0,
+balance_eth DECIMAL(20, 8) DEFAULT 0,
+
+-- Metadata
+description TEXT,
+created_by UUID REFERENCES auth.users(id),
+
+created_at TIMESTAMPTZ DEFAULT NOW(),
+updated_at TIMESTAMPTZ DEFAULT NOW()
+
+);
+
+جدول توقيعات Multi-Sig: multi_sig_signatures
+sqlCREATE TABLE multi_sig_signatures (
+id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+
+-- المعاملة
+escrow_id UUID REFERENCES escrow_transactions(id),
+wallet_id UUID REFERENCES multi_sig_wallets(id),
+
+-- التوقيع
+signer_role VARCHAR(50) NOT NULL,
+signer_address VARCHAR(42) NOT NULL,
+signed_by_user_id UUID REFERENCES auth.users(id),
+
+-- التفاصيل
+signature VARCHAR(132), -- التوقيع الرقمي
+action VARCHAR(30) NOT NULL, -- APPROVE_RELEASE, APPROVE_REFUND
+
+-- Blockchain
+transaction_hash VARCHAR(66),
+block_number BIGINT,
+
+signed_at TIMESTAMPTZ DEFAULT NOW()
+
+);
+
+CREATE INDEX idx_signatures_escrow ON multi_sig_signatures(escrow_id);
+CREATE INDEX idx_signatures_wallet ON multi_sig_signatures(wallet_id);
+
+جدول النزاعات: escrow_disputes
+sqlCREATE TABLE escrow_disputes (
+id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+
+escrow_id UUID NOT NULL REFERENCES escrow_transactions(id),
+
+-- من فتح النزاع
+opened_by UUID NOT NULL REFERENCES auth.users(id),
+dispute_reason TEXT NOT NULL,
+evidence JSONB, -- روابط لملفات، صور، إثباتات
+
+-- الحالة
+status VARCHAR(20) DEFAULT 'OPEN',
+-- OPEN, UNDER_REVIEW, RESOLVED, CANCELLED
+
+-- القرار
+resolved_by VARCHAR(50), -- agent_2, dao_vote, arbitrator
+resolved_by_user_id UUID REFERENCES auth.users(id),
+resolution TEXT,
+resolution_action VARCHAR(30), -- RELEASE_TO_SENDER, RELEASE_TO_RECEIVER, SPLIT, REFUND
+
+-- Timestamps
+opened_at TIMESTAMPTZ DEFAULT NOW(),
+resolved_at TIMESTAMPTZ,
+
+-- Metadata
+metadata JSONB
+
+);
+
+CREATE INDEX idx_disputes_escrow ON escrow_disputes(escrow_id);
+CREATE INDEX idx_disputes_status ON escrow_disputes(status);
+
+جدول سجل الأحداث: escrow_audit_log
+sqlCREATE TABLE escrow_audit_log (
+id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+
+escrow_id UUID NOT NULL REFERENCES escrow_transactions(id),
+
+-- الحدث
+event_type VARCHAR(50) NOT NULL,
+-- CREATED, FUNDED, CONDITION_MET, APPROVED, RELEASED,
+-- REFUNDED, DISPUTED, EXPIRED, FLAGGED
+
+-- من قام بالإجراء
+actor_type VARCHAR(30), -- user, agent_2, agent_13, smart_contract
+actor_id UUID REFERENCES auth.users(id),
+
+-- التفاصيل
+event_data JSONB,
+old_status VARCHAR(20),
+new_status VARCHAR(20),
+
+-- Blockchain
+transaction_hash VARCHAR(66),
+
+-- Network Info
+ip_address INET,
+user_agent TEXT,
+
+created_at TIMESTAMPTZ DEFAULT NOW()
+
+);
+
+CREATE INDEX idx_audit_escrow ON escrow_audit_log(escrow_id);
+CREATE INDEX idx_audit_type ON escrow_audit_log(event_type);
+CREATE INDEX idx_audit_time ON escrow_audit_log(created_at);
+
+🔐 RLS Policies للجداول:
+escrow_transactions:
+sqlALTER TABLE escrow_transactions ENABLE ROW LEVEL SECURITY;
+
+-- المستخدمون يرون معاملاتهم فقط
+CREATE POLICY "Users view their own escrows"
+ON escrow_transactions FOR SELECT
+USING (
+auth.uid() IN (sender_id, receiver_id)
+);
+
+-- Agent #2 يرى كل شيء
+CREATE POLICY "Agent 2 views all escrows"
+ON escrow_transactions FOR SELECT
+USING (
+auth.jwt() ->> 'role' = 'agent_2_custodian'
+);
+
+-- Agent #13 يرى المعاملات المُعلّمة فقط
+CREATE POLICY "Agent 13 views flagged escrows"
+ON escrow_transactions FOR SELECT
+USING (
+auth.jwt() ->> 'role' = 'agent_13_risk'
+AND (is_flagged = TRUE OR risk_score >= 70)
+);
+
+📋 الخطوة التالية:
+الآن بعد أن أصبح لدينا Schema كامل، هل تريد:
+A) كتابة Migrations (Supabase) لتطبيق هذه الجداول؟
+B) إضافة Triggers لتسجيل الأحداث تلقائياً في audit_log؟
+C) الانتقال إلى Smart Contract (Solidity) للـ Escrow؟
+أخبرني! 🚀Retry
+دعني أوسع ما بدأته وأضيف الجداول المفقودة:
+
+الجدول الرئيسي: escrow_transactions
+sql
+
+CREATE TABLE escrow_transactions ( id UUID PRIMARY KEY DEFAULT gen_random_uuid(), -- الأطراف sender_id UUID NOT NULL REFERENCES auth.users(id), receiver_id UUID NOT NULL REFERENCES auth.users(id), -- التفاصpastedYA🎯 ممتاز! ننتقل إلى A) Smart Contract (Solidity)
+
+📋 عقد Escrow الذكي الكامل
+سأوسع ما بدأته لإنشاء عقد production-ready يغطي جميع الحالات:
+
+🏗️ الهيكل الكامل للعقد:
+solidity// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.19;
+
+import "@openzeppelin/contracts/token/ERC20/IERC20.sol";
+import "@openzeppelin/contracts/security/ReentrancyGuard.sol";
+import "@openzeppelin/contracts/access/AccessControl.sol";
+
+/**
+
+@title StockOnEscrow
+
+@dev عقد Escrow للمعاملات الآمنة مع Multi-Sig
+
+@notice يتم إدارته بواسطة Agent #2 (Custodian)
+*/
+contract StockOnEscrow is ReentrancyGuard, AccessControl {
+
+// ═══════════════════════════════════════════════════════════
+// ROLES (الأدوار)
+// ═══════════════════════════════════════════════════════════
+bytes32 public constant CUSTODIAN_ROLE = keccak256("CUSTODIAN_ROLE"); // Agent #2
+bytes32 public constant DAO_ROLE = keccak256("DAO_ROLE"); // Agent #4
+bytes32 public constant RISK_AGENT_ROLE = keccak256("RISK_AGENT_ROLE"); // Agent #13
+bytes32 public constant EMERGENCY_ROLE = keccak256("EMERGENCY_ROLE"); // للطوارئ
+
+// ═══════════════════════════════════════════════════════════
+// ENUMS (الحالات)
+// ═══════════════════════════════════════════════════════════
+enum EscrowStatus {
+PENDING, // في الانتظار
+FUNDED, // تم التمويل
+LOCKED, // مقفل (جميع الشروط مستوفاة)
+CONDITIONS_MET, // الشروط تم تحقيقها
+RELEASED, // تم الإفراج
+REFUNDED, // تم الاسترجاع
+DISPUTED, // في نزاع
+EXPIRED // منتهي الصلاحية
+}
+
+enum ConditionType {
+MILESTONE, // إنجاز مرحلة
+TIME_ELAPSED, // انقضاء وقت
+DAO_APPROVAL, // موافقة DAO
+RISK_PASSED, // اجتياز تقييم المخاطر
+MANUAL // تأكيد يدوي
+}
+
+// ═══════════════════════════════════════════════════════════
+// STRUCTS (الهياكل)
+// ═══════════════════════════════════════════════════════════
+struct Escrow {
+bytes32 id; // UUID من قاعدة البيانات
+address sender; // المرسل
+address receiver; // المستلم
+address tokenAddress; // عنوان التوكن (USDT, etc)
+uint256 amount; // المبلغ
+uint256 feeAmount; // الرسوم
+EscrowStatus status; // الحالة
+uint256 createdAt; // وقت الإنشاء
+uint256 expiresAt; // وقت الانتهاء
+uint256 releasedAt; // وقت الإطلاق
+bool requiresDAOApproval; // هل يحتاج موافقة DAO؟
+uint8 requiredApprovals; // عدد الموافقات المطلوبة
+uint8 currentApprovals; // عدد الموافقات الحالية
+}
+
+struct Condition {
+ConditionType condType;
+bool isMet;
+bool isRequired;
+uint256 metAt;
+address verifiedBy;
+}
+
+struct Approval {
+address approver;
+uint256 timestamp;
+bytes32 role;
+}
+
+// ═══════════════════════════════════════════════════════════
+// STATE VARIABLES (متغيرات الحالة)
+// ═══════════════════════════════════════════════════════════
+
+// تخزين جميع عقود Escrow
+mapping(bytes32 => Escrow) public escrows;
+
+// شروط كل Escrow
+mapping(bytes32 => Condition[]) public escrowConditions;
+
+// الموافقات على كل Escrow
+mapping(bytes32 => Approval[]) public escrowApprovals;
+
+// تتبع من وافق على ماذا
+mapping(bytes32 => mapping(address => bool)) public hasApproved;
+
+// النزاعات
+mapping(bytes32 => bool) public isDisputed;
+
+// الرسوم المتراكمة (للمنصة)
+uint256 public accumulatedFees;
+address public feeCollector;
+
+// حد أقصى لمدة Escrow (مثلاً 90 يوم)
+uint256 public constant MAX_ESCROW_DURATION = 90 days;
+
+// ═══════════════════════════════════════════════════════════
+// EVENTS (الأحداث)
+// ═══════════════════════════════════════════════════════════
+event EscrowCreated(
+bytes32 indexed escrowId,
+address indexed sender,
+address indexed receiver,
+uint256 amount,
+address tokenAddress
+);
+
+event EscrowFunded(
+bytes32 indexed escrowId,
+uint256 amount,
+uint256 timestamp
+);
+
+event ConditionMet(
+bytes32 indexed escrowId,
+uint256 conditionIndex,
+address verifiedBy
+);
+
+event ApprovalGranted(
+bytes32 indexed escrowId,
+address indexed approver,
+bytes32 role
+);
+
+event FundsReleased(
+bytes32 indexed escrowId,
+address indexed receiver,
+uint256 amount
+);
+
+event FundsRefunded(
+bytes32 indexed escrowId,
+address indexed sender,
+uint256 amount
+);
+
+event DisputeOpened(
+bytes32 indexed escrowId,
+address indexed opener
+);
+
+event DisputeResolved(
+bytes32 indexed escrowId,
+address resolver,
+bool releasedToReceiver
+);
+
+event EscrowExpired(
+bytes32 indexed escrowId
+);
+
+// ═══════════════════════════════════════════════════════════
+// MODIFIERS (المعدلات)
+// ═══════════════════════════════════════════════════════════
+modifier onlyParty(bytes32 _escrowId) {
+require(
+msg.sender == escrows[_escrowId].sender ||
+msg.sender == escrows[_escrowId].receiver,
+"Not a party to this escrow"
+);
+_;
+}
+
+modifier escrowExists(bytes32 _escrowId) {
+require(escrows[_escrowId].sender != address(0), "Escrow does not exist");
+_;
+}
+
+modifier notExpired(bytes32 _escrowId) {
+require(block.timestamp <= escrows[_escrowId].expiresAt, "Escrow expired");
+_;
+}
+
+modifier notDisputed(bytes32 _escrowId) {
+require(!isDisputed[_escrowId], "Escrow is disputed");
+_;
+}
+
+// ═══════════════════════════════════════════════════════════
+// CONSTRUCTOR
+// ═══════════════════════════════════════════════════════════
+constructor(address _feeCollector) {
+require(_feeCollector != address(0), "Invalid fee collector");
+
+text
+
+ feeCollector = _feeCollector;
+ 
+ // إعطاء الأدوار الأولية
+ _grantRole(DEFAULT_ADMIN_ROLE, msg.sender);
+ _grantRole(CUSTODIAN_ROLE, msg.sender); // سيتم تغييره لاحقاً
+}
+
+// ═══════════════════════════════════════════════════════════
+// MAIN FUNCTIONS
+// ═══════════════════════════════════════════════════════════
+
+/**
+
+@dev إنشاء Escrow جديد
+
+@param _id UUID من قاعدة البيانات
+
+@param _receiver عنوان المستلم
+
+@param _tokenAddress عنوان التوكن
+
+@param _amount المبلغ
+
+@param _feeAmount الرسوم
+
+@param _duration المدة بالثواني
+
+@param _requiresDAOApproval هل يحتاج موافقة DAO
+*/
+function createEscrow(
+bytes32 _id,
+address _receiver,
+address _tokenAddress,
+uint256 _amount,
+uint256 _feeAmount,
+uint256 _duration,
+bool _requiresDAOApproval
+) external nonReentrant returns (bytes32) {
+require(_receiver != address(0), "Invalid receiver");
+require(_tokenAddress != address(0), "Invalid token");
+require(_amount > 0, "Amount must be > 0");
+require(_duration <= MAX_ESCROW_DURATION, "Duration too long");
+require(escrows[_id].sender == address(0), "Escrow ID already exists");
+
+uint256 expiresAt = block.timestamp + _duration;
+
+// حساب عدد الموافقات المطلوبة
+uint8 requiredApprovals = _requiresDAOApproval ? 3 : 2;
+// (Agent #2 + Receiver) أو (Agent #2 + DAO + Receiver)
+
+escrows[_id] = Escrow({
+id: _id,
+sender: msg.sender,
+receiver: _receiver,
+tokenAddress: _tokenAddress,
+amount: _amount,
+feeAmount: _feeAmount,
+status: EscrowStatus.PENDING,
+createdAt: block.timestamp,
+expiresAt: expiresAt,
+releasedAt: 0,
+requiresDAOApproval: _requiresDAOApproval,
+requiredApprovals: requiredApprovals,
+currentApprovals: 0
+});
+
+emit EscrowCreated(_id, msg.sender, _receiver, _amount, _tokenAddress);
+
+return _id;
+}
+
+/**
+
+@dev تمويل الـ Escrow (قفل الأموال)
+*/
+function fundEscrow(bytes32 _escrowId)
+external
+nonReentrant
+escrowExists(_escrowId)
+notExpired(_escrowId)
+{
+Escrow storage escrow = escrows[_escrowId];
+
+require(msg.sender == escrow.sender, "Only sender can fund");
+require(escrow.status == EscrowStatus.PENDING, "Already funded");
+
+uint256 totalAmount = escrow.amount + escrow.feeAmount;
+
+// تحويل التوكنات من المرسل إلى العقد
+require(
+IERC20(escrow.tokenAddress).transferFrom(
+msg.sender,
+address(this),
+totalAmount
+),
+"Transfer failed"
+);
+
+escrow.status = EscrowStatus.FUNDED;
+accumulatedFees += escrow.feeAmount;
+
+emit EscrowFunded(_escrowId, escrow.amount, block.timestamp);
+}
+
+/**
+
+@dev إضافة شرط جديد
+*/
+function addCondition(
+bytes32 _escrowId,
+ConditionType _condType,
+bool _isRequired
+) external onlyRole(CUSTODIAN_ROLE) escrowExists(_escrowId) {
+escrowConditions[_escrowId].push(Condition({
+condType: _condType,
+isMet: false,
+isRequired: _isRequired,
+metAt: 0,
+verifiedBy: address(0)
+}));
+}
+/**
+
+@dev التحقق من شرط
+*/
+function verifyCondition(
+bytes32 _escrowId,
+uint256 _conditionIndex
+) external escrowExists(_escrowId) notExpired(_escrowId) {
+Condition storage condition = escrowConditions[_escrowId][_conditionIndex];
+
+require(!condition.isMet, "Already verified");
+
+// التحقق من الصلاحيات حسب نوع الشرط
+if (condition.condType == ConditionType.DAO_APPROVAL) {
+require(hasRole(DAO_ROLE, msg.sender), "Requires DAO role");
+} else if (condition.condType == ConditionType.RISK_PASSED) {
+require(hasRole(RISK_AGENT_ROLE, msg.sender), "Requires Risk Agent");
+} else if (condition.condType == ConditionType.MANUAL) {
+require(hasRole(CUSTODIAN_ROLE, msg.sender), "Requires Custodian");
+}
+
+condition.isMet = true;
+condition.metAt = block.timestamp;
+condition.verifiedBy = msg.sender;
+
+emit ConditionMet(_escrowId, _conditionIndex, msg.sender);
+
+// التحقق من تحقق جميع الشروط المطلوبة
+if (_allRequiredConditionsMet(_escrowId)) {
+escrows[_escrowId].status = EscrowStatus.CONDITIONS_MET;
+}
+}
+
+/**
+
+@dev الموافقة على إطلاق الأموال (Multi-Sig)
+*/
+function approveRelease(bytes32 _escrowId)
+external
+escrowExists(_escrowId)
+notExpired(_escrowId)
+notDisputed(_escrowId)
+{
+Escrow storage escrow = escrows[_escrowId];
+
+require(
+escrow.status == EscrowStatus.FUNDED ||
+escrow.status == EscrowStatus.CONDITIONS_MET,
+"Invalid status for approval"
+);
+
+require(!hasApproved[_escrowId][msg.sender], "Already approved");
+
+// التحقق من الصلاحيات
+bytes32 userRole;
+if (hasRole(CUSTODIAN_ROLE, msg.sender)) {
+userRole = CUSTODIAN_ROLE;
+} else if (hasRole(DAO_ROLE, msg.sender) && escrow.requiresDAOApproval) {
+userRole = DAO_ROLE;
+} else if (msg.sender == escrow.receiver) {
+userRole = keccak256("RECEIVER");
+} else {
+revert("Not authorized to approve");
+}
+
+// تسجيل الموافقة
+hasApproved[_escrowId][msg.sender] = true;
+escrow.currentApprovals++;
+
+escrowApprovals[_escrowId].push(Approval({
+approver: msg.sender,
+timestamp: block.timestamp,
+role: userRole
+}));
+
+emit ApprovalGranted(_escrowId, msg.sender, userRole);
+
+// إذا تم استيفاء عدد الموافقات المطلوبة، يتم الإطلاق
+if (escrow.currentApprovals >= escrow.requiredApprovals) {
+_releaseFunds(_escrowId);
+}
+}
+
+/**
+
+@dev إطلاق الأموال (داخلي)
+*/
+function _releaseFunds(bytes32 _escrowId) internal {
+Escrow storage escrow = escrows[_escrowId];
+
+require(escrow.status != EscrowStatus.RELEASED, "Already released");
+
+escrow.status = EscrowStatus.RELEASED;
+escrow.releasedAt = block.timestamp;
+
+// تحويل الأموال للمستلم
+require(
+IERC20(escrow.tokenAddress).transfer(escrow.receiver, escrow.amount),
+"Transfer to receiver failed"
+);
+
+emit FundsReleased(_escrowId, escrow.receiver, escrow.amount);
+}
+
+/**
+
+@dev استرجاع الأموال (Refund)
+*/
+function refundEscrow(bytes32 _escrowId)
+external
+nonReentrant
+escrowExists(_escrowId)
+{
+Escrow storage escrow = escrows[_escrowId];
+
+require(
+msg.sender == escrow.sender || hasRole(CUSTODIAN_ROLE, msg.sender),
+"Not authorized"
+);
+
+require(
+block.timestamp > escrow.expiresAt ||
+escrow.status == EscrowStatus.DISPUTED,
+"Cannot refund yet"
+);
+
+require(
+escrow.status != EscrowStatus.RELEASED &&
+escrow.status != EscrowStatus.REFUNDED,
+"Already completed"
+);
+
+escrow.status = EscrowStatus.REFUNDED;
+
+// إرجاع الأموال + الرسوم للمرسل
+uint256 refundAmount = escrow.amount + escrow.feeAmount;
+accumulatedFees -= escrow.feeAmount;
+
+require(
+IERC20(escrow.tokenAddress).transfer(escrow.sender, refundAmount),
+"Refund failed"
+);
+
+emit FundsRefunded(_escrowId, escrow.sender, refundAmount);
+}
+
+/**
+
+@dev فتح نزاع
+*/
+function openDispute(bytes32 _escrowId)
+external
+escrowExists(_escrowId)
+onlyParty(_escrowId)
+notExpired(_escrowId)
+{
+require(!isDisputed[_escrowId], "Already disputed");
+require(
+escrows[_escrowId].status != EscrowStatus.RELEASED &&
+escrows[_escrowId].status != EscrowStatus.REFUNDED,
+"Already completed"
+);
+
+isDisputed[_escrowId] = true;
+escrows[_escrowId].status = EscrowStatus.DISPUTED;
+
+emit DisputeOpened(_escrowId, msg.sender);
+}
+
+/**
+
+@dev حل النزاع (Agent #2 فقط)
+*/
+function resolveDispute(
+bytes32 _escrowId,
+bool _releaseToReceiver
+) external onlyRole(CUSTODIAN_ROLE) escrowExists(_escrowId) {
+require(isDisputed[_escrowId], "Not disputed");
+
+isDisputed[_escrowId] = false;
+
+if (_releaseToReceiver) {
+_releaseFunds(_escrowId);
+} else {
+// استرجاع للمرسل
+Escrow storage escrow = escrows[_escrowId];
+escrow.status = EscrowStatus.REFUNDED;
+
+text
+
+ uint256 refundAmount = escrow.amount + escrow.feeAmount;
+ accumulatedFees -= escrow.feeAmount;
+ 
+ require(
+     IERC20(escrow.tokenAddress).transfer(escrow.sender, refundAmount),
+     "Refund failed"
+ );
+ 
+ emit FundsRefunded(_escrowId, escrow.sender, refundAmount);
+}
+
+emit DisputeResolved(_escrowId, msg.sender, _releaseToReceiver);
+}
+
+/**
+
+@dev سحب الرسوم المتراكمة (للمنصة)
+*/
+function withdrawFees(address _tokenAddress)
+external
+onlyRole(DEFAULT_ADMIN_ROLE)
+nonReentrant
+{
+require(accumulatedFees > 0, "No fees to withdraw");
+
+uint256 amount = accumulatedFees;
+accumulatedFees = 0;
+
+require(
+IERC20(_tokenAddress).transfer(feeCollector, amount),
+"Fee withdrawal failed"
+);
+}
+
+// ═══════════════════════════════════════════════════════════
+// VIEW FUNCTIONS
+// ═══════════════════════════════════════════════════════════
+
+function getEscrow(bytes32 _escrowId) external view returns (Escrow memory) {
+return escrows[_escrowId];
+}
+
+function getConditions(bytes32 _escrowId) external view returns (Condition[] memory) {
+return escrowConditions[_escrowId];
+}
+
+function getApprovals(bytes32 _escrowId) external view returns (Approval[] memory) {
+return escrowApprovals[_escrowId];
+}
+
+function _allRequiredConditionsMet(bytes32 _escrowId) internal view returns (bool) {
+Condition[] storage conditions = escrowConditions[_escrowId];
+
+text
+
+ for (uint i = 0; i < conditions.length; i++) {
+     if (conditions[i].isRequired && !conditions[i].isMet) {
+         return false;
+     }
+ }
+ 
+ return true;
+}
+
+}
+
+🎯 المميزات الرئيسية في هذا العقد:
+✅ 1. Multi-Sig حقيقي
+
+يتطلب موافقات متعددة (Agent #2 + Receiver + DAO إذا لزم)
+كل دور له صلاحيات محددة
+
+✅ 2. نظام شروط مرن
+
+يمكن إضافة شروط ديناميكية
+كل شرط له verifier محدد
+
+✅ 3. إدارة النزاعات
+
+يمكن فتح نزاع من أي طرف
+Agent #2 يحل النزاع
+
+✅ 4. الأمان
+
+ReentrancyGuard
+AccessControl
+Expiry mechanism
+
+✅ 5. Audit Trail كامل
+
+كل حدث مسجل
+يمكن ربطه بقاعدة البيانات
+
+ الخطوات التالية: من العقد إلى الإنتاج
+📦 1. اختبارات العقد (Hardhat Tests)
+TypeScript
+
+// test/StockOnEscrow.test.ts
+import { expect } from "chai";
+import { ethers } from "hardhat";
+import { StockOnEscrow, MockUSDT } from "../typechain-types";
+import { SignerWithAddress } from "@nomiclabs/hardhat-ethers/signers";
+
+describe("StockOnEscrow", function () {
+  let escrow: StockOnEscrow;
+  let usdt: MockUSDT;
+  let owner: SignerWithAddress;
+  let agent2: SignerWithAddress;
+  let agent13: SignerWithAddress;
+  let dao: SignerWithAddress;
+  let sender: SignerWithAddress;
+  let receiver: SignerWithAddress;
+
+  const ESCROW_ID = ethers.utils.formatBytes32String("test-escrow-1");
+  const AMOUNT = ethers.utils.parseUnits("1000", 6); // 1000 USDT
+  const FEE = ethers.utils.parseUnits("10", 6); // 10 USDT fee
+  const DURATION = 7 * 24 * 60 * 60; // 7 days
+
+  beforeEach(async function () {
+    [owner, agent2, agent13, dao, sender, receiver] = await ethers.getSigners();
+
+    // Deploy Mock USDT
+    const MockUSDT = await ethers.getContractFactory("MockUSDT");
+    usdt = await MockUSDT.deploy();
+    await usdt.deployed();
+
+    // Deploy Escrow
+    const StockOnEscrow = await ethers.getContractFactory("StockOnEscrow");
+    escrow = await StockOnEscrow.deploy(owner.address);
+    await escrow.deployed();
+
+    // Setup roles
+    const CUSTODIAN_ROLE = await escrow.CUSTODIAN_ROLE();
+    const DAO_ROLE = await escrow.DAO_ROLE();
+    const RISK_AGENT_ROLE = await escrow.RISK_AGENT_ROLE();
+
+    await escrow.grantRole(CUSTODIAN_ROLE, agent2.address);
+    await escrow.grantRole(DAO_ROLE, dao.address);
+    await escrow.grantRole(RISK_AGENT_ROLE, agent13.address);
+
+    // Mint USDT to sender
+    await usdt.mint(sender.address, ethers.utils.parseUnits("10000", 6));
+    await usdt.connect(sender).approve(escrow.address, ethers.constants.MaxUint256);
+  });
+
+  describe("Escrow Creation", function () {
+    it("Should create escrow successfully", async function () {
+      await expect(
+        escrow.connect(sender).createEscrow(
+          ESCROW_ID,
+          receiver.address,
+          usdt.address,
+          AMOUNT,
+          FEE,
+          DURATION,
+          false // no DAO approval required
+        )
+      )
+        .to.emit(escrow, "EscrowCreated")
+        .withArgs(ESCROW_ID, sender.address, receiver.address, AMOUNT, usdt.address);
+
+      const escrowData = await escrow.getEscrow(ESCROW_ID);
+      expect(escrowData.sender).to.equal(sender.address);
+      expect(escrowData.receiver).to.equal(receiver.address);
+      expect(escrowData.amount).to.equal(AMOUNT);
+      expect(escrowData.status).to.equal(0); // PENDING
+    });
+
+    it("Should reject duplicate escrow ID", async function () {
+      await escrow.connect(sender).createEscrow(
+        ESCROW_ID,
+        receiver.address,
+        usdt.address,
+        AMOUNT,
+        FEE,
+        DURATION,
+        false
+      );
+
+      await expect(
+        escrow.connect(sender).createEscrow(
+          ESCROW_ID,
+          receiver.address,
+          usdt.address,
+          AMOUNT,
+          FEE,
+          DURATION,
+          false
+        )
+      ).to.be.revertedWith("Escrow ID already exists");
+    });
+  });
+
+  describe("Funding", function () {
+    beforeEach(async function () {
+      await escrow.connect(sender).createEscrow(
+        ESCROW_ID,
+        receiver.address,
+        usdt.address,
+        AMOUNT,
+        FEE,
+        DURATION,
+        false
+      );
+    });
+
+    it("Should fund escrow and transfer tokens", async function () {
+      const totalAmount = AMOUNT.add(FEE);
+      const senderBalanceBefore = await usdt.balanceOf(sender.address);
+
+      await expect(escrow.connect(sender).fundEscrow(ESCROW_ID))
+        .to.emit(escrow, "EscrowFunded")
+        .to.changeTokenBalance(usdt, sender, totalAmount.mul(-1));
+
+      const escrowData = await escrow.getEscrow(ESCROW_ID);
+      expect(escrowData.status).to.equal(1); // FUNDED
+    });
+
+    it("Should reject funding from non-sender", async function () {
+      await expect(
+        escrow.connect(receiver).fundEscrow(ESCROW_ID)
+      ).to.be.revertedWith("Only sender can fund");
+    });
+  });
+
+  describe("Multi-Sig Approval Flow", function () {
+    beforeEach(async function () {
+      await escrow.connect(sender).createEscrow(
+        ESCROW_ID,
+        receiver.address,
+        usdt.address,
+        AMOUNT,
+        FEE,
+        DURATION,
+        false // 2-of-2: Agent2 + Receiver
+      );
+      await escrow.connect(sender).fundEscrow(ESCROW_ID);
+    });
+
+    it("Should release funds after required approvals", async function () {
+      const receiverBalanceBefore = await usdt.balanceOf(receiver.address);
+
+      // Agent #2 approves
+      await expect(escrow.connect(agent2).approveRelease(ESCROW_ID))
+        .to.emit(escrow, "ApprovalGranted");
+
+      // Receiver approves (should trigger release)
+      await expect(escrow.connect(receiver).approveRelease(ESCROW_ID))
+        .to.emit(escrow, "FundsReleased")
+        .withArgs(ESCROW_ID, receiver.address, AMOUNT);
+
+      const receiverBalanceAfter = await usdt.balanceOf(receiver.address);
+      expect(receiverBalanceAfter.sub(receiverBalanceBefore)).to.equal(AMOUNT);
+
+      const escrowData = await escrow.getEscrow(ESCROW_ID);
+      expect(escrowData.status).to.equal(4); // RELEASED
+    });
+
+    it("Should NOT release with only 1 approval", async function () {
+      await escrow.connect(agent2).approveRelease(ESCROW_ID);
+
+      const escrowData = await escrow.getEscrow(ESCROW_ID);
+      expect(escrowData.status).to.equal(1); // Still FUNDED
+      expect(escrowData.currentApprovals).to.equal(1);
+    });
+  });
+
+  describe("DAO Approval Required", function () {
+    const DAO_ESCROW_ID = ethers.utils.formatBytes32String("dao-escrow");
+
+    beforeEach(async function () {
+      await escrow.connect(sender).createEscrow(
+        DAO_ESCROW_ID,
+        receiver.address,
+        usdt.address,
+        AMOUNT,
+        FEE,
+        DURATION,
+        true // DAO approval required
+      );
+      await escrow.connect(sender).fundEscrow(DAO_ESCROW_ID);
+    });
+
+    it("Should require 3 approvals (Agent2 + DAO + Receiver)", async function () {
+      // Agent #2
+      await escrow.connect(agent2).approveRelease(DAO_ESCROW_ID);
+      let escrowData = await escrow.getEscrow(DAO_ESCROW_ID);
+      expect(escrowData.currentApprovals).to.equal(1);
+
+      // DAO
+      await escrow.connect(dao).approveRelease(DAO_ESCROW_ID);
+      escrowData = await escrow.getEscrow(DAO_ESCROW_ID);
+      expect(escrowData.currentApprovals).to.equal(2);
+
+      // Receiver (should trigger release)
+      await expect(escrow.connect(receiver).approveRelease(DAO_ESCROW_ID))
+        .to.emit(escrow, "FundsReleased");
+
+      escrowData = await escrow.getEscrow(DAO_ESCROW_ID);
+      expect(escrowData.status).to.equal(4); // RELEASED
+    });
+  });
+
+  describe("Conditions System", function () {
+    beforeEach(async function () {
+      await escrow.connect(sender).createEscrow(
+        ESCROW_ID,
+        receiver.address,
+        usdt.address,
+        AMOUNT,
+        FEE,
+        DURATION,
+        false
+      );
+      await escrow.connect(sender).fundEscrow(ESCROW_ID);
+    });
+
+    it("Should add and verify milestone condition", async function () {
+      // Agent #2 adds condition
+      await escrow.connect(agent2).addCondition(
+        ESCROW_ID,
+        0, // MILESTONE
+        true // required
+      );
+
+      let conditions = await escrow.getConditions(ESCROW_ID);
+      expect(conditions.length).to.equal(1);
+      expect(conditions[0].isMet).to.be.false;
+
+      // Agent #2 verifies it
+      await expect(escrow.connect(agent2).verifyCondition(ESCROW_ID, 0))
+        .to.emit(escrow, "ConditionMet")
+        .withArgs(ESCROW_ID, 0, agent2.address);
+
+      conditions = await escrow.getConditions(ESCROW_ID);
+      expect(conditions[0].isMet).to.be.true;
+    });
+
+    it("Should require Risk Agent for RISK_PASSED condition", async function () {
+      await escrow.connect(agent2).addCondition(
+        ESCROW_ID,
+        3, // RISK_PASSED
+        true
+      );
+
+      // Agent #2 cannot verify (wrong role)
+      await expect(
+        escrow.connect(agent2).verifyCondition(ESCROW_ID, 0)
+      ).to.be.revertedWith("Requires Risk Agent");
+
+      // Agent #13 can verify
+      await expect(escrow.connect(agent13).verifyCondition(ESCROW_ID, 0))
+        .to.emit(escrow, "ConditionMet");
+    });
+  });
+
+  describe("Disputes", function () {
+    beforeEach(async function () {
+      await escrow.connect(sender).createEscrow(
+        ESCROW_ID,
+        receiver.address,
+        usdt.address,
+        AMOUNT,
+        FEE,
+        DURATION,
+        false
+      );
+      await escrow.connect(sender).fundEscrow(ESCROW_ID);
+    });
+
+    it("Should allow sender to open dispute", async function () {
+      await expect(escrow.connect(sender).openDispute(ESCROW_ID))
+        .to.emit(escrow, "DisputeOpened")
+        .withArgs(ESCROW_ID, sender.address);
+
+      const escrowData = await escrow.getEscrow(ESCROW_ID);
+      expect(escrowData.status).to.equal(6); // DISPUTED
+      expect(await escrow.isDisputed(ESCROW_ID)).to.be.true;
+    });
+
+    it("Should allow Agent #2 to resolve dispute", async function () {
+      await escrow.connect(sender).openDispute(ESCROW_ID);
+
+      // Resolve in favor of receiver
+      await expect(
+        escrow.connect(agent2).resolveDispute(ESCROW_ID, true)
+      )
+        .to.emit(escrow, "DisputeResolved")
+        .to.emit(escrow, "FundsReleased");
+
+      const escrowData = await escrow.getEscrow(ESCROW_ID);
+      expect(escrowData.status).to.equal(4); // RELEASED
+    });
+
+    it("Should refund sender if dispute resolved in their favor", async function () {
+      await escrow.connect(sender).openDispute(ESCROW_ID);
+
+      const senderBalanceBefore = await usdt.balanceOf(sender.address);
+
+      // Resolve in favor of sender
+      await escrow.connect(agent2).resolveDispute(ESCROW_ID, false);
+
+      const senderBalanceAfter = await usdt.balanceOf(sender.address);
+      const refundAmount = AMOUNT.add(FEE);
+      expect(senderBalanceAfter.sub(senderBalanceBefore)).to.equal(refundAmount);
+    });
+  });
+
+  describe("Expiry & Refund", function () {
+    it("Should allow refund after expiry", async function () {
+      await escrow.connect(sender).createEscrow(
+        ESCROW_ID,
+        receiver.address,
+        usdt.address,
+        AMOUNT,
+        FEE,
+        60, // 60 seconds
+        false
+      );
+      await escrow.connect(sender).fundEscrow(ESCROW_ID);
+
+      // Fast forward time
+      await ethers.provider.send("evm_increaseTime", [61]);
+      await ethers.provider.send("evm_mine", []);
+
+      const senderBalanceBefore = await usdt.balanceOf(sender.address);
+
+      await expect(escrow.connect(sender).refundEscrow(ESCROW_ID))
+        .to.emit(escrow, "FundsRefunded");
+
+      const senderBalanceAfter = await usdt.balanceOf(sender.address);
+      expect(senderBalanceAfter.sub(senderBalanceBefore)).to.equal(AMOUNT.add(FEE));
+    });
+  });
+
+  describe("Fee Management", function () {
+    it("Should accumulate fees and allow withdrawal", async function () {
+      await escrow.connect(sender).createEscrow(
+        ESCROW_ID,
+        receiver.address,
+        usdt.address,
+        AMOUNT,
+        FEE,
+        DURATION,
+        false
+      );
+      await escrow.connect(sender).fundEscrow(ESCROW_ID);
+
+      expect(await escrow.accumulatedFees()).to.equal(FEE);
+
+      // Release funds
+      await escrow.connect(agent2).approveRelease(ESCROW_ID);
+      await escrow.connect(receiver).approveRelease(ESCROW_ID);
+
+      // Withdraw fees
+      const ownerBalanceBefore = await usdt.balanceOf(owner.address);
+      await escrow.connect(owner).withdrawFees(usdt.address);
+      const ownerBalanceAfter = await usdt.balanceOf(owner.address);
+
+      expect(ownerBalanceAfter.sub(ownerBalanceBefore)).to.equal(FEE);
+      expect(await escrow.accumulatedFees()).to.equal(0);
+    });
+  });
+});
+📜 2. سكريبت Deploy
+TypeScript
+
+// scripts/deploy.ts
+import { ethers } from "hardhat";
+
+async function main() {
+  const [deployer] = await ethers.getSigners();
+
+  console.log("🚀 Deploying StockOnEscrow with account:", deployer.address);
+  console.log("💰 Account balance:", (await deployer.getBalance()).toString());
+
+  // Deploy
+  const StockOnEscrow = await ethers.getContractFactory("StockOnEscrow");
+  const feeCollector = process.env.FEE_COLLECTOR_ADDRESS || deployer.address;
+  
+  console.log("📝 Deploying contract...");
+  const escrow = await StockOnEscrow.deploy(feeCollector);
+  await escrow.deployed();
+
+  console.log("✅ StockOnEscrow deployed to:", escrow.address);
+  console.log("💵 Fee Collector:", feeCollector);
+
+  // Setup roles
+  console.log("\n🔑 Setting up roles...");
+  
+  const CUSTODIAN_ROLE = await escrow.CUSTODIAN_ROLE();
+  const DAO_ROLE = await escrow.DAO_ROLE();
+  const RISK_AGENT_ROLE = await escrow.RISK_AGENT_ROLE();
+
+  if (process.env.AGENT_2_ADDRESS) {
+    await escrow.grantRole(CUSTODIAN_ROLE, process.env.AGENT_2_ADDRESS);
+    console.log("✅ Agent #2 (Custodian):", process.env.AGENT_2_ADDRESS);
+  }
+
+  if (process.env.AGENT_4_DAO_ADDRESS) {
+    await escrow.grantRole(DAO_ROLE, process.env.AGENT_4_DAO_ADDRESS);
+    console.log("✅ Agent #4 (DAO):", process.env.AGENT_4_DAO_ADDRESS);
+  }
+
+  if (process.env.AGENT_13_ADDRESS) {
+    await escrow.grantRole(RISK_AGENT_ROLE, process.env.AGENT_13_ADDRESS);
+    console.log("✅ Agent #13 (Risk):", process.env.AGENT_13_ADDRESS);
+  }
+
+  // Verify on Etherscan (if on mainnet/testnet)
+  if (process.env.ETHERSCAN_API_KEY && network.name !== "localhost") {
+    console.log("\n⏳ Waiting for block confirmations...");
+    await escrow.deployTransaction.wait(6);
+
+    console.log("🔍 Verifying contract on Etherscan...");
+    try {
+      await hre.run("verify:verify", {
+        address: escrow.address,
+        constructorArguments: [feeCollector],
+      });
+      console.log("✅ Contract verified!");
+    } catch (error) {
+      console.log("❌ Verification failed:", error);
+    }
+  }
+
+  console.log("\n📋 Deployment Summary:");
+  console.log("=======================");
+  console.log("Contract Address:", escrow.address);
+  console.log("Network:", network.name);
+  console.log("Deployer:", deployer.address);
+  console.log("=======================\n");
+
+  // Save deployment info
+  const fs = require("fs");
+  const deploymentInfo = {
+    network: network.name,
+    contractAddress: escrow.address,
+    deployer: deployer.address,
+    timestamp: new Date().toISOString(),
+    feeCollector: feeCollector,
+  };
+
+  fs.writeFileSync(
+    `deployments/${network.name}.json`,
+    JSON.stringify(deploymentInfo, null, 2)
+  );
+
+  console.log("💾 Deployment info saved to deployments/" + network.name + ".json");
+}
+
+main()
+  .then(() => process.exit(0))
+  .catch((error) => {
+    console.error(error);
+    process.exit(1);
+  });
+🔗 3. Integration Layer (Backend ↔ Blockchain)
+TypeScript
+
+// backend/services/blockchain.service.ts
+import { ethers } from "ethers";
+import { StockOnEscrow__factory } from "../typechain-types";
+import { supabase } from "./supabase";
+
+export class BlockchainService {
+  private provider: ethers.providers.Provider;
+  private contract: ethers.Contract;
+  private signer: ethers.Wallet;
+
+  constructor() {
+    this.provider = new ethers.providers.JsonRpcProvider(
+      process.env.RPC_URL || "https://polygon-mumbai.g.alchemy.com/v2/YOUR_KEY"
+    );
+
+    this.signer = new ethers.Wallet(
+      process.env.AGENT_2_PRIVATE_KEY!,
+      this.provider
+    );
+
+    this.contract = StockOnEscrow__factory.connect(
+      process.env.ESCROW_CONTRACT_ADDRESS!,
+      this.signer
+    );
+
+    // Listen to events
+    this.setupEventListeners();
+  }
+
+  /**
+   * إنشاء Escrow على Blockchain
+   */
+  async createEscrow(params: {
+    id: string;
+    sender: string;
+    receiver: string;
+    tokenAddress: string;
+    amount: string;
+    feeAmount: string;
+    duration: number;
+    requiresDAOApproval: boolean;
+  }) {
+    try {
+      const escrowId = ethers.utils.formatBytes32String(params.id);
+
+      const tx = await this.contract.createEscrow(
+        escrowId,
+        params.receiver,
+        params.tokenAddress,
+        ethers.utils.parseUnits(params.amount, 6), // USDT = 6 decimals
+        ethers.utils.parseUnits(params.feeAmount, 6),
+        params.duration,
+        params.requiresDAOApproval
+      );
+
+      const receipt = await tx.wait();
+
+      // Update database
+      await supabase
+        .from("escrow_transactions")
+        .update({
+          smart_contract_address: this.contract.address,
+          transaction_hash: receipt.transactionHash,
+          block_number: receipt.blockNumber,
+          status: "PENDING",
+        })
+        .eq("id", params.id);
+
+      // Log event
+      await this.logAuditEvent(params.id, "CREATED", {
+        txHash: receipt.transactionHash,
+      });
+
+      return receipt;
+    } catch (error) {
+      console.error("❌ Blockchain createEscrow error:", error);
+      throw error;
+    }
+  }
+
+  /**
+   * الموافقة على إطلاق الأموال
+   */
+  async approveRelease(escrowId: string, approverId: string) {
+    try {
+      const escrowIdBytes = ethers.utils.formatBytes32String(escrowId);
+
+      const tx = await this.contract.approveRelease(escrowIdBytes);
+      const receipt = await tx.wait();
+
+      // Update database
+      await supabase
+        .from("multi_sig_signatures")
+        .insert({
+          escrow_id: escrowId,
+          signer_role: "AGENT_2_CUSTODIAN",
+          signer_address: this.signer.address,
+          signed_by_user_id: approverId,
+          signature: receipt.transactionHash,
+          action: "APPROVE_RELEASE",
+          transaction_hash: receipt.transactionHash,
+          block_number: receipt.blockNumber,
+        });
+
+      await this.logAuditEvent(escrowId, "APPROVED", {
+        approver: this.signer.address,
+        txHash: receipt.transactionHash,
+      });
+
+      return receipt;
+    } catch (error) {
+      console.error("❌ Blockchain approveRelease error:", error);
+      throw error;
+    }
+  }
+
+  /**
+   * إضافة شرط
+   */
+  async addCondition(
+    escrowId: string,
+    conditionType: number,
+    isRequired: boolean
+  ) {
+    const escrowIdBytes = ethers.utils.formatBytes32String(escrowId);
+
+    const tx = await this.contract.addCondition(
+      escrowIdBytes,
+      conditionType,
+      isRequired
+    );
+    const receipt = await tx.wait();
+
+    await supabase.from("escrow_conditions").insert({
+      escrow_id: escrowId,
+      condition_type: this.getConditionTypeName(conditionType),
+      is_required: isRequired,
+    });
+
+    return receipt;
+  }
+
+  /**
+   * التحقق من شرط
+   */
+  async verifyCondition(escrowId: string, conditionIndex: number, verifierId: string) {
+    const escrowIdBytes = ethers.utils.formatBytes32String(escrowId);
+
+    const tx = await this.contract.verifyCondition(escrowIdBytes, conditionIndex);
+    const receipt = await tx.wait();
+
+    await supabase
+      .from("escrow_conditions")
+      .update({
+        is_met: true,
+        verified_by: "agent_2",
+        verified_by_user_id: verifierId,
+        verification_date: new Date().toISOString(),
+      })
+      .eq("escrow_id", escrowId)
+      .eq("order_index", conditionIndex);
+
+    return receipt;
+  }
+
+  /**
+   * فتح نزاع
+   */
+  async openDispute(escrowId: string, openerId: string, reason: string) {
+    const escrowIdBytes = ethers.utils.formatBytes32String(escrowId);
+
+    const tx = await this.contract.openDispute(escrowIdBytes);
+    const receipt = await tx.wait();
+
+    await supabase.from("escrow_disputes").insert({
+      escrow_id: escrowId,
+      opened_by: openerId,
+      dispute_reason: reason,
+      status: "OPEN",
+    });
+
+    await this.logAuditEvent(escrowId, "DISPUTED", {
+      opener: openerId,
+      reason,
+    });
+
+    return receipt;
+  }
+
+  /**
+   * حل النزاع
+   */
+  async resolveDispute(
+    escrowId: string,
+    releaseToReceiver: boolean,
+    resolverId: string
+  ) {
+    const escrowIdBytes = ethers.utils.formatBytes32String(escrowId);
+
+    const tx = await this.contract.resolveDispute(escrowIdBytes, releaseToReceiver);
+    const receipt = await tx.wait();
+
+    await supabase
+      .from("escrow_disputes")
+      .update({
+        status: "RESOLVED",
+        resolved_by: "agent_2",
+        resolved_by_user_id: resolverId,
+        resolution_action: releaseToReceiver ? "RELEASE_TO_RECEIVER" : "REFUND",
+        resolved_at: new Date().toISOString(),
+      })
+      .eq("escrow_id", escrowId)
+      .eq("status", "OPEN");
+
+    return receipt;
+  }
+
+  /**
+   * الاستماع للأحداث
+   */
+  private setupEventListeners() {
+    // EscrowCreated
+    this.contract.on(
+      "EscrowCreated",
+      async (escrowId, sender, receiver, amount, tokenAddress, event) => {
+        console.log("📢 Event: EscrowCreated", escrowId);
+        await this.handleEscrowCreatedEvent(event);
+      }
+    );
+
+    // FundsReleased
+    this.contract.on(
+      "FundsReleased",
+      async (escrowId, receiver, amount, event) => {
+        console.log("📢 Event: FundsReleased", escrowId);
+        await this.handleFundsReleasedEvent(escrowId, event);
+      }
+    );
+
+    // DisputeOpened
+    this.contract.on("DisputeOpened", async (escrowId, opener, event) => {
+      console.log("📢 Event: DisputeOpened", escrowId);
+      // Handle...
+    });
+
+    console.log("👂 Listening to blockchain events...");
+  }
+
+  private async handleEscrowCreatedEvent(event: any) {
+    // Sync with database if needed
+  }
+
+  private async handleFundsReleasedEvent(escrowIdBytes: string, event: any) {
+    const escrowId = ethers.utils.parseBytes32String(escrowIdBytes);
+
+    await supabase
+      .from("escrow_transactions")
+      .update({
+        status: "RELEASED",
+        released_at: new Date().toISOString(),
+      })
+      .eq("id", escrowId);
+
+    await this.logAuditEvent(escrowId, "RELEASED", {
+      txHash: event.transactionHash,
+    });
+  }
+
+  private async logAuditEvent(
+    escrowId: string,
+    eventType: string,
+    data: any
+  ) {
+    await supabase.from("escrow_audit_log").insert({
+      escrow_id: escrowId,
+      event_type: eventType,
+      actor_type: "agent_2",
+      event_data: data,
+    });
+  }
+
+  private getConditionTypeName(type: number): string {
+    const types = [
+      "MILESTONE",
+      "TIME_ELAPSED",
+      "DAO_APPROVAL",
+      "RISK_PASSED",
+      "MANUAL",
+    ];
+    return types[type] || "UNKNOWN";
+  }
+}
+🎨 Frontend UI - نظام Escrow الكامل
+📁 هيكل المشروع
+text
+
+frontend/
+├── src/
+│   ├── components/
+│   │   ├── escrow/
+│   │   │   ├── CreateEscrowWizard.tsx
+│   │   │   ├── EscrowCard.tsx
+│   │   │   ├── EscrowDetails.tsx
+│   │   │   ├── EscrowTimeline.tsx
+│   │   │   ├── ApprovalButton.tsx
+│   │   │   └── DisputeModal.tsx
+│   │   ├── wallet/
+│   │   │   ├── ConnectWallet.tsx
+│   │   │   └── WalletInfo.tsx
+│   │   └── shared/
+│   │       ├── StatusBadge.tsx
+│   │       ├── ProgressBar.tsx
+│   │       └── LoadingSpinner.tsx
+│   ├── hooks/
+│   │   ├── useEscrow.ts
+│   │   ├── useBlockchain.ts
+│   │   └── useRealtime.ts
+│   ├── pages/
+│   │   ├── Dashboard.tsx
+│   │   ├── CreateEscrow.tsx
+│   │   └── EscrowDetail.tsx
+│   ├── services/
+│   │   ├── blockchain.service.ts
+│   │   ├── supabase.service.ts
+│   │   └── api.service.ts
+│   ├── types/
+│   │   └── escrow.types.ts
+│   └── utils/
+│       ├── formatters.ts
+│       └── constants.ts
+🎯 1. Types & Constants
+TypeScript
+
+// src/types/escrow.types.ts
+export enum EscrowStatus {
+  PENDING = "PENDING",
+  FUNDED = "FUNDED",
+  LOCKED = "LOCKED",
+  CONDITIONS_MET = "CONDITIONS_MET",
+  RELEASED = "RELEASED",
+  REFUNDED = "REFUNDED",
+  DISPUTED = "DISPUTED",
+  EXPIRED = "EXPIRED",
+}
+
+export enum EscrowType {
+  P2P = "P2P",
+  PROJECT_FUNDING = "PROJECT_FUNDING",
+  TOKEN_SWAP = "TOKEN_SWAP",
+}
+
+export enum ConditionType {
+  MILESTONE = "MILESTONE_COMPLETE",
+  SHIPMENT = "SHIPMENT_RECEIVED",
+  RISK_OK = "RISK_SCORE_OK",
+  DAO_APPROVAL = "DAO_APPROVAL",
+  TIME = "TIME_ELAPSED",
+  MANUAL = "MANUAL_CONFIRMATION",
+}
+
+export interface Escrow {
+  id: string;
+  sender_id: string;
+  receiver_id: string;
+  sender?: Profile;
+  receiver?: Profile;
+  amount: number;
+  currency: string;
+  fee_amount: number;
+  escrow_type: EscrowType;
+  status: EscrowStatus;
+  smart_contract_address?: string;
+  transaction_hash?: string;
+  block_number?: number;
+  network: string;
+  conditions?: EscrowCondition[];
+  risk_score?: number;
+  is_flagged: boolean;
+  approved_by_sender: boolean;
+  approved_by_receiver: boolean;
+  approved_by_agent2: boolean;
+  approved_by_dao: boolean;
+  created_at: string;
+  funded_at?: string;
+  released_at?: string;
+  expires_at: string;
+  description?: string;
+}
+
+export interface EscrowCondition {
+  id: string;
+  escrow_id: string;
+  condition_type: ConditionType;
+  condition_name: string;
+  is_met: boolean;
+  is_required: boolean;
+  verified_by?: string;
+  verification_date?: string;
+  order_index: number;
+}
+
+export interface Profile {
+  id: string;
+  username?: string;
+  avatar_url?: string;
+  wallet_address?: string;
+}
+
+export interface MultiSigSignature {
+  id: string;
+  escrow_id: string;
+  signer_role: string;
+  signer_address: string;
+  action: string;
+  transaction_hash?: string;
+  signed_at: string;
+}
+TypeScript
+
+// src/utils/constants.ts
+export const SUPPORTED_TOKENS = [
+  {
+    symbol: "USDT",
+    name: "Tether USD",
+    address: "0xc2132D05D31c914a87C6611C10748AEb04B58e8F", // Polygon Mainnet
+    decimals: 6,
+    icon: "https://cryptologos.cc/logos/tether-usdt-logo.png",
+  },
+  {
+    symbol: "USDC",
+    name: "USD Coin",
+    address: "0x2791Bca1f2de4661ED88A30C99A7a9449Aa84174",
+    decimals: 6,
+    icon: "https://cryptologos.cc/logos/usd-coin-usdc-logo.png",
+  },
+  {
+    symbol: "DAI",
+    name: "Dai Stablecoin",
+    address: "0x8f3Cf7ad23Cd3CaDbD9735AFf958023239c6A063",
+    decimals: 18,
+    icon: "https://cryptologos.cc/logos/multi-collateral-dai-dai-logo.png",
+  },
+];
+
+export const NETWORKS = {
+  polygon: {
+    chainId: 137,
+    name: "Polygon",
+    rpcUrl: "https://polygon-rpc.com",
+    blockExplorer: "https://polygonscan.com",
+    nativeCurrency: {
+      name: "MATIC",
+      symbol: "MATIC",
+      decimals: 18,
+    },
+  },
+  mumbai: {
+    chainId: 80001,
+    name: "Mumbai Testnet",
+    rpcUrl: "https://rpc-mumbai.maticvigil.com",
+    blockExplorer: "https://mumbai.polygonscan.com",
+    nativeCurrency: {
+      name: "MATIC",
+      symbol: "MATIC",
+      decimals: 18,
+    },
+  },
+};
+
+export const ESCROW_CONTRACT_ADDRESS = process.env.REACT_APP_ESCROW_CONTRACT_ADDRESS!;
+🔗 2. Blockchain Service
+TypeScript
+
+// src/services/blockchain.service.ts
+import { ethers } from "ethers";
+import { ESCROW_CONTRACT_ADDRESS, NETWORKS } from "../utils/constants";
+import StockOnEscrowABI from "../abis/StockOnEscrow.json";
+
+export class BlockchainService {
+  private provider: ethers.providers.Web3Provider | null = null;
+  private signer: ethers.Signer | null = null;
+  private contract: ethers.Contract | null = null;
+
+  async connect() {
+    if (!window.ethereum) {
+      throw new Error("Please install MetaMask!");
+    }
+
+    this.provider = new ethers.providers.Web3Provider(window.ethereum);
+    await this.provider.send("eth_requestAccounts", []);
+    this.signer = this.provider.getSigner();
+
+    this.contract = new ethers.Contract(
+      ESCROW_CONTRACT_ADDRESS,
+      StockOnEscrowABI.abi,
+      this.signer
+    );
+
+    return {
+      address: await this.signer.getAddress(),
+      balance: await this.signer.getBalance(),
+    };
+  }
+
+  async switchNetwork(chainId: number) {
+    try {
+      await window.ethereum.request({
+        method: "wallet_switchEthereumChain",
+        params: [{ chainId: `0x${chainId.toString(16)}` }],
+      });
+    } catch (error: any) {
+      // Chain not added to MetaMask
+      if (error.code === 4902) {
+        const network = Object.values(NETWORKS).find((n) => n.chainId === chainId);
+        if (network) {
+          await window.ethereum.request({
+            method: "wallet_addEthereumChain",
+            params: [
+              {
+                chainId: `0x${chainId.toString(16)}`,
+                chainName: network.name,
+                rpcUrls: [network.rpcUrl],
+                blockExplorerUrls: [network.blockExplorer],
+                nativeCurrency: network.nativeCurrency,
+              },
+            ],
+          });
+        }
+      } else {
+        throw error;
+      }
+    }
+  }
+
+  async getWalletAddress(): Promise<string> {
+    if (!this.signer) throw new Error("Not connected");
+    return this.signer.getAddress();
+  }
+
+  async createEscrow(params: {
+    id: string;
+    receiver: string;
+    tokenAddress: string;
+    amount: string;
+    feeAmount: string;
+    duration: number;
+    requiresDAOApproval: boolean;
+  }) {
+    if (!this.contract) throw new Error("Contract not initialized");
+
+    const escrowId = ethers.utils.formatBytes32String(params.id);
+    const amountWei = ethers.utils.parseUnits(params.amount, 6); // USDT decimals
+    const feeWei = ethers.utils.parseUnits(params.feeAmount, 6);
+
+    const tx = await this.contract.createEscrow(
+      escrowId,
+      params.receiver,
+      params.tokenAddress,
+      amountWei,
+      feeWei,
+      params.duration,
+      params.requiresDAOApproval
+    );
+
+    const receipt = await tx.wait();
+    return receipt;
+  }
+
+  async approveToken(tokenAddress: string, amount: string) {
+    if (!this.signer) throw new Error("Not connected");
+
+    const tokenContract = new ethers.Contract(
+      tokenAddress,
+      ["function approve(address spender, uint256 amount) returns (bool)"],
+      this.signer
+    );
+
+    const amountWei = ethers.utils.parseUnits(amount, 6);
+    const tx = await tokenContract.approve(ESCROW_CONTRACT_ADDRESS, amountWei);
+    return tx.wait();
+  }
+
+  async fundEscrow(escrowId: string) {
+    if (!this.contract) throw new Error("Contract not initialized");
+
+    const escrowIdBytes = ethers.utils.formatBytes32String(escrowId);
+    const tx = await this.contract.fundEscrow(escrowIdBytes);
+    return tx.wait();
+  }
+
+  async approveRelease(escrowId: string) {
+    if (!this.contract) throw new Error("Contract not initialized");
+
+    const escrowIdBytes = ethers.utils.formatBytes32String(escrowId);
+    const tx = await this.contract.approveRelease(escrowIdBytes);
+    return tx.wait();
+  }
+
+  async openDispute(escrowId: string) {
+    if (!this.contract) throw new Error("Contract not initialized");
+
+    const escrowIdBytes = ethers.utils.formatBytes32String(escrowId);
+    const tx = await this.contract.openDispute(escrowIdBytes);
+    return tx.wait();
+  }
+
+  async refundEscrow(escrowId: string) {
+    if (!this.contract) throw new Error("Contract not initialized");
+
+    const escrowIdBytes = ethers.utils.formatBytes32String(escrowId);
+    const tx = await this.contract.refundEscrow(escrowIdBytes);
+    return tx.wait();
+  }
+
+  async getEscrowDetails(escrowId: string) {
+    if (!this.contract) throw new Error("Contract not initialized");
+
+    const escrowIdBytes = ethers.utils.formatBytes32String(escrowId);
+    return this.contract.getEscrow(escrowIdBytes);
+  }
+
+  listenToEvents(callback: (event: any) => void) {
+    if (!this.contract) throw new Error("Contract not initialized");
+
+    this.contract.on("EscrowCreated", (...args) => {
+      callback({ type: "EscrowCreated", data: args });
+    });
+
+    this.contract.on("FundsReleased", (...args) => {
+      callback({ type: "FundsReleased", data: args });
+    });
+
+    this.contract.on("ApprovalGranted", (...args) => {
+      callback({ type: "ApprovalGranted", data: args });
+    });
+
+    this.contract.on("DisputeOpened", (...args) => {
+      callback({ type: "DisputeOpened", data: args });
+    });
+  }
+}
+
+export const blockchainService = new BlockchainService();
+🪝 3. Custom Hooks
+TypeScript
+
+// src/hooks/useBlockchain.ts
+import { useState, useEffect, useCallback } from "react";
+import { blockchainService } from "../services/blockchain.service";
+import { toast } from "react-hot-toast";
+
+export const useBlockchain = () => {
+  const [isConnected, setIsConnected] = useState(false);
+  const [walletAddress, setWalletAddress] = useState<string | null>(null);
+  const [chainId, setChainId] = useState<number | null>(null);
+  const [isLoading, setIsLoading] = useState(false);
+
+  const connect = useCallback(async () => {
+    setIsLoading(true);
+    try {
+      const { address } = await blockchainService.connect();
+      setWalletAddress(address);
+      setIsConnected(true);
+      
+      const provider = new ethers.providers.Web3Provider(window.ethereum);
+      const network = await provider.getNetwork();
+      setChainId(network.chainId);
+      
+      toast.success("Wallet connected!");
+    } catch (error: any) {
+      toast.error(error.message);
+      console.error(error);
+    } finally {
+      setIsLoading(false);
+    }
+  }, []);
+
+  const disconnect = useCallback(() => {
+    setWalletAddress(null);
+    setIsConnected(false);
+    setChainId(null);
+  }, []);
+
+  const switchNetwork = useCallback(async (targetChainId: number) => {
+    setIsLoading(true);
+    try {
+      await blockchainService.switchNetwork(targetChainId);
+      setChainId(targetChainId);
+      toast.success("Network switched!");
+    } catch (error: any) {
+      toast.error(error.message);
+    } finally {
+      setIsLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (window.ethereum) {
+      window.ethereum.on("accountsChanged", (accounts: string[]) => {
+        if (accounts.length === 0) {
+          disconnect();
+        } else {
+          setWalletAddress(accounts[0]);
+        }
+      });
+
+      window.ethereum.on("chainChanged", (chainId: string) => {
+        setChainId(parseInt(chainId, 16));
+        window.location.reload();
+      });
+    }
+
+    return () => {
+      if (window.ethereum) {
+        window.ethereum.removeAllListeners("accountsChanged");
+        window.ethereum.removeAllListeners("chainChanged");
+      }
+    };
+  }, [disconnect]);
+
+  return {
+    isConnected,
+    walletAddress,
+    chainId,
+    isLoading,
+    connect,
+    disconnect,
+    switchNetwork,
+  };
+};
+TypeScript
+
+// src/hooks/useEscrow.ts
+import { useState, useEffect } from "react";
+import { supabase } from "../services/supabase.service";
+import { Escrow, EscrowStatus } from "../types/escrow.types";
+import { useAuth } from "./useAuth";
+import { toast } from "react-hot-toast";
+
+export const useEscrow = (escrowId?: string) => {
+  const { user } = useAuth();
+  const [escrows, setEscrows] = useState<Escrow[]>([]);
+  const [currentEscrow, setCurrentEscrow] = useState<Escrow | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+
+  // Fetch all user's escrows
+  const fetchEscrows = async () => {
+    if (!user) return;
+
+    setIsLoading(true);
+    try {
+      const { data, error } = await supabase
+        .from("escrow_transactions")
+        .select(
+          `
+          *,
+          sender:sender_id(id, username, avatar_url, wallet_address),
+          receiver:receiver_id(id, username, avatar_url, wallet_address),
+          conditions:escrow_conditions(*)
+        `
+        )
+        .or(`sender_id.eq.${user.id},receiver_id.eq.${user.id}`)
+        .order("created_at", { ascending: false });
+
+      if (error) throw error;
+      setEscrows(data as Escrow[]);
+    } catch (error: any) {
+      toast.error("Failed to fetch escrows");
+      console.error(error);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  // Fetch single escrow
+  const fetchEscrow = async (id: string) => {
+    setIsLoading(true);
+    try {
+      const { data, error } = await supabase
+        .from("escrow_transactions")
+        .select(
+          `
+          *,
+          sender:sender_id(*),
+          receiver:receiver_id(*),
+          conditions:escrow_conditions(*),
+          signatures:multi_sig_signatures(*),
+          disputes:escrow_disputes(*)
+        `
+        )
+        .eq("id", id)
+        .single();
+
+      if (error) throw error;
+      setCurrentEscrow(data as Escrow);
+      return data;
+    } catch (error: any) {
+      toast.error("Failed to fetch escrow details");
+      console.error(error);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  // Create escrow (database only, blockchain handled separately)
+  const createEscrow = async (escrowData: Partial<Escrow>) => {
+    try {
+      const { data, error } = await supabase
+        .from("escrow_transactions")
+        .insert({
+          ...escrowData,
+          sender_id: user?.id,
+          status: EscrowStatus.PENDING,
+        })
+        .select()
+        .single();
+
+      if (error) throw error;
+      toast.success("Escrow created!");
+      return data;
+    } catch (error: any) {
+      toast.error("Failed to create escrow");
+      console.error(error);
+      throw error;
+    }
+  };
+
+  // Update escrow status
+  const updateEscrowStatus = async (id: string, status: EscrowStatus) => {
+    try {
+      const { error } = await supabase
+        .from("escrow_transactions")
+        .update({ status })
+        .eq("id", id);
+
+      if (error) throw error;
+      
+      // Refresh data
+      if (escrowId) {
+        await fetchEscrow(id);
+      } else {
+        await fetchEscrows();
+      }
+      
+      toast.success(`Escrow ${status.toLowerCase()}`);
+    } catch (error: any) {
+      toast.error("Failed to update escrow");
+      console.error(error);
+    }
+  };
+
+  useEffect(() => {
+    if (escrowId) {
+      fetchEscrow(escrowId);
+    } else if (user) {
+      fetchEscrows();
+    }
+  }, [user, escrowId]);
+
+  return {
+    escrows,
+    currentEscrow,
+    isLoading,
+    fetchEscrows,
+    fetchEscrow,
+    createEscrow,
+    updateEscrowStatus,
+  };
+};
+TypeScript
+
+// src/hooks/useRealtime.ts
+import { useEffect } from "react";
+import { supabase } from "../services/supabase.service";
+import { Escrow } from "../types/escrow.types";
+
+export const useRealtime = (
+  escrowId: string,
+  onUpdate: (escrow: Escrow) => void
+) => {
+  useEffect(() => {
+    const channel = supabase
+      .channel(`escrow:${escrowId}`)
+      .on(
+        "postgres_changes",
+        {
+          event: "*",
+          schema: "public",
+          table: "escrow_transactions",
+          filter: `id=eq.${escrowId}`,
+        },
+        (payload) => {
+          console.log("🔔 Real-time update:", payload);
+          if (payload.new) {
+            onUpdate(payload.new as Escrow);
+          }
+        }
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, [escrowId, onUpdate]);
+};
+🎨 4. UI Components
+4.1 Create Escrow Wizard
+TypeScript
+
+// src/components/escrow/CreateEscrowWizard.tsx
+import React, { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { useBlockchain } from "../../hooks/useBlockchain";
+import { useEscrow } from "../../hooks/useEscrow";
+import { blockchainService } from "../../services/blockchain.service";
+import { SUPPORTED_TOKENS } from "../../utils/constants";
+import { toast } from "react-hot-toast";
+import { v4 as uuidv4 } from "uuid";
+
+enum Step {
+  DETAILS = 1,
+  CONDITIONS = 2,
+  REVIEW = 3,
+  CONFIRM = 4,
+}
+
+export const CreateEscrowWizard: React.FC = () => {
+  const navigate = useNavigate();
+  const { walletAddress, isConnected } = useBlockchain();
+  const { createEscrow } = useEscrow();
+
+  const [currentStep, setCurrentStep] = useState<Step>(Step.DETAILS);
+  const [isCreating, setIsCreating] = useState(false);
+
+  const [formData, setFormData] = useState({
+    receiver_address: "",
+    token: SUPPORTED_TOKENS[0],
+    amount: "",
+    description: "",
+    duration_days: 30,
+    escrow_type: "P2P",
+    requires_dao_approval: false,
+    conditions: [] as string[],
+  });
+
+  const handleNext = () => {
+    if (currentStep < Step.CONFIRM) {
+      setCurrentStep((prev) => prev + 1);
+    }
+  };
+
+  const handleBack = () => {
+    if (currentStep > Step.DETAILS) {
+      setCurrentStep((prev) => prev - 1);
+    }
+  };
+
+  const handleSubmit = async () => {
+    if (!isConnected || !walletAddress) {
+      toast.error("Please connect your wallet");
+      return;
+    }
+
+    setIsCreating(true);
+    const escrowId = uuidv4();
+
+    try {
+      // 1. Create in database
+      const feeAmount = (parseFloat(formData.amount) * 0.01).toFixed(2); // 1% fee
+      const dbEscrow = await createEscrow({
+        id: escrowId,
+        receiver_id: formData.receiver_address, // In production, lookup by wallet
+        amount: parseFloat(formData.amount),
+        currency: formData.token.symbol,
+        fee_amount: parseFloat(feeAmount),
+        escrow_type: formData.escrow_type as any,
+        description: formData.description,
+        network: "polygon",
+        expires_at: new Date(
+          Date.now() + formData.duration_days * 24 * 60 * 60 * 1000
+        ).toISOString(),
+      });
+
+      toast.success("Escrow created in database ✅");
+
+      // 2. Create on blockchain
+      const durationSeconds = formData.duration_days * 24 * 60 * 60;
+      
+      const txReceipt = await blockchainService.createEscrow({
+        id: escrowId,
+        receiver: formData.receiver_address,
+        tokenAddress: formData.token.address,
+        amount: formData.amount,
+        feeAmount: feeAmount,
+        duration: durationSeconds,
+        requiresDAOApproval: formData.requires_dao_approval,
+      });
+
+      toast.success("Escrow created on blockchain ✅");
+
+      // 3. Update database with blockchain info
+      await supabase
+        .from("escrow_transactions")
+        .update({
+          transaction_hash: txReceipt.transactionHash,
+          block_number: txReceipt.blockNumber,
+          smart_contract_address: txReceipt.contractAddress,
+        })
+        .eq("id", escrowId);
+
+      // 4. Now approve token spending
+      toast.loading("Approving token spending...");
+      await blockchainService.approveToken(
+        formData.token.address,
+        formData.amount
+      );
+      toast.success("Token approved ✅");
+
+      // 5. Fund the escrow
+      toast.loading("Funding escrow...");
+      await blockchainService.fundEscrow(escrowId);
+      toast.success("Escrow funded! 🎉");
+
+      // Navigate to escrow detail
+      navigate(`/escrow/${escrowId}`);
+    } catch (error: any) {
+      console.error(error);
+      toast.error(error.message || "Failed to create escrow");
+    } finally {
+      setIsCreating(false);
+    }
+  };
+
+  return (
+    <div className="max-w-4xl mx-auto p-6">
+      {/* Progress Bar */}
+      <div className="mb-8">
+        <div className="flex items-center justify-between mb-2">
+          {[
+            { step: Step.DETAILS, label: "Details" },
+            { step: Step.CONDITIONS, label: "Conditions" },
+            { step: Step.REVIEW, label: "Review" },
+            { step: Step.CONFIRM, label: "Confirm" },
+          ].map((item, idx) => (
+            <div key={item.step} className="flex items-center flex-1">
+              <div
+                className={`
+                  w-10 h-10 rounded-full flex items-center justify-center font-bold
+                  ${
+                    currentStep >= item.step
+                      ? "bg-blue-600 text-white"
+                      : "bg-gray-200 text-gray-600"
+                  }
+                `}
+              >
+                {item.step}
+              </div>
+              {idx < 3 && (
+                <div
+                  className={`
+                    flex-1 h-1 mx-2
+                    ${currentStep > item.step ? "bg-blue-600" : "bg-gray-200"}
+                  `}
+                />
+              )}
+            </div>
+          ))}
+        </div>
+        <div className="flex justify-between text-sm text-gray-600">
+          <span>Details</span>
+          <span>Conditions</span>
+          <span>Review</span>
+          <span>Confirm</span>
+        </div>
+      </div>
+
+      {/* Step Content */}
+      <div className="bg-white rounded-lg shadow-lg p-8">
+        {currentStep === Step.DETAILS && (
+          <StepDetails formData={formData} setFormData={setFormData} />
+        )}
+        {currentStep === Step.CONDITIONS && (
+          <StepConditions formData={formData} setFormData={setFormData} />
+        )}
+        {currentStep === Step.REVIEW && <StepReview formData={formData} />}
+        {currentStep === Step.CONFIRM && <StepConfirm isCreating={isCreating} />}
+
+        {/* Navigation Buttons */}
+        <div className="flex justify-between mt-8">
+          <button
+            onClick={handleBack}
+            disabled={currentStep === Step.DETAILS || isCreating}
+            className="px-6 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 disabled:opacity-50"
+          >
+            Back
+          </button>
+
+          {currentStep < Step.CONFIRM ? (
+            <button
+              onClick={handleNext}
+              className="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
+            >
+              Next
+            </button>
+          ) : (
+            <button
+              onClick={handleSubmit}
+              disabled={isCreating || !isConnected}
+              className="px-6 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 disabled:opacity-50 flex items-center gap-2"
+            >
+              {isCreating ? (
+                <>
+                  <svg className="animate-spin h-5 w-5" viewBox="0 0 24 24">
+                    <circle
+                      className="opacity-25"
+                      cx="12"
+                      cy="12"
+                      r="10"
+                      stroke="currentColor"
+                      strokeWidth="4"
+                      fill="none"
+                    />
+                    <path
+                      className="opacity-75"
+                      fill="currentColor"
+                      d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"
+                    />
+                  </svg>
+                  Creating...
+                </>
+              ) : (
+                "Create Escrow"
+              )}
+            </button>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+};
+
+// Step 1: Details
+const StepDetails: React.FC<any> = ({ formData, setFormData }) => {
+  return (
+    <div className="space-y-6">
+      <h2 className="text-2xl font-bold">Escrow Details</h2>
+
+      {/* Receiver Address */}
+      <div>
+        <label className="block text-sm font-medium mb-2">
+          Receiver Wallet Address
+        </label>
+        <input
+          type="text"
+          placeholder="0x..."
+          value={formData.receiver_address}
+          onChange={(e) =>
+            setFormData({ ...formData, receiver_address: e.target.value })
+          }
+          className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+        />
+      </div>
+
+      {/* Token Selection */}
+      <div>
+        <label className="block text-sm font-medium mb-2">Token</label>
+        <div className="grid grid-cols-3 gap-4">
+          {SUPPORTED_TOKENS.map((token) => (
+            <button
+              key={token.symbol}
+              onClick={() => setFormData({ ...formData, token })}
+              className={`
+                p-4 border-2 rounded-lg flex items-center gap-3 transition
+                ${
+                  formData.token.symbol === token.symbol
+                    ? "border-blue-600 bg-blue-50"
+                    : "border-gray-200 hover:border-gray-300"
+                }
+              `}
+            >
+              <img src={token.icon} alt={token.symbol} className="w-8 h-8" />
+              <div className="text-left">
+                <div className="font-bold">{token.symbol}</div>
+                <div className="text-xs text-gray-500">{token.name}</div>
+              </div>
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* Amount */}
+      <div>
+        <label className="block text-sm font-medium mb-2">Amount</label>
+        <div className="relative">
+          <input
+            type="number"
+            step="0.01"
+            placeholder="1000.00"
+            value={formData.amount}
+            onChange={(e) => setFormData({ ...formData, amount: e.target.value })}
+            className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+          />
+          <span className="absolute right-4 top-2.5 text-gray-500">
+            {formData.token.symbol}
+          </span>
+        </div>
+        {formData.amount && (
+          <p className="text-sm text-gray-500 mt-1">
+            Fee (1%): {(parseFloat(formData.amount) * 0.01).toFixed(2)}{" "}
+            {formData.token.symbol}
+          </p>
+        )}
+      </div>
+
+      {/* Description */}
+      <div>
+        <label className="block text-sm font-medium mb-2">
+          Description (Optional)
+        </label>
+        <textarea
+          rows={3}
+          placeholder="What is this escrow for?"
+          value={formData.description}
+          onChange={(e) =>
+            setFormData({ ...formData, description: e.target.value })
+          }
+          className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+        />
+      </div>
+
+      {/* Duration */}
+      <div>
+        <label className="block text-sm font-medium mb-2">
+          Duration (Days)
+        </label>
+        <input
+          type="number"
+          min="1"
+          max="90"
+          value={formData.duration_days}
+          onChange={(e) =>
+            setFormData({ ...formData, duration_days: parseInt(e.target.value) })
+          }
+          className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+        />
+        <p className="text-sm text-gray-500 mt-1">
+          Expires on:{" "}
+          {new Date(
+            Date.now() + formData.duration_days * 24 * 60 * 60 * 1000
+          ).toLocaleDateString()}
+        </p>
+      </div>
+    </div>
+  );
+};
+
+// Step 2: Conditions
+const StepConditions: React.FC<any> = ({ formData, setFormData }) => {
+  const [newCondition, setNewCondition] = useState("");
+
+  const addCondition = () => {
+    if (newCondition.trim()) {
+      setFormData({
+        ...formData,
+        conditions: [...formData.conditions, newCondition],
+      });
+      setNewCondition("");
+    }
+  };
+
+  const removeCondition = (index: number) => {
+    setFormData({
+      ...formData,
+      conditions: formData.conditions.filter((_: any, i: number) => i !== index),
+    });
+  };
+
+  return (
+    <div className="space-y-6">
+      <h2 className="text-2xl font-bold">Escrow Conditions</h2>
+
+      <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
+        <p className="text-sm text-blue-800">
+          💡 Conditions are requirements that must be met before funds can be released.
+        </p>
+      </div>
+
+      {/* DAO Approval */}
+      <div className="flex items-center gap-3">
+        <input
+          type="checkbox"
+          id="dao_approval"
+          checked={formData.requires_dao_approval}
+          onChange={(e) =>
+            setFormData({ ...formData, requires_dao_approval: e.target.checked })
+          }
+          className="w-5 h-5"
+        />
+        <label htmlFor="dao_approval" className="text-sm font-medium">
+          Require DAO Approval (adds extra security layer)
+        </label>
+      </div>
+
+      {/* Custom Conditions */}
+      <div>
+        <label className="block text-sm font-medium mb-2">
+          Add Custom Conditions
+        </label>
+        <div className="flex gap-2">
+          <input
+            type="text"
+            placeholder="e.g., Shipment delivered"
+            value={newCondition}
+            onChange={(e) => setNewCondition(e.target.value)}
+            onKeyPress={(e) => e.key === "Enter" && addCondition()}
+            className="flex-1 px-4 py-2 border border-gray-300 rounded-lg"
+          />
+          <button
+            onClick={addCondition}
+            className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
+          >
+            Add
+          </button>
+        </div>
+      </div>
+
+      {/* Conditions List */}
+      {formData.conditions.length > 0 && (
+        <div className="space-y-2">
+          {formData.conditions.map((condition: string, index: number) => (
+            <div
+              key={index}
+              className="flex items-center justify-between p-3 bg-gray-50 rounded-lg"
+            >
+              <span>{condition}</span>
+              <button
+                onClick={() => removeCondition(index)}
+                className="text-red-600 hover:text-red-700"
+              >
+                Remove
+              </button>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+};
+
+// Step 3: Review
+const StepReview: React.FC<any> = ({ formData }) => {
+  const totalAmount =
+    parseFloat(formData.amount) + parseFloat(formData.amount) * 0.01;
+
+  return (
+    <div className="space-y-6">
+      <h2 className="text-2xl font-bold">Review Escrow</h2>
+
+      <div className="bg-gray-50 rounded-lg p-6 space-y-4">
+        <div className="flex justify-between">
+          <span className="text-gray-600">Receiver:</span>
+          <span className="font-mono">
+            {formData.receiver_address.slice(0, 10)}...
+            {formData.receiver_address.slice(-8)}
+          </span>
+        </div>
+
+        <div className="flex justify-between">
+          <span className="text-gray-600">Amount:</span>
+          <span className="font-bold">
+            {formData.amount} {formData.token.symbol}
+          </span>
+        </div>
+
+        <div className="flex justify-between text-sm">
+          <span className="text-gray-600">Fee (1%):</span>
+          <span>
+            {(parseFloat(formData.amount) * 0.01).toFixed(2)}{" "}
+            {formData.token.symbol}
+          </span>
+        </div>
+
+        <div className="border-t pt-4 flex justify-between font-bold text-lg">
+          <span>Total:</span>
+          <span>
+            {totalAmount.toFixed(2)} {formData.token.symbol}
+          </span>
+        </div>
+
+        <div className="flex justify-between">
+          <span className="text-gray-600">Duration:</span>
+          <span>{formData.duration_days} days</span>
+        </div>
+
+        {formData.description && (
+          <div>
+            <span className="text-gray-600 block mb-1">Description:</span>
+            <p className="text-sm">{formData.description}</p>
+          </div>
+        )}
+
+        {formData.requires_dao_approval && (
+          <div className="bg-yellow-50 border border-yellow-200 rounded p-3">
+            <span className="text-sm text-yellow-800">
+              ⚠️ This escrow requires DAO approval
+            </span>
+          </div>
+        )}
+
+        {formData.conditions.length > 0 && (
+          <div>
+            <span className="text-gray-600 block mb-2">Conditions:</span>
+            <ul className="list-disc list-inside space-y-1 text-sm">
+              {formData.conditions.map((c: string, i: number) => (
+                <li key={i}>{c}</li>
+              ))}
+            </ul>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};
+
+// Step 4: Confirm
+const StepConfirm: React.FC<{ isCreating: boolean }> = ({ isCreating }) => {
+  return (
+    <div className="text-center space-y-6">
+      <div className="w-20 h-20 bg-blue-100 rounded-full flex items-center justify-center mx-auto">
+        {isCreating ? (
+          <svg className="animate-spin h-10 w-10 text-blue-600" viewBox="0 0 24 24">
+            <circle
+              className="opacity-25"
+              cx="12"
+              cy="12"
+              r="10"
+              stroke="currentColor"
+              strokeWidth="4"
+              fill="none"
+            />
+            <path
+              className="opacity-75"
+              fill="currentColor"
+              d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"
+            />
+          </svg>
+        ) : (
+          <svg
+            className="w-10 h-10 text-blue-600"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth={2}
+              d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
+            />
+          </svg>
+        )}
+      </div>
+
+      <h2 className="text-2xl font-bold">
+        {isCreating ? "Creating Escrow..." : "Ready to Create"}
+      </h2>
+
+      <p className="text-gray-600">
+        {isCreating
+          ? "Please confirm transactions in your wallet"
+          : "Click 'Create Escrow' to proceed"}
+      </p>
+
+      {isCreating && (
+        <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4 text-sm text-left">
+          <p className="font-medium mb-2">You'll need to confirm 3 transactions:</p>
+          <ol className="list-decimal list-inside space-y-1 text-gray-700">
+            <li>Create escrow on blockchain</li>
+            <li>Approve token spending</li>
+            <li>Fund the escrow</li>
+          </ol>
+        </div>
+      )}
+    </div>
+  );
+};
+4.2 Escrow Dashboard
+TypeScript
+
+// src/pages/Dashboard.tsx
+import React, { useState } from "react";
+import { Link } from "react-router-dom";
+import { useEscrow } from "../hooks/useEscrow";
+import { EscrowCard } from "../components/escrow/EscrowCard";
+import { StatusBadge } from "../components/shared/StatusBadge";
+import { Escrow, EscrowStatus } from "../types/escrow.types";
+
+export const Dashboard: React.FC = () => {
+  const { escrows, isLoading } = useEscrow();
+  const [filter, setFilter] = useState<EscrowStatus | "ALL">("ALL");
+
+  const filteredEscrows =
+    filter === "ALL"
+      ? escrows
+      : escrows.filter((e) => e.status === filter);
+
+  const stats = {
+    total: escrows.length,
+    active: escrows.filter((e) =>
+      [EscrowStatus.FUNDED, EscrowStatus.LOCKED, EscrowStatus.CONDITIONS_MET].includes(
+        e.status
+      )
+    ).length,
+    completed: escrows.filter((e) => e.status === EscrowStatus.RELEASED).length,
+    disputed: escrows.filter((e) => e.status === EscrowStatus.DISPUTED).length,
+  };
+
+  return (
+    <div className="max-w-7xl mx-auto p-6">
+      {/* Header */}
+      <div className="flex justify-between items-center mb-8">
+        <h1 className="text-3xl font-bold">My Escrows</h1>
+        <Link
+          to="/create-escrow"
+          className="px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center gap-2"
+        >
+          <svg
+            className="w-5 h-5"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth={2}
+              d="M12 4v16m8-8H4"
+            />
+          </svg>
+          Create New Escrow
+        </Link>
+      </div>
+
+      {/* Stats */}
+      <div className="grid grid-cols-4 gap-6 mb-8">
+        <div className="bg-white rounded-lg shadow p-6">
+          <div className="text-gray-500 text-sm mb-1">Total</div>
+          <div className="text-3xl font-bold">{stats.total}</div>
+        </div>
+        <div className="bg-white rounded-lg shadow p-6">
+          <div className="text-gray-500 text-sm mb-1">Active</div>
+          <div className="text-3xl font-bold text-blue-600">{stats.active}</div>
+        </div>
+        <div className="bg-white rounded-lg shadow p-6">
+          <div className="text-gray-500 text-sm mb-1">Completed</div>
+          <div className="text-3xl font-bold text-green-600">
+            {stats.completed}
+          </div>
+        </div>
+        <div className="bg-white rounded-lg shadow p-6">
+          <div className="text-gray-500 text-sm mb-1">Disputed</div>
+          <div className="text-3xl font-bold text-red-600">{stats.disputed}</div>
+        </div>
+      </div>
+
+      {/* Filters */}
+      <div className="flex gap-2 mb-6">
+        {["ALL", ...Object.values(EscrowStatus)].map((status) => (
+          <button
+            key={status}
+            onClick={() => setFilter(status as any)}
+            className={`
+              px-4 py-2 rounded-lg text-sm font-medium transition
+              ${
+                filter === status
+                  ? "bg-blue-600 text-white"
+                  : "bg-white text-gray-700 hover:bg-gray-50"
+              }
+            `}
+          >
+            {status}
+          </button>
+        ))}
+      </div>
+
+      {/* Escrows List */}
+      {isLoading ? (
+        <div className="text-center py-12">
+          <div className="animate-spin w-12 h-12 border-4 border-blue-600 border-t-transparent rounded-full mx-auto" />
+        </div>
+      ) : filteredEscrows.length === 0 ? (
+        <div className="text-center py-12 bg-white rounded-lg shadow">
+          <p className="text-gray-500">No escrows found</p>
+        </div>
+      ) : (
+        <div className="grid gap-6">
+          {filteredEscrows.map((escrow) => (
+            <EscrowCard key={escrow.id} escrow={escrow} />
+          ))}
+        </div>
+      )}
+    </div>
+  );
+};
+EscrowDetails Page - الصفحة الكاملة
+🎨 1. الصفحة الرئيسية
+TypeScript
+
+// src/pages/EscrowDetail.tsx
+import React, { useState, useEffect } from "react";
+import { useParams, useNavigate } from "react-router-dom";
+import { useEscrow } from "../hooks/useEscrow";
+import { useBlockchain } from "../hooks/useBlockchain";
+import { useRealtime } from "../hooks/useRealtime";
+import { useAuth } from "../hooks/useAuth";
+import { blockchainService } from "../services/blockchain.service";
+import { EscrowTimeline } from "../components/escrow/EscrowTimeline";
+import { EscrowConditions } from "../components/escrow/EscrowConditions";
+import { EscrowParties } from "../components/escrow/EscrowParties";
+import { EscrowActions } from "../components/escrow/EscrowActions";
+import { ApprovalProgress } from "../components/escrow/ApprovalProgress";
+import { DisputeModal } from "../components/escrow/DisputeModal";
+import { StatusBadge } from "../components/shared/StatusBadge";
+import { Escrow, EscrowStatus } from "../types/escrow.types";
+import { toast } from "react-hot-toast";
+
+export const EscrowDetail: React.FC = () => {
+  const { id } = useParams<{ id: string }>();
+  const navigate = useNavigate();
+  const { user } = useAuth();
+  const { walletAddress, isConnected } = useBlockchain();
+  const { currentEscrow, fetchEscrow, updateEscrowStatus } = useEscrow(id);
+
+  const [isDisputeModalOpen, setIsDisputeModalOpen] = useState(false);
+  const [isProcessing, setIsProcessing] = useState(false);
+  const [activeTab, setActiveTab] = useState<"overview" | "timeline" | "blockchain">(
+    "overview"
+  );
+
+  // Real-time updates
+  useRealtime(id!, (updatedEscrow) => {
+    toast.success("Escrow updated!");
+    fetchEscrow(id!);
+  });
+
+  useEffect(() => {
+    if (id) {
+      fetchEscrow(id);
+    }
+  }, [id]);
+
+  if (!currentEscrow) {
+    return (
+      <div className="flex items-center justify-center min-h-screen">
+        <div className="animate-spin w-12 h-12 border-4 border-blue-600 border-t-transparent rounded-full" />
+      </div>
+    );
+  }
+
+  const isSender = user?.id === currentEscrow.sender_id;
+  const isReceiver = user?.id === currentEscrow.receiver_id;
+  const isParty = isSender || isReceiver;
+
+  // Calculate progress
+  const totalApprovals = currentEscrow.approved_by_dao ? 3 : 2;
+  const currentApprovals =
+    (currentEscrow.approved_by_sender ? 1 : 0) +
+    (currentEscrow.approved_by_receiver ? 1 : 0) +
+    (currentEscrow.approved_by_agent2 ? 1 : 0) +
+    (currentEscrow.approved_by_dao ? 1 : 0);
+
+  const progressPercentage = (currentApprovals / totalApprovals) * 100;
+
+  // Check if can approve
+  const canApprove =
+    isConnected &&
+    isParty &&
+    [EscrowStatus.FUNDED, EscrowStatus.CONDITIONS_MET].includes(
+      currentEscrow.status
+    ) &&
+    ((isSender && !currentEscrow.approved_by_sender) ||
+      (isReceiver && !currentEscrow.approved_by_receiver));
+
+  // Handle approve
+  const handleApprove = async () => {
+    if (!canApprove) return;
+
+    setIsProcessing(true);
+    try {
+      // Approve on blockchain
+      toast.loading("Approving on blockchain...");
+      const receipt = await blockchainService.approveRelease(currentEscrow.id);
+      
+      toast.success("Approved on blockchain ✅");
+
+      // Update database
+      const updateField = isSender ? "approved_by_sender" : "approved_by_receiver";
+      await supabase
+        .from("escrow_transactions")
+        .update({ [updateField]: true })
+        .eq("id", currentEscrow.id);
+
+      // Log signature
+      await supabase.from("multi_sig_signatures").insert({
+        escrow_id: currentEscrow.id,
+        signer_role: isSender ? "SENDER" : "RECEIVER",
+        signer_address: walletAddress,
+        signed_by_user_id: user?.id,
+        action: "APPROVE_RELEASE",
+        transaction_hash: receipt.transactionHash,
+        block_number: receipt.blockNumber,
+      });
+
+      toast.success("Approval recorded! 🎉");
+      fetchEscrow(currentEscrow.id);
+    } catch (error: any) {
+      console.error(error);
+      toast.error(error.message || "Failed to approve");
+    } finally {
+      setIsProcessing(false);
+    }
+  };
+
+  // Handle dispute
+  const handleOpenDispute = async (reason: string, evidence: any) => {
+    setIsProcessing(true);
+    try {
+      toast.loading("Opening dispute...");
+      
+      await blockchainService.openDispute(currentEscrow.id);
+      
+      await supabase.from("escrow_disputes").insert({
+        escrow_id: currentEscrow.id,
+        opened_by: user?.id,
+        dispute_reason: reason,
+        evidence: evidence,
+        status: "OPEN",
+      });
+
+      await updateEscrowStatus(currentEscrow.id, EscrowStatus.DISPUTED);
+      
+      toast.success("Dispute opened");
+      setIsDisputeModalOpen(false);
+    } catch (error: any) {
+      toast.error(error.message || "Failed to open dispute");
+    } finally {
+      setIsProcessing(false);
+    }
+  };
+
+  // Handle refund (after expiry)
+  const handleRefund = async () => {
+    const now = new Date();
+    const expiryDate = new Date(currentEscrow.expires_at);
+
+    if (now < expiryDate) {
+      toast.error("Escrow has not expired yet");
+      return;
+    }
+
+    setIsProcessing(true);
+    try {
+      toast.loading("Processing refund...");
+      
+      await blockchainService.refundEscrow(currentEscrow.id);
+      
+      await updateEscrowStatus(currentEscrow.id, EscrowStatus.REFUNDED);
+      
+      toast.success("Refund processed! 💰");
+    } catch (error: any) {
+      toast.error(error.message || "Failed to process refund");
+    } finally {
+      setIsProcessing(false);
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-gray-50 pb-12">
+      {/* Header */}
+      <div className="bg-white border-b">
+        <div className="max-w-7xl mx-auto px-6 py-6">
+          <div className="flex items-center justify-between">
+            <div>
+              <button
+                onClick={() => navigate("/dashboard")}
+                className="text-gray-600 hover:text-gray-800 mb-2 flex items-center gap-1"
+              >
+                <svg
+                  className="w-5 h-5"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M15 19l-7-7 7-7"
+                  />
+                </svg>
+                Back to Dashboard
+              </button>
+              <div className="flex items-center gap-4">
+                <h1 className="text-3xl font-bold">Escrow Details</h1>
+                <StatusBadge status={currentEscrow.status} />
+              </div>
+              <p className="text-gray-500 mt-1 font-mono text-sm">
+                ID: {currentEscrow.id}
+              </p>
+            </div>
+
+            <div className="text-right">
+              <div className="text-4xl font-bold text-gray-900">
+                {currentEscrow.amount.toLocaleString()} {currentEscrow.currency}
+              </div>
+              <div className="text-sm text-gray-500 mt-1">
+                Fee: {currentEscrow.fee_amount} {currentEscrow.currency}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div className="max-w-7xl mx-auto px-6 mt-8">
+        <div className="grid grid-cols-3 gap-8">
+          {/* Main Content */}
+          <div className="col-span-2 space-y-6">
+            {/* Tabs */}
+            <div className="bg-white rounded-lg shadow">
+              <div className="border-b">
+                <div className="flex">
+                  {[
+                    { id: "overview", label: "Overview" },
+                    { id: "timeline", label: "Timeline" },
+                    { id: "blockchain", label: "Blockchain" },
+                  ].map((tab) => (
+                    <button
+                      key={tab.id}
+                      onClick={() => setActiveTab(tab.id as any)}
+                      className={`
+                        px-6 py-4 font-medium border-b-2 transition
+                        ${
+                          activeTab === tab.id
+                            ? "border-blue-600 text-blue-600"
+                            : "border-transparent text-gray-600 hover:text-gray-800"
+                        }
+                      `}
+                    >
+                      {tab.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="p-6">
+                {activeTab === "overview" && (
+                  <OverviewTab escrow={currentEscrow} />
+                )}
+                {activeTab === "timeline" && (
+                  <EscrowTimeline escrowId={currentEscrow.id} />
+                )}
+                {activeTab === "blockchain" && (
+                  <BlockchainTab escrow={currentEscrow} />
+                )}
+              </div>
+            </div>
+
+            {/* Conditions */}
+            {currentEscrow.conditions && currentEscrow.conditions.length > 0 && (
+              <div className="bg-white rounded-lg shadow p-6">
+                <h3 className="text-xl font-bold mb-4">Conditions</h3>
+                <EscrowConditions
+                  conditions={currentEscrow.conditions}
+                  escrowId={currentEscrow.id}
+                  isParty={isParty}
+                />
+              </div>
+            )}
+
+            {/* Parties */}
+            <div className="bg-white rounded-lg shadow p-6">
+              <h3 className="text-xl font-bold mb-4">Parties</h3>
+              <EscrowParties
+                sender={currentEscrow.sender}
+                receiver={currentEscrow.receiver}
+                currentUserId={user?.id}
+              />
+            </div>
+          </div>
+
+          {/* Sidebar */}
+          <div className="space-y-6">
+            {/* Approval Progress */}
+            <div className="bg-white rounded-lg shadow p-6">
+              <h3 className="text-lg font-bold mb-4">Approval Progress</h3>
+              <ApprovalProgress
+                escrow={currentEscrow}
+                currentApprovals={currentApprovals}
+                totalApprovals={totalApprovals}
+                percentage={progressPercentage}
+              />
+            </div>
+
+            {/* Actions */}
+            {isParty && (
+              <div className="bg-white rounded-lg shadow p-6">
+                <h3 className="text-lg font-bold mb-4">Actions</h3>
+                <EscrowActions
+                  escrow={currentEscrow}
+                  isSender={isSender}
+                  isReceiver={isReceiver}
+                  canApprove={canApprove}
+                  isProcessing={isProcessing}
+                  onApprove={handleApprove}
+                  onOpenDispute={() => setIsDisputeModalOpen(true)}
+                  onRefund={handleRefund}
+                />
+              </div>
+            )}
+
+            {/* Info Cards */}
+            <div className="bg-white rounded-lg shadow p-6">
+              <h3 className="text-lg font-bold mb-4">Information</h3>
+              <div className="space-y-3 text-sm">
+                <div>
+                  <span className="text-gray-500">Type:</span>
+                  <span className="ml-2 font-medium">
+                    {currentEscrow.escrow_type}
+                  </span>
+                </div>
+                <div>
+                  <span className="text-gray-500">Network:</span>
+                  <span className="ml-2 font-medium">
+                    {currentEscrow.network}
+                  </span>
+                </div>
+                <div>
+                  <span className="text-gray-500">Created:</span>
+                  <span className="ml-2 font-medium">
+                    {new Date(currentEscrow.created_at).toLocaleString()}
+                  </span>
+                </div>
+                <div>
+                  <span className="text-gray-500">Expires:</span>
+                  <span className="ml-2 font-medium">
+                    {new Date(currentEscrow.expires_at).toLocaleString()}
+                  </span>
+                </div>
+                {currentEscrow.funded_at && (
+                  <div>
+                    <span className="text-gray-500">Funded:</span>
+                    <span className="ml-2 font-medium">
+                      {new Date(currentEscrow.funded_at).toLocaleString()}
+                    </span>
+                  </div>
+                )}
+                {currentEscrow.released_at && (
+                  <div>
+                    <span className="text-gray-500">Released:</span>
+                    <span className="ml-2 font-medium">
+                      {new Date(currentEscrow.released_at).toLocaleString()}
+                    </span>
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {/* Risk Score */}
+            {currentEscrow.risk_score !== undefined && (
+              <div className="bg-white rounded-lg shadow p-6">
+                <h3 className="text-lg font-bold mb-4">Risk Assessment</h3>
+                <div className="flex items-center gap-3">
+                  <div className="flex-1">
+                    <div className="h-2 bg-gray-200 rounded-full overflow-hidden">
+                      <div
+                        className={`
+                          h-full transition-all
+                          ${
+                            currentEscrow.risk_score < 30
+                              ? "bg-green-500"
+                              : currentEscrow.risk_score < 70
+                              ? "bg-yellow-500"
+                              : "bg-red-500"
+                          }
+                        `}
+                        style={{ width: `${currentEscrow.risk_score}%` }}
+                      />
+                    </div>
+                  </div>
+                  <span className="font-bold">{currentEscrow.risk_score}</span>
+                </div>
+                <p className="text-xs text-gray-500 mt-2">
+                  {currentEscrow.risk_score < 30
+                    ? "Low risk"
+                    : currentEscrow.risk_score < 70
+                    ? "Medium risk"
+                    : "High risk"}
+                </p>
+                {currentEscrow.is_flagged && (
+                  <div className="mt-3 bg-red-50 border border-red-200 rounded p-3">
+                    <p className="text-sm text-red-800 font-medium">
+                      ⚠️ This escrow has been flagged for review
+                    </p>
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+
+      {/* Dispute Modal */}
+      <DisputeModal
+        isOpen={isDisputeModalOpen}
+        onClose={() => setIsDisputeModalOpen(false)}
+        onSubmit={handleOpenDispute}
+        isProcessing={isProcessing}
+      />
+    </div>
+  );
+};
+📊 2. Overview Tab
+TypeScript
+
+// src/components/escrow/OverviewTab.tsx
+import React from "react";
+import { Escrow } from "../../types/escrow.types";
+
+interface OverviewTabProps {
+  escrow: Escrow;
+}
+
+export const OverviewTab: React.FC<OverviewTabProps> = ({ escrow }) => {
+  return (
+    <div className="space-y-6">
+      {/* Description */}
+      {escrow.description && (
+        <div>
+          <h4 className="font-semibold text-gray-700 mb-2">Description</h4>
+          <p className="text-gray-600">{escrow.description}</p>
+        </div>
+      )}
+
+      {/* Amount Breakdown */}
+      <div>
+        <h4 className="font-semibold text-gray-700 mb-3">Amount Breakdown</h4>
+        <div className="bg-gray-50 rounded-lg p-4 space-y-2">
+          <div className="flex justify-between">
+            <span className="text-gray-600">Amount</span>
+            <span className="font-medium">
+              {escrow.amount.toLocaleString()} {escrow.currency}
+            </span>
+          </div>
+          <div className="flex justify-between text-sm">
+            <span className="text-gray-600">Platform Fee (1%)</span>
+            <span>{escrow.fee_amount} {escrow.currency}</span>
+          </div>
+          <div className="border-t pt-2 flex justify-between font-bold">
+            <span>Total</span>
+            <span>
+              {(escrow.amount + escrow.fee_amount).toLocaleString()}{" "}
+              {escrow.currency}
+            </span>
+          </div>
+        </div>
+      </div>
+
+      {/* Timeline */}
+      <div>
+        <h4 className="font-semibold text-gray-700 mb-3">Timeline</h4>
+        <div className="space-y-3">
+          <TimelineItem
+            label="Created"
+            date={escrow.created_at}
+            completed={true}
+          />
+          <TimelineItem
+            label="Funded"
+            date={escrow.funded_at}
+            completed={!!escrow.funded_at}
+          />
+          <TimelineItem
+            label="Released"
+            date={escrow.released_at}
+            completed={!!escrow.released_at}
+          />
+          <TimelineItem
+            label="Expires"
+            date={escrow.expires_at}
+            completed={false}
+            isExpiry={true}
+          />
+        </div>
+      </div>
+
+      {/* Smart Contract */}
+      {escrow.smart_contract_address && (
+        <div>
+          <h4 className="font-semibold text-gray-700 mb-2">Smart Contract</h4>
+          <a
+            href={`https://polygonscan.com/address/${escrow.smart_contract_address}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-blue-600 hover:underline font-mono text-sm flex items-center gap-2"
+          >
+            {escrow.smart_contract_address}
+            <svg
+              className="w-4 h-4"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"
+              />
+            </svg>
+          </a>
+        </div>
+      )}
+    </div>
+  );
+};
+
+const TimelineItem: React.FC<{
+  label: string;
+  date?: string;
+  completed: boolean;
+  isExpiry?: boolean;
+}> = ({ label, date, completed, isExpiry }) => {
+  return (
+    <div className="flex items-center gap-3">
+      <div
+        className={`
+          w-3 h-3 rounded-full
+          ${completed ? "bg-green-500" : isExpiry ? "bg-orange-500" : "bg-gray-300"}
+        `}
+      />
+      <div className="flex-1">
+        <div className="text-sm font-medium">{label}</div>
+        {date && (
+          <div className="text-xs text-gray-500">
+            {new Date(date).toLocaleString()}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};
+🔗 3. Blockchain Tab
+TypeScript
+
+// src/components/escrow/BlockchainTab.tsx
+import React, { useState, useEffect } from "react";
+import { Escrow } from "../../types/escrow.types";
+import { supabase } from "../../services/supabase.service";
+import { MultiSigSignature } from "../../types/escrow.types";
+
+interface BlockchainTabProps {
+  escrow: Escrow;
+}
+
+export const BlockchainTab: React.FC<BlockchainTabProps> = ({ escrow }) => {
+  const [signatures, setSignatures] = useState<MultiSigSignature[]>([]);
+  const [auditLog, setAuditLog] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    fetchBlockchainData();
+  }, [escrow.id]);
+
+  const fetchBlockchainData = async () => {
+    setLoading(true);
+    try {
+      // Fetch signatures
+      const { data: sigs } = await supabase
+        .from("multi_sig_signatures")
+        .select("*")
+        .eq("escrow_id", escrow.id)
+        .order("signed_at", { ascending: false });
+
+      setSignatures(sigs || []);
+
+      // Fetch audit log
+      const { data: logs } = await supabase
+        .from("escrow_audit_log")
+        .select("*")
+        .eq("escrow_id", escrow.id)
+        .order("created_at", { ascending: false });
+
+      setAuditLog(logs || []);
+    } catch (error) {
+      console.error(error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="flex justify-center py-8">
+        <div className="animate-spin w-8 h-8 border-4 border-blue-600 border-t-transparent rounded-full" />
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-6">
+      {/* Contract Info */}
+      <div>
+        <h4 className="font-semibold text-gray-700 mb-3">Contract Information</h4>
+        <div className="bg-gray-50 rounded-lg p-4 space-y-2 text-sm">
+          <div className="flex justify-between">
+            <span className="text-gray-600">Network:</span>
+            <span className="font-medium capitalize">{escrow.network}</span>
+          </div>
+          {escrow.smart_contract_address && (
+            <div className="flex justify-between items-center">
+              <span className="text-gray-600">Contract:</span>
+              <a
+                href={`https://polygonscan.com/address/${escrow.smart_contract_address}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-blue-600 hover:underline font-mono flex items-center gap-1"
+              >
+                {escrow.smart_contract_address.slice(0, 10)}...
+                {escrow.smart_contract_address.slice(-8)}
+                <svg
+                  className="w-3 h-3"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"
+                  />
+                </svg>
+              </a>
+            </div>
+          )}
+          {escrow.transaction_hash && (
+            <div className="flex justify-between items-center">
+              <span className="text-gray-600">Creation TX:</span>
+              <a
+                href={`https://polygonscan.com/tx/${escrow.transaction_hash}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-blue-600 hover:underline font-mono flex items-center gap-1"
+              >
+                {escrow.transaction_hash.slice(0, 10)}...
+                {escrow.transaction_hash.slice(-8)}
+                <svg
+                  className="w-3 h-3"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"
+                  />
+                </svg>
+              </a>
+            </div>
+          )}
+          {escrow.block_number && (
+            <div className="flex justify-between">
+              <span className="text-gray-600">Block:</span>
+              <span className="font-mono">{escrow.block_number}</span>
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Signatures */}
+      {signatures.length > 0 && (
+        <div>
+          <h4 className="font-semibold text-gray-700 mb-3">
+            Multi-Sig Signatures ({signatures.length})
+          </h4>
+          <div className="space-y-2">
+            {signatures.map((sig) => (
+              <div
+                key={sig.id}
+                className="bg-gray-50 rounded-lg p-4 flex items-center justify-between"
+              >
+                <div>
+                  <div className="font-medium text-sm">{sig.signer_role}</div>
+                  <div className="text-xs text-gray-500 font-mono">
+                    {sig.signer_address}
+                  </div>
+                  <div className="text-xs text-gray-400 mt-1">
+                    {new Date(sig.signed_at).toLocaleString()}
+                  </div>
+                </div>
+                <div className="flex items-center gap-2">
+                  <span className="text-xs px-2 py-1 bg-green-100 text-green-800 rounded">
+                    {sig.action}
+                  </span>
+                  {sig.transaction_hash && (
+                    <a
+                      href={`https://polygonscan.com/tx/${sig.transaction_hash}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-blue-600 hover:text-blue-700"
+                    >
+                      <svg
+                        className="w-4 h-4"
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                      >
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          strokeWidth={2}
+                          d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"
+                        />
+                      </svg>
+                    </a>
+                  )}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Audit Log */}
+      <div>
+        <h4 className="font-semibold text-gray-700 mb-3">
+          Audit Log ({auditLog.length})
+        </h4>
+        <div className="space-y-2 max-h-96 overflow-y-auto">
+          {auditLog.map((log) => (
+            <div
+              key={log.id}
+              className="bg-gray-50 rounded-lg p-3 text-sm border-l-4 border-blue-500"
+            >
+              <div className="flex items-center justify-between mb-1">
+                <span className="font-medium">{log.event_type}</span>
+                <span className="text-xs text-gray-500">
+                  {new Date(log.created_at).toLocaleString()}
+                </span>
+              </div>
+              {log.old_status && log.new_status && (
+                <div className="text-xs text-gray-600">
+                  Status: {log.old_status} → {log.new_status}
+                </div>
+              )}
+              {log.actor_type && (
+                <div className="text-xs text-gray-500 mt-1">
+                  By: {log.actor_type}
+                </div>
+              )}
+              {log.transaction_hash && (
+                <a
+                  href={`https://polygonscan.com/tx/${log.transaction_hash}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-xs text-blue-600 hover:underline font-mono mt-1 inline-block"
+                >
+                  View TX ↗
+                </a>
+              )}
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+};
+✅ 4. Approval Progress Component
+TypeScript
+
+// src/components/escrow/ApprovalProgress.tsx
+import React from "react";
+import { Escrow } from "../../types/escrow.types";
+
+interface ApprovalProgressProps {
+  escrow: Escrow;
+  currentApprovals: number;
+  totalApprovals: number;
+  percentage: number;
+}
+
+export const ApprovalProgress: React.FC<ApprovalProgressProps> = ({
+  escrow,
+  currentApprovals,
+  totalApprovals,
+  percentage,
+}) => {
+  return (
+    <div className="space-y-4">
+      {/* Progress Bar */}
+      <div>
+        <div className="flex justify-between text-sm mb-2">
+          <span className="text-gray-600">Approvals</span>
+          <span className="font-medium">
+            {currentApprovals} / {totalApprovals}
+          </span>
+        </div>
+        <div className="h-3 bg-gray-200 rounded-full overflow-hidden">
+          <div
+            className="h-full bg-gradient-to-r from-blue-500 to-blue-600 transition-all duration-500"
+            style={{ width: `${percentage}%` }}
+          />
+        </div>
+      </div>
+
+      {/* Approval Checklist */}
+      <div className="space-y-2">
+        <ApprovalItem
+          label="Sender"
+          approved={escrow.approved_by_sender}
+          role="sender"
+        />
+        <ApprovalItem
+          label="Receiver"
+          approved={escrow.approved_by_receiver}
+          role="receiver"
+        />
+        <ApprovalItem
+          label="Agent #2 (Custodian)"
+          approved={escrow.approved_by_agent2}
+          role="custodian"
+        />
+        {escrow.approved_by_dao !== undefined && (
+          <ApprovalItem
+            label="DAO Governance"
+            approved={escrow.approved_by_dao}
+            role="dao"
+          />
+        )}
+      </div>
+
+      {/* Status Message */}
+      {percentage === 100 ? (
+        <div className="bg-green-50 border border-green-200 rounded-lg p-3">
+          <p className="text-sm text-green-800 font-medium flex items-center gap-2">
+            <svg
+              className="w-5 h-5"
+              fill="currentColor"
+              viewBox="0 0 20 20"
+            >
+              <path
+                fillRule="evenodd"
+                d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
+                clipRule="evenodd"
+              />
+            </svg>
+            All approvals received! Funds will be released.
+          </p>
+        </div>
+      ) : (
+        <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
+          <p className="text-sm text-blue-800">
+            Waiting for {totalApprovals - currentApprovals} more approval
+            {totalApprovals - currentApprovals > 1 ? "s" : ""}
+          </p>
+        </div>
+      )}
+    </div>
+  );
+};
+
+const ApprovalItem: React.FC<{
+  label: string;
+  approved: boolean;
+  role: string;
+}> = ({ label, approved, role }) => {
+  return (
+    <div className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+      <div className="flex items-center gap-3">
+        <div
+          className={`
+            w-6 h-6 rounded-full flex items-center justify-center
+            ${approved ? "bg-green-500" : "bg-gray-300"}
+          `}
+        >
+          {approved ? (
+            <svg
+              className="w-4 h-4 text-white"
+              fill="currentColor"
+              viewBox="0 0 20 20"
+            >
+              <path
+                fillRule="evenodd"
+                d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
+                clipRule="evenodd"
+              />
+            </svg>
+          ) : (
+            <div className="w-2 h-2 bg-white rounded-full" />
+          )}
+        </div>
+        <span className="text-sm font-medium">{label}</span>
+      </div>
+      <span
+        className={`
+          text-xs px-2 py-1 rounded
+          ${
+            approved
+              ? "bg-green-100 text-green-800"
+              : "bg-gray-200 text-gray-600"
+          }
+        `}
+      >
+        {approved ? "Approved" : "Pending"}
+      </span>
+    </div>
+  );
+};
+🎬 5. Escrow Actions Component
+TypeScript
+
+// src/components/escrow/EscrowActions.tsx
+import React from "react";
+import { Escrow, EscrowStatus } from "../../types/escrow.types";
+
+interface EscrowActionsProps {
+  escrow: Escrow;
+  isSender: boolean;
+  isReceiver: boolean;
+  canApprove: boolean;
+  isProcessing: boolean;
+  onApprove: () => void;
+  onOpenDispute: () => void;
+  onRefund: () => void;
+}
+
+export const EscrowActions: React.FC<EscrowActionsProps> = ({
+  escrow,
+  isSender,
+  isReceiver,
+  canApprove,
+  isProcessing,
+  onApprove,
+  onOpenDispute,
+  onRefund,
+}) => {
+  const now = new Date();
+  const expiryDate = new Date(escrow.expires_at);
+  const isExpired = now > expiryDate;
+
+  const canOpenDispute =
+    !isExpired &&
+    [EscrowStatus.FUNDED, EscrowStatus.LOCKED, EscrowStatus.CONDITIONS_MET].includes(
+      escrow.status
+    ) &&
+    escrow.status !== EscrowStatus.DISPUTED;
+
+  const canRefund =
+    isSender &&
+    isExpired &&
+    ![EscrowStatus.RELEASED, EscrowStatus.REFUNDED].includes(escrow.status);
+
+  return (
+    <div className="space-y-3">
+      {/* Approve Button */}
+      {canApprove && (
+        <button
+          onClick={onApprove}
+          disabled={isProcessing}
+          className="w-full px-4 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 disabled:opacity-50 disabled:cursor-not-allowed font-medium flex items-center justify-center gap-2"
+        >
+          {isProcessing ? (
+            <>
+              <svg
+                className="animate-spin h-5 w-5"
+                viewBox="0 0 24 24"
+              >
+                <circle
+                  className="opacity-25"
+                  cx="12"
+                  cy="12"
+                  r="10"
+                  stroke="currentColor"
+                  strokeWidth="4"
+                  fill="none"
+                />
+                <path
+                  className="opacity-75"
+                  fill="currentColor"
+                  d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"
+                />
+              </svg>
+              Processing...
+            </>
+          ) : (
+            <>
+              <svg
+                className="w-5 h-5"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
+                />
+              </svg>
+              Approve Release
+            </>
+          )}
+        </button>
+      )}
+
+      {/* Open Dispute Button */}
+      {canOpenDispute && (
+        <button
+          onClick={onOpenDispute}
+          disabled={isProcessing}
+          className="w-full px-4 py-3 bg-yellow-600 text-white rounded-lg hover:bg-yellow-700 disabled:opacity-50 font-medium flex items-center justify-center gap-2"
+        >
+          <svg
+            className="w-5 h-5"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth={2}
+              d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"
+            />
+          </svg>
+          Open Dispute
+        </button>
+      )}
+
+      {/* Refund Button */}
+      {canRefund && (
+        <button
+          onClick={onRefund}
+          disabled={isProcessing}
+          className="w-full px-4 py-3 bg-red-600 text-white rounded-lg hover:bg-red-700 disabled:opacity-50 font-medium flex items-center justify-center gap-2"
+        >
+          <svg
+            className="w-5 h-5"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth={2}
+              d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6"
+            />
+          </svg>
+          Request Refund (Expired)
+        </button>
+      )}
+
+      {/* Info Messages */}
+      {escrow.status === EscrowStatus.PENDING && isSender && (
+        <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 text-sm text-blue-800">
+          ℹ️ Please fund this escrow to activate it
+        </div>
+      )}
+
+      {escrow.status === EscrowStatus.RELEASED && (
+        <div className="bg-green-50 border border-green-200 rounded-lg p-3 text-sm text-green-800">
+          ✅ Funds have been released to receiver
+        </div>
+      )}
+
+      {escrow.status === EscrowStatus.REFUNDED && (
+        <div className="bg-gray-50 border border-gray-200 rounded-lg p-3 text-sm text-gray-800">
+          ↩️ Funds have been refunded to sender
+        </div>
+      )}
+
+      {escrow.status === EscrowStatus.DISPUTED && (
+        <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-3 text-sm text-yellow-800">
+          ⚠️ This escrow is under dispute review
+        </div>
+      )}
+    </div>
+  );
+};
+🎭 6. Dispute Modal
+TypeScript
+
+// src/components/escrow/DisputeModal.tsx
+import React, { useState } from "react";
+
+interface DisputeModalProps {
+  isOpen: boolean;
+  onClose: () => void;
+  onSubmit: (reason: string, evidence: any) => void;
+  isProcessing: boolean;
+}
+
+export const DisputeModal: React.FC<DisputeModalProps> = ({
+  isOpen,
+  onClose,
+  onSubmit,
+  isProcessing,
+}) => {
+  const [reason, setReason] = useState("");
+  const [evidence, setEvidence] = useState<string[]>([]);
+  const [newEvidence, setNewEvidence] = useState("");
+
+  const handleSubmit = () => {
+    if (!reason.trim()) {
+      alert("Please provide a reason for the dispute");
+      return;
+    }
+
+    onSubmit(reason, { evidence, submitted_at: new Date().toISOString() });
+  };
+
+  const addEvidence = () => {
+    if (newEvidence.trim()) {
+      setEvidence([...evidence, newEvidence]);
+      setNewEvidence("");
+    }
+  };
+
+  if (!isOpen) return null;
+
+  return (
+    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+      <div className="bg-white rounded-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+        <div className="p-6 border-b flex items-center justify-between">
+          <h3 className="text-xl font-bold">Open Dispute</h3>
+          <button
+            onClick={onClose}
+            disabled={isProcessing}
+            className="text-gray-400 hover:text-gray-600"
+          >
+            <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M6 18L18 6M6 6l12 12"
+              />
+            </svg>
+          </button>
+        </div>
+
+        <div className="p-6 space-y-6">
+          <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4">
+            <p className="text-sm text-yellow-800">
+              ⚠️ Opening a dispute will pause all actions on this escrow until resolved by
+
+📄 EscrowDetails Page - الصفحة الكاملة
+🎨 الصفحة الرئيسية
+TypeScript
+
+// src/pages/EscrowDetail.tsx
+import React, { useState, useEffect, useCallback } from "react";
+import { useParams, useNavigate } from "react-router-dom";
+import { useEscrow } from "../hooks/useEscrow";
+import { useBlockchain } from "../hooks/useBlockchain";
+import { useRealtime } from "../hooks/useRealtime";
+import { useAuth } from "../hooks/useAuth";
+import { blockchainService } from "../services/blockchain.service";
+import { Escrow, EscrowStatus } from "../types/escrow.types";
+import { toast } from "react-hot-toast";
+
+// Components
+import { StatusBadge } from "../components/shared/StatusBadge";
+import { EscrowTimeline } from "../components/escrow/EscrowTimeline";
+import { ConditionsList } from "../components/escrow/ConditionsList";
+import { ApprovalSection } from "../components/escrow/ApprovalSection";
+import { DisputeModal } from "../components/escrow/DisputeModal";
+import { LoadingSpinner } from "../components/shared/LoadingSpinner";
+
+export const EscrowDetail: React.FC = () => {
+  const { id } = useParams<{ id: string }>();
+  const navigate = useNavigate();
+  const { user } = useAuth();
+  const { isConnected, walletAddress } = useBlockchain();
+  const { currentEscrow, fetchEscrow, updateEscrowStatus } = useEscrow(id);
+
+  const [isLoading, setIsLoading] = useState(true);
+  const [showDisputeModal, setShowDisputeModal] = useState(false);
+  const [isProcessing, setIsProcessing] = useState(false);
+
+  // Real-time updates
+  useRealtime(id!, (updatedEscrow: Escrow) => {
+    console.log("🔄 Escrow updated in real-time:", updatedEscrow);
+    fetchEscrow(id!);
+  });
+
+  useEffect(() => {
+    if (id) {
+      fetchEscrow(id).finally(() => setIsLoading(false));
+    }
+  }, [id]);
+
+  const handleApprove = useCallback(async () => {
+    if (!isConnected || !walletAddress) {
+      toast.error("Please connect your wallet");
+      return;
+    }
+
+    setIsProcessing(true);
+    try {
+      toast.loading("Submitting approval...");
+      
+      // Call blockchain
+      const receipt = await blockchainService.approveRelease(id!);
+      
+      toast.success("Approval submitted! ✅");
+      
+      // Refresh data
+      await fetchEscrow(id!);
+    } catch (error: any) {
+      console.error(error);
+      toast.error(error.message || "Approval failed");
+    } finally {
+      setIsProcessing(false);
+    }
+  }, [isConnected, walletAddress, id]);
+
+  const handleDispute = useCallback(async (reason: string, evidence: any) => {
+    setIsProcessing(true);
+    try {
+      toast.loading("Opening dispute...");
+      
+      await blockchainService.openDispute(id!, user!.id, reason);
+      
+      toast.success("Dispute opened");
+      setShowDisputeModal(false);
+      
+      await fetchEscrow(id!);
+    } catch (error: any) {
+      console.error(error);
+      toast.error(error.message || "Failed to open dispute");
+    } finally {
+      setIsProcessing(false);
+    }
+  }, [id, user]);
+
+  const handleRefund = useCallback(async () => {
+    if (!isConnected) {
+      toast.error("Please connect your wallet");
+      return;
+    }
+
+    const confirmed = window.confirm(
+      "Are you sure you want to request a refund? This action cannot be undone."
+    );
+    if (!confirmed) return;
+
+    setIsProcessing(true);
+    try {
+      toast.loading("Processing refund...");
+      
+      await blockchainService.refundEscrow(id!);
+      
+      toast.success("Refund processed! 💰");
+      
+      await fetchEscrow(id!);
+    } catch (error: any) {
+      console.error(error);
+      toast.error(error.message || "Refund failed");
+    } finally {
+      setIsProcessing(false);
+    }
+  }, [isConnected, id]);
+
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center min-h-screen">
+        <LoadingSpinner size="large" />
+      </div>
+    );
+  }
+
+  if (!currentEscrow) {
+    return (
+      <div className="max-w-4xl mx-auto p-6 text-center">
+        <h1 className="text-2xl font-bold text-gray-800 mb-4">
+          Escrow Not Found
+        </h1>
+        <button
+          onClick={() => navigate("/dashboard")}
+          className="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
+        >
+          Back to Dashboard
+        </button>
+      </div>
+    );
+  }
+
+  const isSender = user?.id === currentEscrow.sender_id;
+  const isReceiver = user?.id === currentEscrow.receiver_id;
+  const canApprove =
+    (isSender || isReceiver) &&
+    [EscrowStatus.FUNDED, EscrowStatus.CONDITIONS_MET].includes(
+      currentEscrow.status
+    ) &&
+    !currentEscrow.is_flagged;
+
+  const canDispute =
+    (isSender || isReceiver) &&
+    ![
+      EscrowStatus.RELEASED,
+      EscrowStatus.REFUNDED,
+      EscrowStatus.DISPUTED,
+    ].includes(currentEscrow.status);
+
+  const canRefund =
+    isSender &&
+    (new Date(currentEscrow.expires_at) < new Date() ||
+      currentEscrow.status === EscrowStatus.DISPUTED);
+
+  return (
+    <div className="min-h-screen bg-gray-50">
+      {/* Header */}
+      <div className="bg-white border-b">
+        <div className="max-w-7xl mx-auto px-6 py-4">
+          <button
+            onClick={() => navigate("/dashboard")}
+            className="flex items-center gap-2 text-gray-600 hover:text-gray-800 mb-4"
+          >
+            <svg
+              className="w-5 h-5"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M15 19l-7-7 7-7"
+              />
+            </svg>
+            Back to Dashboard
+          </button>
+
+          <div className="flex items-center justify-between">
+            <div>
+              <h1 className="text-3xl font-bold text-gray-900">
+                Escrow Details
+              </h1>
+              <p className="text-gray-500 mt-1">ID: {currentEscrow.id}</p>
+            </div>
+            <StatusBadge status={currentEscrow.status} size="large" />
+          </div>
+        </div>
+      </div>
+
+      <div className="max-w-7xl mx-auto px-6 py-8">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+          {/* Main Content */}
+          <div className="lg:col-span-2 space-y-6">
+            {/* Overview Card */}
+            <EscrowOverviewCard escrow={currentEscrow} />
+
+            {/* Parties Information */}
+            <PartiesCard
+              escrow={currentEscrow}
+              isSender={isSender}
+              isReceiver={isReceiver}
+            />
+
+            {/* Conditions */}
+            {currentEscrow.conditions && currentEscrow.conditions.length > 0 && (
+              <ConditionsList
+                conditions={currentEscrow.conditions}
+                escrowId={currentEscrow.id}
+              />
+            )}
+
+            {/* Timeline */}
+            <EscrowTimeline escrowId={currentEscrow.id} />
+
+            {/* Blockchain Info */}
+            <BlockchainInfoCard escrow={currentEscrow} />
+          </div>
+
+          {/* Sidebar */}
+          <div className="space-y-6">
+            {/* Action Buttons */}
+            <ActionButtons
+              canApprove={canApprove}
+              canDispute={canDispute}
+              canRefund={canRefund}
+              isProcessing={isProcessing}
+              onApprove={handleApprove}
+              onDispute={() => setShowDisputeModal(true)}
+              onRefund={handleRefund}
+            />
+
+            {/* Approval Progress */}
+            <ApprovalSection escrow={currentEscrow} />
+
+            {/* Risk Assessment */}
+            {currentEscrow.risk_score && (
+              <RiskAssessmentCard
+                riskScore={currentEscrow.risk_score}
+                isFlagged={currentEscrow.is_flagged}
+              />
+            )}
+
+            {/* Countdown */}
+            <CountdownCard expiresAt={currentEscrow.expires_at} />
+          </div>
+        </div>
+      </div>
+
+      {/* Dispute Modal */}
+      <DisputeModal
+        isOpen={showDisputeModal}
+        onClose={() => setShowDisputeModal(false)}
+        onSubmit={handleDispute}
+        isProcessing={isProcessing}
+      />
+    </div>
+  );
+};
+🎴 المكونات الفرعية
+1. Overview Card
+TypeScript
+
+// src/components/escrow/EscrowOverviewCard.tsx
+import React from "react";
+import { Escrow } from "../../types/escrow.types";
+import { formatCurrency, formatDate } from "../../utils/formatters";
+
+interface Props {
+  escrow: Escrow;
+}
+
+export const EscrowOverviewCard: React.FC<Props> = ({ escrow }) => {
+  const totalAmount = escrow.amount + escrow.fee_amount;
+
+  return (
+    <div className="bg-white rounded-lg shadow-md p-6">
+      <h2 className="text-xl font-bold text-gray-900 mb-4">Overview</h2>
+
+      <div className="grid grid-cols-2 gap-6">
+        {/* Amount */}
+        <div className="col-span-2 bg-gradient-to-br from-blue-50 to-indigo-50 rounded-lg p-6 border border-blue-200">
+          <div className="text-sm text-gray-600 mb-1">Escrow Amount</div>
+          <div className="text-4xl font-bold text-blue-900">
+            {formatCurrency(escrow.amount)} {escrow.currency}
+          </div>
+          <div className="text-sm text-gray-500 mt-2">
+            Fee: {formatCurrency(escrow.fee_amount)} {escrow.currency}
+          </div>
+          <div className="text-xs text-gray-400 mt-1 pt-2 border-t border-blue-200">
+            Total: {formatCurrency(totalAmount)} {escrow.currency}
+          </div>
+        </div>
+
+        {/* Type */}
+        <div>
+          <div className="text-sm text-gray-600 mb-1">Type</div>
+          <div className="font-semibold text-gray-900">
+            {escrow.escrow_type.replace(/_/g, " ")}
+          </div>
+        </div>
+
+        {/* Network */}
+        <div>
+          <div className="text-sm text-gray-600 mb-1">Network</div>
+          <div className="flex items-center gap-2">
+            <div className="w-2 h-2 bg-purple-500 rounded-full animate-pulse" />
+            <span className="font-semibold text-gray-900 capitalize">
+              {escrow.network}
+            </span>
+          </div>
+        </div>
+
+        {/* Created */}
+        <div>
+          <div className="text-sm text-gray-600 mb-1">Created</div>
+          <div className="font-medium text-gray-900">
+            {formatDate(escrow.created_at)}
+          </div>
+        </div>
+
+        {/* Expires */}
+        <div>
+          <div className="text-sm text-gray-600 mb-1">Expires</div>
+          <div className="font-medium text-gray-900">
+            {formatDate(escrow.expires_at)}
+          </div>
+        </div>
+
+        {/* Description */}
+        {escrow.description && (
+          <div className="col-span-2">
+            <div className="text-sm text-gray-600 mb-2">Description</div>
+            <p className="text-gray-700 bg-gray-50 rounded p-3">
+              {escrow.description}
+            </p>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};
+2. Parties Card
+TypeScript
+
+// src/components/escrow/PartiesCard.tsx
+import React from "react";
+import { Escrow } from "../../types/escrow.types";
+
+interface Props {
+  escrow: Escrow;
+  isSender: boolean;
+  isReceiver: boolean;
+}
+
+export const PartiesCard: React.FC<Props> = ({
+  escrow,
+  isSender,
+  isReceiver,
+}) => {
+  const truncateAddress = (address?: string) => {
+    if (!address) return "N/A";
+    return `${address.slice(0, 6)}...${address.slice(-4)}`;
+  };
+
+  return (
+    <div className="bg-white rounded-lg shadow-md p-6">
+      <h2 className="text-xl font-bold text-gray-900 mb-4">Parties</h2>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        {/* Sender */}
+        <div className="relative">
+          {isSender && (
+            <span className="absolute -top-2 -right-2 bg-blue-500 text-white text-xs px-2 py-1 rounded-full">
+              You
+            </span>
+          )}
+          <div className="border-2 border-gray-200 rounded-lg p-4 hover:border-blue-300 transition">
+            <div className="flex items-center gap-3 mb-3">
+              <div className="w-12 h-12 bg-gradient-to-br from-blue-400 to-blue-600 rounded-full flex items-center justify-center text-white font-bold">
+                {escrow.sender?.username?.[0]?.toUpperCase() || "S"}
+              </div>
+              <div>
+                <div className="text-xs text-gray-500">Sender</div>
+                <div className="font-semibold text-gray-900">
+                  {escrow.sender?.username || "Anonymous"}
+                </div>
+              </div>
+            </div>
+
+            <div className="space-y-2 text-sm">
+              <div className="flex items-center gap-2">
+                <svg
+                  className="w-4 h-4 text-gray-400"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"
+                  />
+                </svg>
+                <code className="text-gray-600">
+                  {truncateAddress(escrow.sender?.wallet_address)}
+                </code>
+              </div>
+
+              {/* Approval Status */}
+              <div className="pt-2 border-t">
+                {escrow.approved_by_sender ? (
+                  <span className="flex items-center gap-1 text-green-600">
+                    <svg
+                      className="w-4 h-4"
+                      fill="currentColor"
+                      viewBox="0 0 20 20"
+                    >
+                      <path
+                        fillRule="evenodd"
+                        d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
+                        clipRule="evenodd"
+                      />
+                    </svg>
+                    Approved
+                  </span>
+                ) : (
+                  <span className="flex items-center gap-1 text-gray-400">
+                    <svg
+                      className="w-4 h-4"
+                      fill="currentColor"
+                      viewBox="0 0 20 20"
+                    >
+                      <path
+                        fillRule="evenodd"
+                        d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z"
+                        clipRule="evenodd"
+                      />
+                    </svg>
+                    Pending Approval
+                  </span>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Receiver */}
+        <div className="relative">
+          {isReceiver && (
+            <span className="absolute -top-2 -right-2 bg-green-500 text-white text-xs px-2 py-1 rounded-full">
+              You
+            </span>
+          )}
+          <div className="border-2 border-gray-200 rounded-lg p-4 hover:border-green-300 transition">
+            <div className="flex items-center gap-3 mb-3">
+              <div className="w-12 h-12 bg-gradient-to-br from-green-400 to-green-600 rounded-full flex items-center justify-center text-white font-bold">
+                {escrow.receiver?.username?.[0]?.toUpperCase() || "R"}
+              </div>
+              <div>
+                <div className="text-xs text-gray-500">Receiver</div>
+                <div className="font-semibold text-gray-900">
+                  {escrow.receiver?.username || "Anonymous"}
+                </div>
+              </div>
+            </div>
+
+            <div className="space-y-2 text-sm">
+              <div className="flex items-center gap-2">
+                <svg
+                  className="w-4 h-4 text-gray-400"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"
+                  />
+                </svg>
+                <code className="text-gray-600">
+                  {truncateAddress(escrow.receiver?.wallet_address)}
+                </code>
+              </div>
+
+              {/* Approval Status */}
+              <div className="pt-2 border-t">
+                {escrow.approved_by_receiver ? (
+                  <span className="flex items-center gap-1 text-green-600">
+                    <svg
+                      className="w-4 h-4"
+                      fill="currentColor"
+                      viewBox="0 0 20 20"
+                    >
+                      <path
+                        fillRule="evenodd"
+                        d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
+                        clipRule="evenodd"
+                      />
+                    </svg>
+                    Approved
+                  </span>
+                ) : (
+                  <span className="flex items-center gap-1 text-gray-400">
+                    <svg
+                      className="w-4 h-4"
+                      fill="currentColor"
+                      viewBox="0 0 20 20"
+                    >
+                      <path
+                        fillRule="evenodd"
+                        d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z"
+                        clipRule="evenodd"
+                      />
+                    </svg>
+                    Pending Approval
+                  </span>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+3. Action Buttons
+TypeScript
+
+// src/components/escrow/ActionButtons.tsx
+import React from "react";
+
+interface Props {
+  canApprove: boolean;
+  canDispute: boolean;
+  canRefund: boolean;
+  isProcessing: boolean;
+  onApprove: () => void;
+  onDispute: () => void;
+  onRefund: () => void;
+}
+
+export const ActionButtons: React.FC<Props> = ({
+  canApprove,
+  canDispute,
+  canRefund,
+  isProcessing,
+  onApprove,
+  onDispute,
+  onRefund,
+}) => {
+  return (
+    <div className="bg-white rounded-lg shadow-md p-6">
+      <h2 className="text-lg font-bold text-gray-900 mb-4">Actions</h2>
+
+      <div className="space-y-3">
+        {/* Approve Button */}
+        {canApprove && (
+          <button
+            onClick={onApprove}
+            disabled={isProcessing}
+            className="w-full px-6 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 font-semibold transition"
+          >
+            {isProcessing ? (
+              <>
+                <svg
+                  className="animate-spin h-5 w-5"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                >
+                  <circle
+                    className="opacity-25"
+                    cx="12"
+                    cy="12"
+                    r="10"
+                    stroke="currentColor"
+                    strokeWidth="4"
+                  />
+                  <path
+                    className="opacity-75"
+                    fill="currentColor"
+                    d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"
+                  />
+                </svg>
+                Processing...
+              </>
+            ) : (
+              <>
+                <svg
+                  className="w-5 h-5"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
+                  />
+                </svg>
+                Approve Release
+              </>
+            )}
+          </button>
+        )}
+
+        {/* Dispute Button */}
+        {canDispute && (
+          <button
+            onClick={onDispute}
+            disabled={isProcessing}
+            className="w-full px-6 py-3 bg-yellow-600 text-white rounded-lg hover:bg-yellow-700 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 font-semibold transition"
+          >
+            <svg
+              className="w-5 h-5"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"
+              />
+            </svg>
+            Open Dispute
+          </button>
+        )}
+
+        {/* Refund Button */}
+        {canRefund && (
+          <button
+            onClick={onRefund}
+            disabled={isProcessing}
+            className="w-full px-6 py-3 bg-red-600 text-white rounded-lg hover:bg-red-700 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 font-semibold transition"
+          >
+            <svg
+              className="w-5 h-5"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6"
+              />
+            </svg>
+            Request Refund
+          </button>
+        )}
+
+        {!canApprove && !canDispute && !canRefund && (
+          <div className="text-center py-4 text-gray-500">
+            No actions available at this time
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};
+4. Approval Section
+TypeScript
+
+// src/components/escrow/ApprovalSection.tsx
+import React from "react";
+import { Escrow } from "../../types/escrow.types";
+
+interface Props {
+  escrow: Escrow;
+}
+
+export const ApprovalSection: React.FC<Props> = ({ escrow }) => {
+  const approvals = [
+    {
+      label: "Sender",
+      approved: escrow.approved_by_sender,
+      required: true,
+    },
+    {
+      label: "Receiver",
+      approved: escrow.approved_by_receiver,
+      required: true,
+    },
+    {
+      label: "Agent #2",
+      approved: escrow.approved_by_agent2,
+      required: true,
+    },
+    {
+      label: "DAO",
+      approved: escrow.approved_by_dao,
+      required: false, // Only if escrow requires it
+    },
+  ];
+
+  const totalRequired = approvals.filter((a) => a.required).length;
+  const totalApproved = approvals.filter((a) => a.approved && a.required).length;
+  const progress = (totalApproved / totalRequired) * 100;
+
+  return (
+    <div className="bg-white rounded-lg shadow-md p-6">
+      <h2 className="text-lg font-bold text-gray-900 mb-4">
+        Approval Progress
+      </h2>
+
+      {/* Progress Bar */}
+      <div className="mb-6">
+        <div className="flex justify-between text-sm text-gray-600 mb-2">
+          <span>
+            {totalApproved} of {totalRequired} approvals
+          </span>
+          <span>{Math.round(progress)}%</span>
+        </div>
+        <div className="w-full bg-gray-200 rounded-full h-3 overflow-hidden">
+          <div
+            className="bg-gradient-to-r from-blue-500 to-green-500 h-full rounded-full transition-all duration-500"
+            style={{ width: `${progress}%` }}
+          />
+        </div>
+      </div>
+
+      {/* Approvals List */}
+      <div className="space-y-3">
+        {approvals.map((approval, idx) => (
+          <div
+            key={idx}
+            className="flex items-center justify-between p-3 bg-gray-50 rounded-lg"
+          >
+            <div className="flex items-center gap-3">
+              {approval.approved ? (
+                <div className="w-8 h-8 bg-green-100 rounded-full flex items-center justify-center">
+                  <svg
+                    className="w-5 h-5 text-green-600"
+                    fill="currentColor"
+                    viewBox="0 0 20 20"
+                  >
+                    <path
+                      fillRule="evenodd"
+                      d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
+                      clipRule="evenodd"
+                    />
+                  </svg>
+                </div>
+              ) : (
+                <div className="w-8 h-8 bg-gray-200 rounded-full flex items-center justify-center">
+                  <svg
+                    className="w-5 h-5 text-gray-400"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2}
+                      d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
+                    />
+                  </svg>
+                </div>
+              )}
+
+              <div>
+                <div className="font-medium text-gray-900">
+                  {approval.label}
+                </div>
+                {!approval.required && (
+                  <div className="text-xs text-gray-500">Optional</div>
+                )}
+              </div>
+            </div>
+
+            <span
+              className={`text-sm font-semibold ${
+                approval.approved ? "text-green-600" : "text-gray-400"
+              }`}
+            >
+              {approval.approved ? "Approved" : "Pending"}
+            </span>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+};
+5. Blockchain Info Card
+TypeScript
+
+// src/components/escrow/BlockchainInfoCard.tsx
+import React from "react";
+import { Escrow } from "../../types/escrow.types";
+
+interface Props {
+  escrow: Escrow;
+}
+
+export const BlockchainInfoCard: React.FC<Props> = ({ escrow }) => {
+  const explorerUrl = `https://polygonscan.com/tx/${escrow.transaction_hash}`;
+
+  return (
+    <div className="bg-white rounded-lg shadow-md p-6">
+      <h2 className="text-xl font-bold text-gray-900 mb-4">
+        Blockchain Information
+      </h2>
+
+      <div className="space-y-4">
+        {/* Contract Address */}
+        <div>
+          <div className="text-sm text-gray-600 mb-1">Contract Address</div>
+          <div className="flex items-center gap-2">
+            <code className="flex-1 text-sm bg-gray-100 px-3 py-2 rounded font-mono">
+              {escrow.smart_contract_address || "Not deployed yet"}
+            </code>
+            {escrow.smart_contract_address && (
+              <button
+                onClick={() =>
+                  navigator.clipboard.writeText(escrow.smart_contract_address!)
+                }
+                className="p-2 hover:bg-gray-100 rounded"
+              >
+                <svg
+                  className="w-5 h-5 text-gray-600"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"
+                  />
+                </svg>
+              </button>
+            )}
+          </div>
+        </div>
+
+        {/* Transaction Hash */}
+        {escrow.transaction_hash && (
+          <div>
+            <div className="text-sm text-gray-600 mb-1">Transaction Hash</div>
+            <div className="flex items-center gap-2">
+              <code className="flex-1 text-sm bg-gray-100 px-3 py-2 rounded font-mono truncate">
+                {escrow.transaction_hash}
+              </code>
+              <a
+                href={explorerUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="p-2 hover:bg-gray-100 rounded"
+              >
+                <svg
+                  className="w-5 h-5 text-blue-600"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"
+                  />
+                </svg>
+              </a>
+            </div>
+          </div>
+        )}
+
+        {/* Block Number */}
+        {escrow.block_number && (
+          <div>
+            <div className="text-sm text-gray-600 mb-1">Block Number</div>
+            <div className="text-gray-900 font-mono">
+              #{escrow.block_number.toLocaleString()}
+            </div>
+          </div>
+        )}
+
+        {/* Network */}
+        <div>
+          <div className="text-sm text-gray-600 mb-1">Network</div>
+          <div className="flex items-center gap-2">
+            <div className="w-2 h-2 bg-purple-500 rounded-full animate-pulse" />
+            <span className="font-semibold text-gray-900 capitalize">
+              {escrow.network}
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+6. Risk Assessment Card
+TypeScript
+
+// src/components/escrow/RiskAssessmentCard.tsx
+import React from "react";
+
+interface Props {
+  riskScore: number;
+  isFlagged: boolean;
+}
+
+export const RiskAssessmentCard: React.FC<Props> = ({
+  riskScore,
+  isFlagged,
+}) => {
+  const getRiskLevel = (score: number) => {
+    if (score < 30) return { label: "Low", color: "green" };
+    if (score < 70) return { label: "Medium", color: "yellow" };
+    return { label: "High", color: "red" };
+  };
+
+  const risk = getRiskLevel(riskScore);
+
+  return (
+    <div className="bg-white rounded-lg shadow-md p-6">
+      <h2 className="text-lg font-bold text-gray-900 mb-4">Risk Assessment</h2>
+
+      <div className="space-y-4">
+        {/* Score */}
+        <div>
+          <div className="flex justify-between items-center mb-2">
+            <span className="text-sm text-gray-600">Risk Score</span>
+            <span className={`font-bold text-${risk.color}-600`}>
+              {riskScore}/100
+            </span>
+          </div>
+          <div className="w-full bg-gray-200 rounded-full h-2">
+            <div
+              className={`bg-${risk.color}-500 h-full rounded-full transition-all`}
+              style={{ width: `${riskScore}%` }}
+            />
+          </div>
+        </div>
+
+        {/* Level */}
+        <div className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+          <span className="text-sm text-gray-600">Risk Level</span>
+          <span
+            className={`px-3 py-1 rounded-full text-sm font-semibold bg-${risk.color}-100 text-${risk.color}-700`}
+          >
+            {risk.label}
+          </span>
+        </div>
+
+        {/* Flagged */}
+        {isFlagged && (
+          <div className="bg-red-50 border border-red-200 rounded-lg p-4">
+            <div className="flex items-start gap-3">
+              <svg
+                className="w-5 h-5 text-red-600 flex-shrink-0 mt-0.5"
+                fill="currentColor"
+                viewBox="0 0 20 20"
+              >
+                <path
+                  fillRule="evenodd"
+                  d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z"
+                  clipRule="evenodd"
+                />
+              </svg>
+              <div>
+                <div className="font-semibold text-red-800">Flagged</div>
+                <div className="text-sm text-red-700 mt-1">
+                  This escrow has been flagged for review by Agent #13
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};
+7. Countdown Card
+TypeScript
+
+// src/components/escrow/CountdownCard.tsx
+import React, { useState, useEffect } from "react";
+
+interface Props {
+  expiresAt: string;
+}
+
+export const CountdownCard: React.FC<Props> = ({ expiresAt }) => {
+  const [timeLeft, setTimeLeft] = useState(calculateTimeLeft());
+
+  function calculateTimeLeft() {
+    const difference = new Date(expiresAt).getTime() - Date.now();
+    
+    if (difference <= 0) {
+      return { expired: true, days: 0, hours: 0, minutes: 0, seconds: 0 };
+    }
+
+    return {
+      expired: false,
+      days: Math.floor(difference / (1000 * 60 * 60 * 24)),
+      hours: Math.floor((difference / (1000 * 60 * 60)) % 24),
+      minutes: Math.floor((difference / 1000 / 60) % 60),
+      seconds: Math.floor((difference / 1000) % 60),
+    };
+  }
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setTimeLeft(calculateTimeLeft());
+    }, 1000);
+
+    return () => clearInterval(timer);
+  }, [expiresAt]);
+
+  if (timeLeft.expired) {
+    return (
+      <div className="bg-red-50 border border-red-200 rounded-lg shadow-md p-6">
+        <div className="text-center">
+          <div className="text-red-600 font-bold text-lg mb-2">⏰ EXPIRED</div>
+          <div className="text-sm text-red-700">This escrow has expired</div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="bg-white rounded-lg shadow-md p-6">
+      <h2 className="text-lg font-bold text-gray-900 mb-4">Time Remaining</h2>
+
+      <div className="grid grid-cols-2 gap-3">
+        <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-4 text-center">
+          <div className="text-3xl font-bold text-blue-900">
+            {timeLeft.days}
+          </div>
+          <div className="text-xs text-blue-600 uppercase">Days</div>
+        </div>
+
+        <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg p-4 text-center">
+          <div className="text-3xl font-bold text-purple-900">
+            {timeLeft.hours}
+          </div>
+          <div className="text-xs text-purple-600 uppercase">Hours</div>
+        </div>
+
+        <div className="bg-gradient-to-br from-pink-50 to-pink-100 rounded-lg p-4 text-center">
+          <div className="text-3xl font-bold text-pink-900">
+            {timeLeft.minutes}
+          </div>
+          <div className="text-xs text-pink-600 uppercase">Minutes</div>
+        </div>
+
+        <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-lg p-4 text-center">
+          <div className="text-3xl font-bold text-orange-900">
+            {timeLeft.seconds}
+          </div>
+          <div className="text-xs text-orange-600 uppercase">Seconds</div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+              

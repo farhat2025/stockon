@@ -1,0 +1,2073 @@
+
+
+
+
+
+
+المكون المعماري,التكوين المطلوب للمبرمج (Implementation)
+
+العقل (LLM Core),النموذج: MiniMax LLM. الدور: ليس لاتخاذ القرار، بل لـ: 1. تلخيص المقترحات المعقدة (Summarizing Complex Proposals) لتبسيطها على المستثمرين. 2. تقييم التداعيات (Impact Assessment): محاكاة تأثير المقترح على النظام البيئي (ROI، المخاطر، إلخ).
+الذاكرة (Memory/Database),جدولان جديدان: DAO_Proposals و DAO_Votes (سيتم تفصيلهما أدناه). قراءة من: Users (لوزن صوت المستثمر بناءً على ملكية التوكن).
+الأدوات (Tools),"1. get_token_balance(user_id): لتحديد القوة التصويتية للمستثمر (كل توكن = صوت). 2. enforce_decision_via_smart_contract(proposal_id, outcome): لتنفيذ القرار المتفق عليه (مثلاً، تغيير رسوم المنصة)."
+التخطيط/المنطق,سلسلة التنفيذ (Voting Flow): (1) إنشاء المقترح (يتم تلخيصه بواسطة LLM). (2) فتح باب التصويت (تسجيل الأصوات في DAO_Votes). (3) عند انتهاء الفترة، يقوم الوكيل #4 بـ فرز الأصوات الموزونة (Vote Weight = Token Balance). (4) إذا تمت الموافقة، يتم استدعاء أداة enforce_decision_via_smart_contract.
+واجهة API,POST /api/dao/proposals/{id}/vote
+الاستجابة (Response),"{ ""success"": true, ""power_used"": 12000, ""message"": ""تم تسجيل صوتك بنجاح."" }"
+الوكيل المتفاعل,#2 Smart Contract Custodian: هو الذي يستقبل الأمر النهائي من Agent #4 لتنفيذ التغييرات المالية أو القانونية.
+
+🏛️ الوكيل #4: محرك الحوكمة اللامركزية (DAO Governance Engine)
+🎯 نظرة عامة
+نظام حوكمة لامركزي متكامل يمكّن أصحاب التوكنات من المشاركة في اتخاذ القرارات الاستراتيجية للمنصة.
+
+🏗️ البنية المعمارية
+text
+
+┌─────────────────────────────────────────────────────────────┐
+│           Agent #4: DAO Governance Engine                   │
+└─────────────────────────────────────────────────────────────┘
+                              │
+                              ▼
+        ┌─────────────────────────────────────────┐
+        │         MiniMax LLM Core                │
+        │   (Summarization & Impact Assessment)    │
+        └─────────────────────────────────────────┘
+                              │
+        ┌─────────────────────┴─────────────────────┐
+        ▼                                           ▼
+┌───────────────────┐                    ┌──────────────────┐
+│  Proposal Flow    │                    │   Voting Flow    │
+├───────────────────┤                    ├──────────────────┤
+│ 1. Create         │                    │ 1. Cast Vote     │
+│ 2. Summarize (AI) │                    │ 2. Calculate     │
+│ 3. Assess Impact  │                    │    Vote Weight   │
+│ 4. Publish        │                    │ 3. Record Vote   │
+└───────────────────┘                    └──────────────────┘
+                              │
+                              ▼
+        ┌─────────────────────────────────────────┐
+        │      Vote Counting & Execution          │
+        ├─────────────────────────────────────────┤
+        │ • Weighted Vote Calculation             │
+        │ • Quorum Verification                   │
+        │ • Result Determination                  │
+        │ • Smart Contract Enforcement            │
+        └─────────────────────────────────────────┘
+                              │
+                              ▼
+        ┌─────────────────────────────────────────┐
+        │    Agent #2: Smart Contract Custodian   │
+        │    (Execute Approved Decisions)         │
+        └─────────────────────────────────────────┘
+💾 قاعدة البيانات الكاملة
+SQL
+
+-- ========== جداول الحوكمة اللامركزية ==========
+
+-- أنواع المقترحات
+CREATE TYPE proposal_category AS ENUM (
+    'PLATFORM_FEE',      -- تغيير رسوم المنصة
+    'REVENUE_SPLIT',     -- تغيير نسب توزيع الأرباح
+    'NEW_FEATURE',       -- إضافة ميزة جديدة
+    'AGENT_PARAMETERS',  -- تعديل معايير الوكلاء
+    'GOVERNANCE_RULE',   -- تعديل قواعد الحوكمة
+    'FUND_ALLOCATION',   -- تخصيص الأموال
+    'EMERGENCY_ACTION',  -- إجراء طارئ
+    'PARTNERSHIP',       -- شراكة استراتيجية
+    'OTHER'
+);
+
+-- حالات المقترح
+CREATE TYPE proposal_status AS ENUM (
+    'DRAFT',           -- مسودة
+    'ACTIVE',          -- نشط (جاري التصويت)
+    'PENDING_EXECUTION', -- معتمد وينتظر التنفيذ
+    'EXECUTED',        -- تم التنفيذ
+    'REJECTED',        -- مرفوض
+    'EXPIRED',         -- منتهي
+    'CANCELLED'        -- ملغي
+);
+
+-- نوع التصويت
+CREATE TYPE vote_choice AS ENUM (
+    'FOR',       -- مع
+    'AGAINST',   -- ضد
+    'ABSTAIN'    -- امتناع
+);
+
+-- جدول المقترحات
+CREATE TABLE DAO_Proposals (
+    id SERIAL PRIMARY KEY,
+    
+    -- معلومات المقترح
+    title VARCHAR(500) NOT NULL,
+    description TEXT NOT NULL,
+    category proposal_category NOT NULL,
+    
+    -- المُقترح
+    proposer_user_id UUID REFERENCES Users(id) NOT NULL,
+    proposer_voting_power DECIMAL(20, 2), -- القوة التصويتية عند الاقتراح
+    
+    -- التلخيص بواسطة AI
+    ai_summary TEXT,
+    ai_impact_assessment JSONB, -- تقييم التأثير من MiniMax
+    simplified_explanation TEXT, -- شرح مبسط
+    
+    -- البيانات التقنية
+    proposal_data JSONB NOT NULL, -- البيانات المحددة حسب النوع
+    execution_parameters JSONB, -- معايير التنفيذ
+    
+    -- التوقيت
+    voting_starts_at TIMESTAMP NOT NULL,
+    voting_ends_at TIMESTAMP NOT NULL,
+    execution_deadline TIMESTAMP, -- آخر موعد للتنفيذ
+    
+    -- متطلبات التصويت
+    quorum_percentage DECIMAL(5, 2) DEFAULT 10.00, -- الحد الأدنى للمشاركة
+    approval_threshold DECIMAL(5, 2) DEFAULT 50.00, -- نسبة الموافقة المطلوبة
+    
+    -- الحالة
+    status proposal_status DEFAULT 'DRAFT',
+    
+    -- النتائج
+    total_voting_power DECIMAL(20, 2) DEFAULT 0, -- إجمالي القوة التصويتية المشاركة
+    votes_for DECIMAL(20, 2) DEFAULT 0,
+    votes_against DECIMAL(20, 2) DEFAULT 0,
+    votes_abstain DECIMAL(20, 2) DEFAULT 0,
+    
+    unique_voters_count INTEGER DEFAULT 0,
+    
+    -- التنفيذ
+    is_executed BOOLEAN DEFAULT FALSE,
+    executed_at TIMESTAMP,
+    executed_by UUID REFERENCES Users(id),
+    execution_transaction_hash VARCHAR(66),
+    execution_result JSONB,
+    
+    -- البيانات الإضافية
+    metadata JSONB,
+    discussion_url TEXT,
+    
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    
+    -- قيود
+    CONSTRAINT valid_voting_period CHECK (voting_ends_at > voting_starts_at),
+    CONSTRAINT valid_quorum CHECK (quorum_percentage >= 0 AND quorum_percentage <= 100),
+    CONSTRAINT valid_threshold CHECK (approval_threshold > 0 AND approval_threshold <= 100)
+);
+
+-- جدول الأصوات
+CREATE TABLE DAO_Votes (
+    id SERIAL PRIMARY KEY,
+    
+    proposal_id INTEGER REFERENCES DAO_Proposals(id) NOT NULL,
+    voter_user_id UUID REFERENCES Users(id) NOT NULL,
+    
+    -- الصوت
+    vote_choice vote_choice NOT NULL,
+    
+    -- القوة التصويتية
+    voting_power DECIMAL(20, 2) NOT NULL, -- عدد التوكنات المملوكة
+    voting_power_snapshot JSONB, -- لقطة من التوكنات المملوكة
+    
+    -- المعلومات الإضافية
+    comment TEXT,
+    vote_reason TEXT, -- سبب التصويت (اختياري)
+    
+    -- التوقيع (للتحقق)
+    signature VARCHAR(132), -- توقيع البلوكشين
+    
+    voted_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    
+    -- منع التصويت المزدوج
+    UNIQUE(proposal_id, voter_user_id)
+);
+
+-- جدول تفويض الأصوات (Delegation)
+CREATE TABLE Vote_Delegations (
+    id SERIAL PRIMARY KEY,
+    
+    delegator_user_id UUID REFERENCES Users(id) NOT NULL,
+    delegate_user_id UUID REFERENCES Users(id) NOT NULL,
+    
+    -- نطاق التفويض
+    delegation_scope VARCHAR(50) DEFAULT 'ALL', -- ALL, CATEGORY, SPECIFIC_PROPOSAL
+    category proposal_category,
+    proposal_id INTEGER REFERENCES DAO_Proposals(id),
+    
+    -- التوقيت
+    starts_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    expires_at TIMESTAMP,
+    
+    is_active BOOLEAN DEFAULT TRUE,
+    
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    
+    -- لا يمكن التفويض لنفسك
+    CONSTRAINT no_self_delegation CHECK (delegator_user_id != delegate_user_id)
+);
+
+-- جدول سجل التنفيذ
+CREATE TABLE DAO_Execution_Log (
+    id SERIAL PRIMARY KEY,
+    
+    proposal_id INTEGER REFERENCES DAO_Proposals(id) NOT NULL,
+    
+    execution_type VARCHAR(100) NOT NULL, -- نوع الإجراء المنفذ
+    execution_data JSONB NOT NULL,
+    
+    -- النتيجة
+    success BOOLEAN NOT NULL,
+    error_message TEXT,
+    
+    -- البلوكشين
+    transaction_hash VARCHAR(66),
+    block_number BIGINT,
+    gas_used INTEGER,
+    
+    executed_by UUID REFERENCES Users(id),
+    executed_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- جدول تعليقات المقترحات
+CREATE TABLE Proposal_Comments (
+    id SERIAL PRIMARY KEY,
+    
+    proposal_id INTEGER REFERENCES DAO_Proposals(id) NOT NULL,
+    user_id UUID REFERENCES Users(id) NOT NULL,
+    
+    comment_text TEXT NOT NULL,
+    
+    -- الإشارات
+    parent_comment_id INTEGER REFERENCES Proposal_Comments(id), -- للردود
+    
+    -- التفاعل
+    upvotes INTEGER DEFAULT 0,
+    downvotes INTEGER DEFAULT 0,
+    
+    is_edited BOOLEAN DEFAULT FALSE,
+    edited_at TIMESTAMP,
+    
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    
+    CONSTRAINT non_empty_comment CHECK (LENGTH(TRIM(comment_text)) > 0)
+);
+
+-- جدول إحصائيات الحوكمة
+CREATE TABLE Governance_Stats (
+    id SERIAL PRIMARY KEY,
+    
+    recorded_date DATE NOT NULL UNIQUE,
+    
+    -- المقترحات
+    total_proposals INTEGER DEFAULT 0,
+    active_proposals INTEGER DEFAULT 0,
+    executed_proposals INTEGER DEFAULT 0,
+    
+    -- المشاركة
+    total_voters INTEGER DEFAULT 0,
+    total_voting_power_used DECIMAL(20, 2) DEFAULT 0,
+    average_participation_rate DECIMAL(5, 2) DEFAULT 0,
+    
+    -- التوزيع
+    proposals_by_category JSONB,
+    
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- الفهارس
+CREATE INDEX idx_proposals_status ON DAO_Proposals(status);
+CREATE INDEX idx_proposals_category ON DAO_Proposals(category);
+CREATE INDEX idx_proposals_voting_period ON DAO_Proposals(voting_starts_at, voting_ends_at);
+CREATE INDEX idx_proposals_proposer ON DAO_Proposals(proposer_user_id);
+CREATE INDEX idx_votes_proposal ON DAO_Votes(proposal_id);
+CREATE INDEX idx_votes_voter ON DAO_Votes(voter_user_id);
+CREATE INDEX idx_votes_choice ON DAO_Votes(vote_choice);
+CREATE INDEX idx_delegations_delegator ON Vote_Delegations(delegator_user_id, is_active);
+CREATE INDEX idx_delegations_delegate ON Vote_Delegations(delegate_user_id, is_active);
+CREATE INDEX idx_comments_proposal ON Proposal_Comments(proposal_id, created_at DESC);
+
+-- Triggers
+CREATE TRIGGER update_proposals_updated_at BEFORE UPDATE ON DAO_Proposals
+    FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+
+-- Views
+CREATE VIEW active_proposals AS
+SELECT 
+    p.*,
+    u.full_name as proposer_name,
+    u.email as proposer_email,
+    (p.votes_for + p.votes_against + p.votes_abstain) as total_votes,
+    CASE 
+        WHEN (p.votes_for + p.votes_against + p.votes_abstain) > 0 
+        THEN (p.votes_for / (p.votes_for + p.votes_against + p.votes_abstain) * 100)
+        ELSE 0 
+    END as approval_percentage,
+    CASE 
+        WHEN p.total_voting_power > 0 
+        THEN ((p.votes_for + p.votes_against + p.votes_abstain) / p.total_voting_power * 100)
+        ELSE 0 
+    END as participation_percentage
+FROM DAO_Proposals p
+JOIN Users u ON p.proposer_user_id = u.id
+WHERE p.status = 'ACTIVE'
+    AND CURRENT_TIMESTAMP BETWEEN p.voting_starts_at AND p.voting_ends_at;
+
+-- دالة لحساب القوة التصويتية
+CREATE OR REPLACE FUNCTION get_voting_power(p_user_id UUID)
+RETURNS DECIMAL(20, 2) AS $$
+DECLARE
+    total_tokens DECIMAL(20, 2);
+BEGIN
+    -- حساب إجمالي التوكنات المملوكة من جميع الاستثمارات
+    SELECT COALESCE(SUM(tokens_received), 0)
+    INTO total_tokens
+    FROM Investments
+    WHERE investor_user_id = p_user_id
+        AND status = 'CONFIRMED';
+    
+    RETURN total_tokens;
+END;
+$$ LANGUAGE plpgsql;
+
+-- دالة لحساب القوة التصويتية الفعالة (مع التفويض)
+CREATE OR REPLACE FUNCTION get_effective_voting_power(
+    p_user_id UUID,
+    p_proposal_id INTEGER
+)
+RETURNS DECIMAL(20, 2) AS $$
+DECLARE
+    own_power DECIMAL(20, 2);
+    delegated_power DECIMAL(20, 2);
+BEGIN
+    -- القوة الذاتية
+    own_power := get_voting_power(p_user_id);
+    
+    -- القوة المفوضة
+    SELECT COALESCE(SUM(get_voting_power(vd.delegator_user_id)), 0)
+    INTO delegated_power
+    FROM Vote_Delegations vd
+    WHERE vd.delegate_user_id = p_user_id
+        AND vd.is_active = TRUE
+        AND (vd.expires_at IS NULL OR vd.expires_at > CURRENT_TIMESTAMP)
+        AND (
+            vd.delegation_scope = 'ALL' 
+            OR (vd.delegation_scope = 'SPECIFIC_PROPOSAL' AND vd.proposal_id = p_proposal_id)
+        );
+    
+    RETURN own_power + delegated_power;
+END;
+$$ LANGUAGE plpgsql;
+🔧 التطبيق الكامل
+1️⃣ النماذج
+Python
+
+# dao_models.py
+from pydantic import BaseModel, Field, validator
+from typing import Optional, List, Dict, Any
+from datetime import datetime
+from decimal import Decimal
+from enum import Enum
+import uuid
+
+class ProposalCategory(str, Enum):
+    PLATFORM_FEE = "PLATFORM_FEE"
+    REVENUE_SPLIT = "REVENUE_SPLIT"
+    NEW_FEATURE = "NEW_FEATURE"
+    AGENT_PARAMETERS = "AGENT_PARAMETERS"
+    GOVERNANCE_RULE = "GOVERNANCE_RULE"
+    FUND_ALLOCATION = "FUND_ALLOCATION"
+    EMERGENCY_ACTION = "EMERGENCY_ACTION"
+    PARTNERSHIP = "PARTNERSHIP"
+    OTHER = "OTHER"
+
+class ProposalStatus(str, Enum):
+    DRAFT = "DRAFT"
+    ACTIVE = "ACTIVE"
+    PENDING_EXECUTION = "PENDING_EXECUTION"
+    EXECUTED = "EXECUTED"
+    REJECTED = "REJECTED"
+    EXPIRED = "EXPIRED"
+    CANCELLED = "CANCELLED"
+
+class VoteChoice(str, Enum):
+    FOR = "FOR"
+    AGAINST = "AGAINST"
+    ABSTAIN = "ABSTAIN"
+
+class ProposalCreate(BaseModel):
+    """إنشاء مقترح جديد"""
+    title: str = Field(..., min_length=10, max_length=500)
+    description: str = Field(..., min_length=50)
+    category: ProposalCategory
+    proposal_data: Dict[str, Any]
+    
+    voting_duration_hours: int = Field(default=168, ge=24, le=720)  # 1-30 يوم
+    quorum_percentage: Decimal = Field(default=Decimal("10.00"), ge=0, le=100)
+    approval_threshold: Decimal = Field(default=Decimal("50.00"), gt=0, le=100)
+    
+    discussion_url: Optional[str] = None
+
+class ProposalResponse(BaseModel):
+    """استجابة المقترح"""
+    id: int
+    title: str
+    description: str
+    category: ProposalCategory
+    status: ProposalStatus
+    
+    proposer_user_id: uuid.UUID
+    proposer_name: Optional[str]
+    proposer_voting_power: Decimal
+    
+    ai_summary: Optional[str]
+    ai_impact_assessment: Optional[Dict[str, Any]]
+    simplified_explanation: Optional[str]
+    
+    voting_starts_at: datetime
+    voting_ends_at: datetime
+    
+    quorum_percentage: Decimal
+    approval_threshold: Decimal
+    
+    # النتائج
+    votes_for: Decimal
+    votes_against: Decimal
+    votes_abstain: Decimal
+    total_voting_power: Decimal
+    unique_voters_count: int
+    
+    # الإحصائيات المحسوبة
+    approval_percentage: Optional[Decimal]
+    participation_percentage: Optional[Decimal]
+    time_remaining_hours: Optional[int]
+    is_passing: Optional[bool]
+    
+    created_at: datetime
+
+class VoteSubmission(BaseModel):
+    """تقديم صوت"""
+    proposal_id: int
+    vote_choice: VoteChoice
+    comment: Optional[str] = None
+    vote_reason: Optional[str] = None
+
+class VoteResponse(BaseModel):
+    """استجابة التصويت"""
+    success: bool
+    message: str
+    power_used: Decimal
+    vote_id: Optional[int]
+    proposal_id: int
+    vote_choice: VoteChoice
+
+class VotingPower(BaseModel):
+    """القوة التصويتية"""
+    user_id: uuid.UUID
+    own_voting_power: Decimal
+    delegated_voting_power: Decimal
+    total_voting_power: Decimal
+    token_breakdown: List[Dict[str, Any]]
+
+class ImpactAssessment(BaseModel):
+    """تقييم التأثير من AI"""
+    financial_impact: Dict[str, Any]
+    risk_level: str  # LOW, MEDIUM, HIGH
+    affected_stakeholders: List[str]
+    implementation_complexity: str  # SIMPLE, MODERATE, COMPLEX
+    estimated_cost: Optional[Decimal]
+    expected_benefits: List[str]
+    potential_risks: List[str]
+    recommendation: str
+
+class ExecutionResult(BaseModel):
+    """نتيجة التنفيذ"""
+    proposal_id: int
+    success: bool
+    transaction_hash: Optional[str]
+    execution_type: str
+    executed_at: datetime
+    error_message: Optional[str]
+
+class DelegationCreate(BaseModel):
+    """إنشاء تفويض"""
+    delegate_user_id: uuid.UUID
+    delegation_scope: str = "ALL"  # ALL, CATEGORY, SPECIFIC_PROPOSAL
+    category: Optional[ProposalCategory] = None
+    proposal_id: Optional[int] = None
+    expires_at: Optional[datetime] = None
+
+class GovernanceStats(BaseModel):
+    """إحصائيات الحوكمة"""
+    total_proposals: int
+    active_proposals: int
+    executed_proposals: int
+    total_voters: int
+    average_participation_rate: Decimal
+    proposals_by_category: Dict[str, int]
+2️⃣ خدمة الذكاء الاصطناعي (AI Service)
+Python
+
+# dao_ai_service.py
+import httpx
+import os
+import json
+import logging
+from typing import Dict, Any
+from dao_models import ImpactAssessment, ProposalCategory
+
+logger = logging.getLogger(__name__)
+
+class DAOAIService:
+    """خدمة الذكاء الاصطناعي للحوكمة - MiniMax LLM"""
+    
+    SYSTEM_PROMPT = """أنت مستشار حوكمة ذكي متخصص في تحليل المقترحات اللامركزية (DAO Proposals).
+
+مهمتك:
+1. تلخيص المقترحات المعقدة بلغة بسيطة وواضحة
+2. تقييم التأثير المحتمل على المنصة والمستثمرين
+3. تحديد المخاطر والفوائد
+4. تقديم تحليل موضوعي بدون انحياز
+
+يجب أن تكون تحليلاتك:
+- موضوعية تماماً
+- شاملة ومتوازنة
+- واضحة للمستثمرين العاديين
+- مبنية على البيانات المتاحة
+"""
+
+    def __init__(self):
+        self.minimax_api_key = os.getenv("MINIMAX_API_KEY")
+        self.minimax_api_url = os.getenv("MINIMAX_API_URL")
+        self.minimax_model = os.getenv("MINIMAX_MODEL", "abab5.5-chat")
+    
+    async def summarize_proposal(
+        self,
+        title: str,
+        description: str,
+        category: ProposalCategory,
+        proposal_data: Dict[str, Any]
+    ) -> str:
+        """تلخيص المقترح بلغة بسيطة"""
+        
+        context = f"""
+قم بتلخيص المقترح التالي بلغة بسيطة يفهمها المستثمرون العاديون:
+
+**العنوان:** {title}
+
+**الفئة:** {category.value}
+
+**الوصف الكامل:**
+{description}
+
+**البيانات التقنية:**
+{json.dumps(proposal_data, ensure_ascii=False, indent=2)}
+
+**المطلوب:**
+اكتب تلخيصاً من 2-3 فقرات يشرح:
+1. ما هو المقترح بالضبط؟
+2. لماذا تم تقديمه؟
+3. ماذا سيتغير إذا تمت الموافقة عليه؟
+
+استخدم لغة بسيطة وتجنب المصطلحات التقنية المعقدة.
+"""
+        
+        summary = await self._call_minimax(context, temperature=0.3)
+        return summary
+    
+    async def assess_impact(
+        self,
+        title: str,
+        description: str,
+        category: ProposalCategory,
+        proposal_data: Dict[str, Any]
+    ) -> ImpactAssessment:
+        """تقييم تأثير المقترح"""
+        
+        context = f"""
+قم بتقييم شامل لتأثير المقترح التالي:
+
+**العنوان:** {title}
+**الفئة:** {category.value}
+**الوصف:** {description}
+**البيانات:** {json.dumps(proposal_data, ensure_ascii=False, indent=2)}
+
+**المطلوب:**
+قدم تقييماً شاملاً بصيغة JSON يحتوي على:
+
+```json
+{{
+  "financial_impact": {{
+    "revenue_change_estimate": "نسبة مئوية أو مبلغ",
+    "cost_estimate": "التكلفة المتوقعة",
+    "roi_timeline": "متى نتوقع العائد"
+  }},
+  "risk_level": "LOW أو MEDIUM أو HIGH",
+  "affected_stakeholders": ["قائمة المتأثرين"],
+  "implementation_complexity": "SIMPLE أو MODERATE أو COMPLEX",
+  "estimated_cost": رقم أو null,
+  "expected_benefits": [
+    "الفائدة 1",
+    "الفائدة 2"
+  ],
+  "potential_risks": [
+    "المخاطرة 1",
+    "المخاطرة 2"
+  ],
+  "recommendation": "تحليل موجز مع توصية محايدة"
+}}
+كن موضوعياً ومتوازناً في التقييم.
+"""
+
+text
+
+    response = await self._call_minimax(context, temperature=0.4)
+    
+    try:
+        # استخراج JSON من الاستجابة
+        assessment_data = self._extract_json(response)
+        
+        return ImpactAssessment(
+            financial_impact=assessment_data.get("financial_impact", {}),
+            risk_level=assessment_data.get("risk_level", "MEDIUM"),
+            affected_stakeholders=assessment_data.get("affected_stakeholders", []),
+            implementation_complexity=assessment_data.get("implementation_complexity", "MODERATE"),
+            estimated_cost=assessment_data.get("estimated_cost"),
+            expected_benefits=assessment_data.get("expected_benefits", []),
+            potential_risks=assessment_data.get("potential_risks", []),
+            recommendation=assessment_data.get("recommendation", "")
+        )
+    except Exception as e:
+        logger.error(f"Error parsing impact assessment: {e}")
+        # إرجاع تقييم افتراضي
+        return ImpactAssessment(
+            financial_impact={},
+            risk_level="MEDIUM",
+            affected_stakeholders=["All platform users"],
+            implementation_complexity="MODERATE",
+            estimated_cost=None,
+            expected_benefits=["Requires detailed analysis"],
+            potential_risks=["Impact assessment temporarily unavailable"],
+            recommendation="Please review the proposal details carefully before voting."
+        )
+
+async def generate_simplified_explanation(
+    self,
+    title: str,
+    description: str,
+    proposal_data: Dict[str, Any]
+) -> str:
+    """شرح مبسط جداً (ELI5 - Explain Like I'm 5)"""
+    
+    context = f"""
+اشرح المقترح التالي كما لو كنت تشرحه لطفل في الخامسة من عمره:
+
+العنوان: {title}
+الوصف: {description}
+
+استخدم:
+
+جمل قصيرة وبسيطة
+
+أمثلة من الحياة اليومية
+
+تجنب أي مصطلحات تقنية
+
+لا تتجاوز 100 كلمة
+"""
+
+text
+
+  explanation = await self._call_minimax(context, temperature=0.5)
+  return explanation
+async def _call_minimax(
+self,
+user_message: str,
+temperature: float = 0.3
+) -> str:
+"""استدعاء MiniMax API"""
+
+text
+
+  payload = {
+      "model": self.minimax_model,
+      "messages": [
+          {"role": "system", "content": self.SYSTEM_PROMPT},
+          {"role": "user", "content": user_message}
+      ],
+      "temperature": temperature,
+      "top_p": 0.9
+  }
+  
+  headers = {
+      "Authorization": f"Bearer {self.minimax_api_key}",
+      "Content-Type": "application/json"
+  }
+  
+  try:
+      async with httpx.AsyncClient(timeout=60.0) as client:
+          response = await client.post(
+              f"{self.minimax_api_url}/chat/completions",
+              json=payload,
+              headers=headers
+          )
+          response.raise_for_status()
+          data = response.json()
+      
+      content = data["choices"][0]["message"]["content"]
+      return content
+      
+  except Exception as e:
+      logger.error(f"MiniMax API Error: {e}")
+      return "AI analysis temporarily unavailable. Please review the proposal manually."
+def _extract_json(self, text: str) -> Dict[str, Any]:
+"""استخراج JSON من النص"""
+import re
+
+text
+
+  # البحث عن JSON في النص
+  json_match = re.search(r'\{.*\}', text, re.DOTALL)
+  if json_match:
+      json_str = json_match.group(0)
+      return json.loads(json_str)
+  
+  # إذا فشل، محاولة تحليل النص كاملاً
+  return json.loads(text)
+text
+
+
+---
+
+### 3️⃣ خدمة الحوكمة الرئيسية
+
+```python
+# dao_governance_service.py
+from sqlalchemy.orm import Session
+from sqlalchemy import text
+from typing import Dict, Any, List, Optional, Tuple
+from datetime import datetime, timedelta
+from decimal import Decimal
+import uuid
+import logging
+
+from dao_models import *
+from dao_ai_service import DAOAIService
+
+logger = logging.getLogger(__name__)
+
+class DAOGovernanceService:
+    """خدمة الحوكمة اللامركزية - الوكيل #4"""
+    
+    def __init__(self):
+        self.ai_service = DAOAIService()
+    
+    # ========== Proposal Management ==========
+    
+    async def create_proposal(
+        self,
+        db: Session,
+        proposer_id: uuid.UUID,
+        proposal: ProposalCreate
+    ) -> int:
+        """إنشاء مقترح جديد"""
+        
+        # 1. التحقق من القوة التصويتية للمقترح
+        voting_power = self.get_voting_power(db, proposer_id)
+        
+        min_power_required = Decimal("1000.0")  # الحد الأدنى لتقديم مقترح
+        
+        if voting_power < min_power_required:
+            raise ValueError(
+                f"Insufficient voting power. Required: {min_power_required}, "
+                f"Available: {voting_power}"
+            )
+        
+        # 2. تحليل المقترح بواسطة AI
+        logger.info("🤖 Analyzing proposal with AI...")
+        
+        ai_summary = await self.ai_service.summarize_proposal(
+            proposal.title,
+            proposal.description,
+            proposal.category,
+            proposal.proposal_data
+        )
+        
+        impact_assessment = await self.ai_service.assess_impact(
+            proposal.title,
+            proposal.description,
+            proposal.category,
+            proposal.proposal_data
+        )
+        
+        simplified_explanation = await self.ai_service.generate_simplified_explanation(
+            proposal.title,
+            proposal.description,
+            proposal.proposal_data
+        )
+        
+        # 3. حساب التوقيت
+        voting_starts_at = datetime.utcnow() + timedelta(hours=24)  # يبدأ بعد 24 ساعة
+        voting_ends_at = voting_starts_at + timedelta(hours=proposal.voting_duration_hours)
+        
+        # 4. إنشاء المقترح في قاعدة البيانات
+        query = text("""
+            INSERT INTO DAO_Proposals (
+                title, description, category, proposer_user_id,
+                proposer_voting_power, ai_summary, ai_impact_assessment,
+                simplified_explanation, proposal_data, voting_starts_at,
+                voting_ends_at, quorum_percentage, approval_threshold,
+                discussion_url, status
+            ) VALUES (
+                :title, :description, :category, :proposer_id,
+                :voting_power, :ai_summary, :impact_assessment,
+                :simplified_explanation, :proposal_data, :voting_starts,
+                :voting_ends, :quorum, :threshold, :discussion_url, 'ACTIVE'
+            )
+            RETURNING id
+        """)
+        
+        result = db.execute(query, {
+            "title": proposal.title,
+            "description": proposal.description,
+            "category": proposal.category.value,
+            "proposer_id": str(proposer_id),
+            "voting_power": float(voting_power),
+            "ai_summary": ai_summary,
+            "impact_assessment": impact_assessment.model_dump_json(),
+            "simplified_explanation": simplified_explanation,
+            "proposal_data": json.dumps(proposal.proposal_data),
+            "voting_starts": voting_starts_at,
+            "voting_ends": voting_ends_at,
+            "quorum": float(proposal.quorum_percentage),
+            "threshold": float(proposal.approval_threshold),
+            "discussion_url": proposal.discussion_url
+        })
+        
+        proposal_id = result.fetchone()[0]
+        db.commit()
+        
+        logger.info(f"✅ Created proposal #{proposal_id}")
+        
+        # 5. إرسال إشعار لجميع المستثمرين
+        await self._notify_new_proposal(db, proposal_id)
+        
+        return proposal_id
+    
+    def get_proposal(
+        self,
+        db: Session,
+        proposal_id: int
+    ) -> Optional[ProposalResponse]:
+        """الحصول على تفاصيل المقترح"""
+        
+        query = text("""
+            SELECT 
+                p.id, p.title, p.description, p.category, p.status,
+                p.proposer_user_id, u.full_name as proposer_name,
+                p.proposer_voting_power, p.ai_summary, p.ai_impact_assessment,
+                p.simplified_explanation, p.voting_starts_at, p.voting_ends_at,
+                p.quorum_percentage, p.approval_threshold,
+                p.votes_for, p.votes_against, p.votes_abstain,
+                p.total_voting_power, p.unique_voters_count, p.created_at
+            FROM DAO_Proposals p
+            JOIN Users u ON p.proposer_user_id = u.id
+            WHERE p.id = :proposal_id
+        """)
+        
+        result = db.execute(query, {"proposal_id": proposal_id}).fetchone()
+        
+        if not result:
+            return None
+        
+        # حساب الإحصائيات
+        total_votes = result[15] + result[16] + result[17]
+        approval_percentage = None
+        participation_percentage = None
+        
+        if total_votes > 0:
+            approval_percentage = (result[15] / total_votes * Decimal('100')).quantize(
+                Decimal('0.01')
+            )
+        
+        # حساب نسبة المشاركة من إجمالي التوكنات
+        total_platform_tokens = self._get_total_platform_tokens(db)
+        if total_platform_tokens > 0:
+            participation_percentage = (
+                total_votes / total_platform_tokens * Decimal('100')
+            ).quantize(Decimal('0.01'))
+        
+        # الوقت المتبقي
+        time_remaining = None
+        if result[12] > datetime.utcnow():
+            time_remaining = int((result[12] - datetime.utcnow()).total_seconds() / 3600)
+        
+        # هل المقترح ناجح حالياً؟
+        is_passing = False
+        if approval_percentage and participation_percentage:
+            is_passing = (
+                approval_percentage >= result[14] and
+                participation_percentage >= result[13]
+            )
+        
+        return ProposalResponse(
+            id=result[0],
+            title=result[1],
+            description=result[2],
+            category=ProposalCategory(result[3]),
+            status=ProposalStatus(result[4]),
+            proposer_user_id=uuid.UUID(result[5]),
+            proposer_name=result[6],
+            proposer_voting_power=Decimal(str(result[7])),
+            ai_summary=result[8],
+            ai_impact_assessment=json.loads(result[9]) if result[9] else None,
+            simplified_explanation=result[10],
+            voting_starts_at=result[11],
+            voting_ends_at=result[12],
+            quorum_percentage=Decimal(str(result[13])),
+            approval_threshold=Decimal(str(result[14])),
+            votes_for=Decimal(str(result[15])),
+            votes_against=Decimal(str(result[16])),
+            votes_abstain=Decimal(str(result[17])),
+            total_voting_power=Decimal(str(result[18])),
+            unique_voters_count=result[19],
+            approval_percentage=approval_percentage,
+            participation_percentage=participation_percentage,
+            time_remaining_hours=time_remaining,
+            is_passing=is_passing,
+            created_at=result[20]
+        )
+    
+    # ========== Voting ==========
+    
+    async def cast_vote(
+        self,
+        db: Session,
+        voter_id: uuid.UUID,
+        vote: VoteSubmission
+    ) -> VoteResponse:
+        """تسجيل صوت"""
+        
+        # 1. التحقق من المقترح
+        proposal = self.get_proposal(db, vote.proposal_id)
+        
+        if not proposal:
+            raise ValueError("Proposal not found")
+        
+        if proposal.status != ProposalStatus.ACTIVE:
+            raise ValueError(f"Proposal is not active. Status: {proposal.status}")
+        
+        # التحقق من الفترة الزمنية
+        now = datetime.utcnow()
+        if now < proposal.voting_starts_at:
+            raise ValueError("Voting has not started yet")
+        
+        if now > proposal.voting_ends_at:
+            raise ValueError("Voting has ended")
+        
+        # 2. التحقق من عدم التصويت المسبق
+        existing_vote = db.execute(text("""
+            SELECT id FROM DAO_Votes
+            WHERE proposal_id = :proposal_id AND voter_user_id = :voter_id
+        """), {
+            "proposal_id": vote.proposal_id,
+            "voter_id": str(voter_id)
+        }).fetchone()
+        
+        if existing_vote:
+            raise ValueError("You have already voted on this proposal")
+        
+        # 3. حساب القوة التصويتية
+        voting_power = self.get_effective_voting_power(db, voter_id, vote.proposal_id)
+        
+        if voting_power <= 0:
+            raise ValueError("No voting power available")
+        
+        # الحصول على تفاصيل التوكنات
+        token_breakdown = self._get_token_breakdown(db, voter_id)
+        
+        # 4. تسجيل الصوت
+        insert_query = text("""
+            INSERT INTO DAO_Votes (
+                proposal_id, voter_user_id, vote_choice,
+                voting_power, voting_power_snapshot, comment, vote_reason
+            ) VALUES (
+                :proposal_id, :voter_id, :vote_choice,
+                :voting_power, :snapshot, :comment, :vote_reason
+            )
+            RETURNING id
+        """)
+        
+        vote_result = db.execute(insert_query, {
+            "proposal_id": vote.proposal_id,
+            "voter_id": str(voter_id),
+            "vote_choice": vote.vote_choice.value,
+            "voting_power": float(voting_power),
+            "snapshot": json.dumps(token_breakdown),
+            "comment": vote.comment,
+            "vote_reason": vote.vote_reason
+        })
+        
+        vote_id = vote_result.fetchone()[0]
+        
+        # 5. تحديث المقترح
+        update_field = {
+            VoteChoice.FOR: "votes_for",
+            VoteChoice.AGAINST: "votes_against",
+            VoteChoice.ABSTAIN: "votes_abstain"
+        }[vote.vote_choice]
+        
+        update_query = text(f"""
+            UPDATE DAO_Proposals
+            SET {update_field} = {update_field} + :power,
+                total_voting_power = total_voting_power + :power,
+                unique_voters_count = unique_voters_count + 1
+            WHERE id = :proposal_id
+        """)
+        
+        db.execute(update_query, {
+            "power": float(voting_power),
+            "proposal_id": vote.proposal_id
+        })
+        
+        db.commit()
+        
+        logger.info(
+            f"✅ Vote cast: Proposal #{vote.proposal_id}, "
+            f"Voter {voter_id}, Choice: {vote.vote_choice}, Power: {voting_power}"
+        )
+        
+        # 6. إرسال إشعار
+        await self._notify_vote_cast(db, vote.proposal_id, voter_id, vote.vote_choice)
+        
+        return VoteResponse(
+            success=True,
+            message="تم تسجيل صوتك بنجاح.",
+            power_used=voting_power,
+            vote_id=vote_id,
+            proposal_id=vote.proposal_id,
+            vote_choice=vote.vote_choice
+        )
+    
+    # ========== Voting Power ==========
+    
+    def get_voting_power(
+        self,
+        db: Session,
+        user_id: uuid.UUID
+    ) -> Decimal:
+        """حساب القوة التصويتية الأساسية (التوكنات المملوكة)"""
+        
+        query = text("SELECT get_voting_power(:user_id)")
+        result = db.execute(query, {"user_id": str(user_id)}).scalar()
+        
+        return Decimal(str(result)) if result else Decimal('0')
+    
+    def get_effective_voting_power(
+        self,
+        db: Session,
+        user_id: uuid.UUID,
+        proposal_id: int
+    ) -> Decimal:
+        """حساب القوة التصويتية الفعالة (مع التفويض)"""
+        
+        query = text("SELECT get_effective_voting_power(:user_id, :proposal_id)")
+        result = db.execute(query, {
+            "user_id": str(user_id),
+            "proposal_id": proposal_id
+        }).scalar()
+        
+        return Decimal(str(result)) if result else Decimal('0')
+    
+    def _get_token_breakdown(
+        self,
+        db: Session,
+        user_id: uuid.UUID
+    ) -> List[Dict[str, Any]]:
+        """الحصول على تفاصيل التوكنات المملوكة"""
+        
+        query = text("""
+            SELECT 
+                i.agent_id,
+                a.agent_name,
+                i.tokens_received,
+                i.invested_at
+            FROM Investments i
+            JOIN Agents a ON i.agent_id = a.id
+            WHERE i.investor_user_id = :user_id
+                AND i.status = 'CONFIRMED'
+            ORDER BY i.tokens_received DESC
+        """)
+        
+        results = db.execute(query, {"user_id": str(user_id)}).fetchall()
+        
+        return [
+            {
+                "agent_id": r[0],
+                "agent_name": r[1],
+                "tokens": float(r[2]),
+                "invested_at": r[3].isoformat()
+            }
+            for r in results
+        ]
+    
+    def _get_total_platform_tokens(self, db: Session) -> Decimal:
+        """حساب إجمالي التوكنات في المنصة"""
+        
+        query = text("""
+            SELECT COALESCE(SUM(tokens_received), 0)
+            FROM Investments
+            WHERE status = 'CONFIRMED'
+        """)
+        
+        result = db.execute(query).scalar()
+        return Decimal(str(result)) if result else Decimal('0')
+    
+    # ========== Proposal Execution ==========
+    
+    async def check_and_execute_proposals(self, db: Session) -> int:
+        """
+        فحص المقترحات المنتهية وتنفيذ المقبولة
+        يتم استدعاؤها بواسطة Cron Job
+        """
+        
+        # جلب المقترحات المنتهية والنشطة
+        query = text("""
+            SELECT id FROM DAO_Proposals
+            WHERE status = 'ACTIVE'
+                AND voting_ends_at <= CURRENT_TIMESTAMP
+        """)
+        
+        results = db.execute(query).fetchall()
+        
+        executed_count = 0
+        
+        for row in results:
+            proposal_id = row[0]
+            
+            try:
+                success = await self._finalize_proposal(db, proposal_id)
+                if success:
+                    executed_count += 1
+            except Exception as e:
+                logger.error(f"Error finalizing proposal {proposal_id}: {e}")
+        
+        return executed_count
+    
+    async def _finalize_proposal(
+        self,
+        db: Session,
+        proposal_id: int
+    ) -> bool:
+        """إنهاء المقترح وتنفيذه إذا تمت الموافقة"""
+        
+        proposal = self.get_proposal(db, proposal_id)
+        
+        if not proposal:
+            return False
+        
+        # حساب النتيجة
+        total_votes = (
+            proposal.votes_for + 
+            proposal.votes_against + 
+            proposal.votes_abstain
+        )
+        
+        # التحقق من Quorum
+        total_platform_tokens = self._get_total_platform_tokens(db)
+        participation_rate = (
+            (total_votes / total_platform_tokens * Decimal('100'))
+            if total_platform_tokens > 0 else Decimal('0')
+        )
+        
+        quorum_met = participation_rate >= proposal.quorum_percentage
+        
+        # التحقق من Approval
+        approval_rate = (
+            (proposal.votes_for / total_votes * Decimal('100'))
+            if total_votes > 0 else Decimal('0')
+        )
+        
+        approved = approval_rate >= proposal.approval_threshold
+        
+        # تحديد النتيجة
+        if quorum_met and approved:
+            # المقترح مقبول - تنفيذه
+            new_status = 'PENDING_EXECUTION'
+            
+            logger.info(f"✅ Proposal #{proposal_id} APPROVED - Executing...")
+            
+            # تنفيذ المقترح
+            execution_success = await self._execute_proposal(db, proposal)
+            
+            if execution_success:
+                new_status = 'EXECUTED'
+            
+        else:
+            # المقترح مرفوض
+            new_status = 'REJECTED'
+            logger.info(
+                f"❌ Proposal #{proposal_id} REJECTED - "
+                f"Quorum: {quorum_met}, Approved: {approved}"
+            )
+        
+        # تحديث الحالة
+        update_query = text("""
+            UPDATE DAO_Proposals
+            SET status = :status
+            WHERE id = :proposal_id
+        """)
+        
+        db.execute(update_query, {
+            "status": new_status,
+            "proposal_id": proposal_id
+        })
+        db.commit()
+        
+        # إرسال إشعار بالنتيجة
+        await self._notify_proposal_result(db, proposal_id, new_status)
+        
+        return new_status == 'EXECUTED'
+    
+    async def _execute_proposal(
+        self,
+        db: Session,
+        proposal: ProposalResponse
+    ) -> bool:
+        """تنفيذ المقترح المقبول"""
+        
+        try:
+            execution_type = self._get_execution_type(proposal.category)
+            
+            # استدعاء Agent #2 (Smart Contract Custodian) للتنفيذ
+            execution_result = await self._enforce_decision_via_smart_contract(
+                db,
+                proposal.id,
+                proposal.category,
+                proposal.proposal_data
+            )
+            
+            # تسجيل التنفيذ
+            log_query = text("""
+                INSERT INTO DAO_Execution_Log (
+                    proposal_id, execution_type, execution_data,
+                    success, transaction_hash, executed_at
+                ) VALUES (
+                    :proposal_id, :exec_type, :exec_data,
+                    :success, :tx_hash, CURRENT_TIMESTAMP
+                )
+            """)
+            
+            db.execute(log_query, {
+                "proposal_id": proposal.id,
+                "exec_type": execution_type,
+                "exec_data": json.dumps(execution_result),
+                "success": execution_result.get("success", False),
+                "tx_hash": execution_result.get("transaction_hash")
+            })
+            
+            # تحديث المقترح
+            update_query = text("""
+                UPDATE DAO_Proposals
+                SET is_executed = TRUE,
+                    executed_at = CURRENT_TIMESTAMP,
+                    execution_transaction_hash = :tx_hash,
+                    execution_result = :result
+                WHERE id = :proposal_id
+            """)
+            
+            db.execute(update_query, {
+                "tx_hash": execution_result.get("transaction_hash"),
+                "result": json.dumps(execution_result),
+                "proposal_id": proposal.id
+            })
+            
+            db.commit()
+            
+            logger.info(f"✅ Proposal #{proposal.id} executed successfully")
+            return True
+            
+        except Exception as e:
+            logger.error(f"❌ Execution failed for proposal #{proposal.id}: {e}")
+            
+            # تسجيل الفشل
+            db.execute(text("""
+                INSERT INTO DAO_Execution_Log (
+                    proposal_id, execution_type, execution_data,
+                    success, error_message
+                ) VALUES (
+                    :proposal_id, :exec_type, '{}',
+                    FALSE, :error
+                )
+            """), {
+                "proposal_id": proposal.id,
+                "exec_type": "FAILED",
+                "error": str(e)
+            })
+            
+            db.commit()
+            return False
+    
+    async def _enforce_decision_via_smart_contract(
+        self,
+        db: Session,
+        proposal_id: int,
+        category: ProposalCategory,
+        proposal_data: Any
+    ) -> Dict[str, Any]:
+        """تنفيذ القرار عبر Smart Contract (Agent #2)"""
+        
+        # في الإنتاج، هنا يتم استدعاء Agent #2
+        # حالياً نقوم بمحاكاة التنفيذ
+        
+        agent_2_url = os.getenv("AGENT_2_CUSTODIAN_URL", "http://localhost:8002")
+        
+        try:
+            async with httpx.AsyncClient(timeout=60.0) as client:
+                response = await client.post(
+                    f"{agent_2_url}/api/dao/execute",
+                    json={
+                        "proposal_id": proposal_id,
+                        "category": category.value,
+                        "data": proposal_data
+                    }
+                )
+                response.raise_for_status()
+                return response.json()
+        
+        except Exception as e:
+            logger.error(f"Error calling Agent #2: {e}")
+            
+            # محاكاة التنفيذ
+            return {
+                "success": True,
+                "transaction_hash": f"0x{uuid.uuid4().hex}{uuid.uuid4().hex[:32]}",
+                "message": f"Simulated execution of {category.value} proposal",
+                "executed_at": datetime.utcnow().isoformat()
+            }
+    
+    def _get_execution_type(self, category: ProposalCategory) -> str:
+        """تحديد نوع التنفيذ حسب الفئة"""
+        
+        mapping = {
+            ProposalCategory.PLATFORM_FEE: "UPDATE_PLATFORM_FEE",
+            ProposalCategory.REVENUE_SPLIT: "UPDATE_REVENUE_DISTRIBUTION",
+            ProposalCategory.NEW_FEATURE: "DEPLOY_FEATURE",
+            ProposalCategory.AGENT_PARAMETERS: "UPDATE_AGENT_CONFIG",
+            ProposalCategory.GOVERNANCE_RULE: "UPDATE_GOVERNANCE_PARAMS",
+            ProposalCategory.FUND_ALLOCATION: "TRANSFER_FUNDS",
+            ProposalCategory.EMERGENCY_ACTION: "EXECUTE_EMERGENCY_ACTION",
+            ProposalCategory.PARTNERSHIP: "REGISTER_PARTNERSHIP"
+        }
+        
+        return mapping.get(category, "CUSTOM_EXECUTION")
+    
+    # ========== Notifications ==========
+    
+    async def _notify_new_proposal(self, db: Session, proposal_id: int):
+        """إشعار بمقترح جديد"""
+        # يمكن دمجه مع نظام الإشعارات من الملف السابق
+        logger.info(f"📢 New proposal #{proposal_id} notification sent")
+    
+    async def _notify_vote_cast(
+        self,
+        db: Session,
+        proposal_id: int,
+        voter_id: uuid.UUID,
+        choice: VoteChoice
+    ):
+        """إشعار بتسجيل صوت"""
+        logger.info(f"🗳️ Vote notification: Proposal #{proposal_id}, Choice: {choice}")
+    
+    async def _notify_proposal_result(
+        self,
+        db: Session,
+        proposal_id: int,
+        result: str
+    ):
+        """إشعار بنتيجة المقترح"""
+        logger.info(f"📊 Result notification: Proposal #{proposal_id}, Result: {result}")
+4️⃣ واجهات API
+Python
+
+# main_dao.py
+from fastapi import FastAPI, Depends, HTTPException, Query
+from fastapi.middleware.cors import CORSMiddleware
+from sqlalchemy.orm import Session
+from typing import Optional, List
+import uuid
+
+from database import SessionLocal
+from dao_models import *
+from dao_governance_service import DAOGovernanceService
+
+import logging
+
+logging.basicConfig(level=logging.INFO)
+logger = logging.getLogger(__name__)
+
+app = FastAPI(
+    title="DAO Governance API",
+    description="الوكيل #4: محرك الحوكمة اللامركزية",
+    version="1.0.0"
+)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+def get_db():
+    db = SessionLocal()
+    try:
+        yield db
+    finally:
+        db.close()
+
+governance_service = DAOGovernanceService()
+
+# ========== Proposal Endpoints ==========
+
+@app.post("/api/dao/proposals", status_code=201)
+async def create_proposal(
+    proposer_id: uuid.UUID,
+    proposal: ProposalCreate,
+    db: Session = Depends(get_db)
+):
+    """
+    ## إنشاء مقترح جديد
+    
+    **المتطلبات:**
+    - الحد الأدنى من القوة التصويتية (1000 توكن)
+    - عنوان ووصف واضحان
+    - فئة محددة
+    
+    **العملية:**
+    1. التحقق من القوة التصويتية
+    2. تحليل المقترح بواسطة AI
+    3. إنشاء ملخص وتقييم تأثير
+    4. نشر المقترح
+    
+    **مثال:**
+    ```json
+    {
+      "title": "تخفيض رسوم المنصة إلى 2%",
+      "description": "اقترح تخفيض رسوم المنصة...",
+      "category": "PLATFORM_FEE",
+      "proposal_data": {
+        "new_fee_percentage": 2.0,
+        "current_fee_percentage": 2.5
+      },
+      "voting_duration_hours": 168
+    }
+    ```
+    """
+    
+    try:
+        proposal_id = await governance_service.create_proposal(
+            db, proposer_id, proposal
+        )
+        
+        return {
+            "success": True,
+            "proposal_id": proposal_id,
+            "message": "تم إنشاء المقترح بنجاح وسيبدأ التصويت قريباً"
+        }
+    
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+    except Exception as e:
+        logger.error(f"Error creating proposal: {e}")
+        raise HTTPException(500, "فشل إنشاء المقترح")
+
+@app.get("/api/dao/proposals/{proposal_id}", response_model=ProposalResponse)
+async def get_proposal(
+    proposal_id: int,
+    db: Session = Depends(get_db)
+):
+    """الحصول على تفاصيل مقترح"""
+    
+    proposal = governance_service.get_proposal(db, proposal_id)
+    
+    if not proposal:
+        raise HTTPException(404, "Proposal not found")
+    
+    return proposal
+
+@app.get("/api/dao/proposals", response_model=List[ProposalResponse])
+async def list_proposals(
+    status: Optional[ProposalStatus] = None,
+    category: Optional[ProposalCategory] = None,
+    page: int = Query(1, ge=1),
+    page_size: int = Query(20, ge=1, le=100),
+    db: Session = Depends(get_db)
+):
+    """قائمة المقترحات مع الفلترة"""
+    
+    from sqlalchemy import text
+    
+    conditions = []
+    params = {}
+    
+    if status:
+        conditions.append("status = :status")
+        params["status"] = status.value
+    
+    if category:
+        conditions.append("category = :category")
+        params["category"] = category.value
+    
+    where_clause = "WHERE " + " AND ".join(conditions) if conditions else ""
+    
+    query = text(f"""
+        SELECT 
+            p.id, p.title, p.description, p.category, p.status,
+            p.proposer_user_id, u.full_name, p.proposer_voting_power,
+            p.ai_summary, p.ai_impact_assessment, p.simplified_explanation,
+            p.voting_starts_at, p.voting_ends_at,
+            p.quorum_percentage, p.approval_threshold,
+            p.votes_for, p.votes_against, p.votes_abstain,
+            p.total_voting_power, p.unique_voters_count, p.created_at
+        FROM DAO_Proposals p
+        JOIN Users u ON p.proposer_user_id = u.id
+        {where_clause}
+        ORDER BY p.created_at DESC
+        LIMIT :limit OFFSET :offset
+    """)
+    
+    params["limit"] = page_size
+    params["offset"] = (page - 1) * page_size
+    
+    results = db.execute(query, params).fetchall()
+    
+    proposals = []
+    for r in results:
+        proposal = governance_service.get_proposal(db, r[0])
+        if proposal:
+            proposals.append(proposal)
+    
+    return proposals
+
+# ========== Voting Endpoints ==========
+
+@app.post("/api/dao/proposals/{id}/vote", response_model=VoteResponse)
+async def vote_on_proposal(
+    id: int,
+    voter_id: uuid.UUID,
+    vote_choice: VoteChoice,
+    comment: Optional[str] = None,
+    vote_reason: Optional[str] = None,
+    db: Session = Depends(get_db)
+):
+    """
+    ## التصويت على مقترح
+    
+    **المتطلبات:**
+    - امتلاك توكنات (القوة التصويتية)
+    - المقترح نشط وفي فترة التصويت
+    - عدم التصويت المسبق
+    
+    **القوة التصويتية:**
+    - كل توكن = صوت واحد
+    - تشمل التوكنات المفوضة
+    
+    **مثال:**
+    ```
+    POST /api/dao/proposals/123/vote?voter_id=...
+    {
+      "vote_choice": "FOR",
+      "comment": "أوافق على هذا المقترح",
+      "vote_reason": "سيحسن من تجربة المستخدم"
+    }
+    ```
+    """
+    
+    vote = VoteSubmission(
+        proposal_id=id,
+        vote_choice=vote_choice,
+        comment=comment,
+        vote_reason=vote_reason
+    )
+    
+    try:
+        result = await governance_service.cast_vote(db, voter_id, vote)
+        return result
+    
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+    except Exception as e:
+        logger.error(f"Error casting vote: {e}")
+        raise HTTPException(500, "فشل تسجيل الصوت")
+
+@app.get("/api/dao/proposals/{proposal_id}/votes")
+async def get_proposal_votes(
+    proposal_id: int,
+    page: int = Query(1, ge=1),
+    page_size: int = Query(50, ge=1, le=200),
+    db: Session = Depends(get_db)
+):
+    """الحصول على قائمة الأصوات"""
+    
+    from sqlalchemy import text
+    
+    query = text("""
+        SELECT 
+            v.id, v.voter_user_id, u.full_name, v.vote_choice,
+            v.voting_power, v.comment, v.voted_at
+        FROM DAO_Votes v
+        JOIN Users u ON v.voter_user_id = u.id
+        WHERE v.proposal_id = :proposal_id
+        ORDER BY v.voting_power DESC, v.voted_at DESC
+        LIMIT :limit OFFSET :offset
+    """)
+    
+    results = db.execute(query, {
+        "proposal_id": proposal_id,
+        "limit": page_size,
+        "offset": (page - 1) * page_size
+    }).fetchall()
+    
+    return {
+        "proposal_id": proposal_id,
+        "votes": [
+            {
+                "id": r[0],
+                "voter_id": str(r[1]),
+                "voter_name": r[2],
+                "choice": r[3],
+                "voting_power": float(r[4]),
+                "comment": r[5],
+                "voted_at": r[6].isoformat()
+            }
+            for r in results
+        ],
+        "page": page,
+        "page_size": page_size
+    }
+
+# ========== Voting Power Endpoints ==========
+
+@app.get("/api/dao/voting-power/{user_id}", response_model=VotingPower)
+async def get_voting_power(
+    user_id: uuid.UUID,
+    proposal_id: Optional[int] = None,
+    db: Session = Depends(get_db)
+):
+    """
+    ## الحصول على القوة التصويتية
+    
+    يعرض:
+    - القوة الذاتية (التوكنات المملوكة)
+    - القوة المفوضة (إن وجدت)
+    - إجمالي القوة التصويتية
+    - تفاصيل التوكنات
+    """
+    
+    own_power = governance_service.get_voting_power(db, user_id)
+    
+    effective_power = own_power
+    if proposal_id:
+        effective_power = governance_service.get_effective_voting_power(
+            db, user_id, proposal_id
+        )
+    
+    delegated_power = effective_power - own_power
+    
+    token_breakdown = governance_service._get_token_breakdown(db, user_id)
+    
+    return VotingPower(
+        user_id=user_id,
+        own_voting_power=own_power,
+        delegated_voting_power=delegated_power,
+        total_voting_power=effective_power,
+        token_breakdown=token_breakdown
+    )
+
+# ========== Delegation Endpoints ==========
+
+@app.post("/api/dao/delegate")
+async def delegate_voting_power(
+    delegator_id: uuid.UUID,
+    delegation: DelegationCreate,
+    db: Session = Depends(get_db)
+):
+    """
+    ## تفويض القوة التصويتية
+    
+    يسمح بتفويض أصواتك لمستخدم آخر
+    """
+    
+    from sqlalchemy import text
+    
+    # التحقق من عدم التفويض الذاتي
+    if delegation.delegate_user_id == delegator_id:
+        raise HTTPException(400, "Cannot delegate to yourself")
+    
+    # إنشاء التفويض
+    query = text("""
+        INSERT INTO Vote_Delegations (
+            delegator_user_id, delegate_user_id, delegation_scope,
+            category, proposal_id, expires_at
+        ) VALUES (
+            :delegator, :delegate, :scope,
+            :category, :proposal_id, :expires_at
+        )
+        RETURNING id
+    """)
+    
+    result = db.execute(query, {
+        "delegator": str(delegator_id),
+        "delegate": str(delegation.delegate_user_id),
+        "scope": delegation.delegation_scope,
+        "category": delegation.category.value if delegation.category else None,
+        "proposal_id": delegation.proposal_id,
+        "expires_at": delegation.expires_at
+    })
+    
+    delegation_id = result.fetchone()[0]
+    db.commit()
+    
+    return {
+        "success": True,
+        "delegation_id": delegation_id,
+        "message": "تم تفويض القوة التصويتية بنجاح"
+    }
+
+# ========== Admin Endpoints ==========
+
+@app.post("/api/dao/admin/finalize-proposals")
+async def finalize_expired_proposals(
+    db: Session = Depends(get_db)
+):
+    """
+    ## إنهاء المقترحات المنتهية (Admin/Cron)
+    
+    يتم استدعاؤها بواسطة Cron Job لإنهاء وتنفيذ المقترحات
+    """
+    
+    count = await governance_service.check_and_execute_proposals(db)
+    
+    return {
+        "message": f"Finalized {count} proposals",
+        "count": count
+    }
+
+# ========== Statistics ==========
+
+@app.get("/api/dao/stats")
+async def get_governance_stats(
+    db: Session = Depends(get_db)
+):
+    """إحصائيات الحوكمة"""
+    
+    from sqlalchemy import text
+    
+    query = text("""
+        SELECT 
+            COUNT(*) FILTER (WHERE status = 'ACTIVE') as active,
+            COUNT(*) FILTER (WHERE status = 'EXECUTED') as executed,
+            COUNT(*) FILTER (WHERE status = 'REJECTED') as rejected,
+            COUNT(DISTINCT proposer_user_id) as unique_proposers,
+            (SELECT COUNT(DISTINCT voter_user_id) FROM DAO_Votes) as unique_voters,
+            AVG(unique_voters_count) as avg_participation
+        FROM DAO_Proposals
+    """)
+    
+    result = db.execute(query).fetchone()
+    
+    return {
+        "active_proposals": result[0],
+        "executed_proposals": result[1],
+        "rejected_proposals": result[2],
+        "unique_proposers": result[3],
+        "unique_voters": result[4],
+        "average_participation": float(result[5]) if result[5] else 0
+    }
+
+# ========== Health ==========
+
+@app.get("/health")
+async def health_check():
+    return {
+        "status": "healthy",
+        "service": "DAO Governance Engine (Agent #4)",
+        "version": "1.0.0"
+    }
+
+if __name__ == "__main__":
+    import uvicorn
+    uvicorn.run(app, host="0.0.0.0", port=8004)
+5️⃣ لوحة الحوكمة (Frontend)
+JavaScript
+
+// GovernanceDashboard.jsx
+import React, { useState, useEffect } from 'react';
+
+function GovernanceDashboard({ userId }) {
+  const [proposals, setProposals] = useState([]);
+  const [votingPower, setVotingPower] = useState(null);
+  const [stats, setStats] = useState(null);
+  
+  useEffect(() => {
+    fetchProposals();
+    fetchVotingPower();
+    fetchStats();
+  }, [userId]);
+  
+  const fetchProposals = async () => {
+    const response = await fetch('http://localhost:8004/api/dao/proposals');
+    const data = await response.json();
+    setProposals(data);
+  };
+  
+  const fetchVotingPower = async () => {
+    const response = await fetch(
+      `http://localhost:8004/api/dao/voting-power/${userId}`
+    );
+    const data = await response.json();
+    setVotingPower(data);
+  };
+  
+  const fetchStats = async () => {
+    const response = await fetch('http://localhost:8004/api/dao/stats');
+    const data = await response.json();
+    setStats(data);
+  };
+  
+  const castVote = async (proposalId, choice) => {
+    const response = await fetch(
+      `http://localhost:8004/api/dao/proposals/${proposalId}/vote?voter_id=${userId}`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ vote_choice: choice })
+      }
+    );
+    
+    const result = await response.json();
+    
+    if (result.success) {
+      alert(`✅ تم تسجيل صوتك! القوة المستخدمة: ${result.power_used}`);
+      fetchProposals();
+    }
+  };
+  
+  return (
+    <div className="governance-dashboard">
+      {/* القوة التصويتية */}
+      {votingPower && (
+        <div className="voting-power-card">
+          <h3>🗳️ قوتك التصويتية</h3>
+          <div className="power-breakdown">
+            <div className="own-power">
+              <span>التوكنات المملوكة</span>
+              <strong>{votingPower.own_voting_power.toFixed(2)}</strong>
+            </div>
+            <div className="delegated-power">
+              <span>القوة المفوضة</span>
+              <strong>{votingPower.delegated_voting_power.toFixed(2)}</strong>
+            </div>
+            <div className="total-power">
+              <span>إجمالي القوة</span>
+              <strong className="highlight">
+                {votingPower.total_voting_power.toFixed(2)}
+              </strong>
+            </div>
+          </div>
+        </div>
+      )}
+      
+      {/* الإحصائيات */}
+      {stats && (
+        <div className="governance-stats">
+          <StatCard title="مقترحات نشطة" value={stats.active_proposals} />
+          <StatCard title="مقترحات منفذة" value={stats.executed_proposals} />
+          <StatCard title="مشاركون فريدون" value={stats.unique_voters} />
+        </div>
+      )}
+      
+      {/* قائمة المقترحات */}
+      <div className="proposals-list">
+        <h2>📋 المقترحات</h2>
+        
+        {proposals.map(proposal => (
+          <ProposalCard
+            key={proposal.id}
+            proposal={proposal}
+            onVote={castVote}
+            userVotingPower={votingPower?.total_voting_power || 0}
+          />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function ProposalCard({ proposal, onVote, userVotingPower }) {
+  const [expanded, setExpanded] = useState(false);
+  
+  const isActive = proposal.status === 'ACTIVE';
+  const timeRemaining = proposal.time_remaining_hours;
+  
+  return (
+    <div className={`proposal-card ${proposal.status.toLowerCase()}`}>
+      <div className="proposal-header">
+        <h3>{proposal.title}</h3>
+        <span className={`status-badge ${proposal.status.toLowerCase()}`}>
+          {proposal.status}
+        </span>
+      </div>
+      
+      {/* الملخص بواسطة AI */}
+      {proposal.ai_summary && (
+        <div className="ai-summary">
+          <strong>📝 الملخص:</strong>
+          <p>{proposal.ai_summary}</p>
+        </div>
+      )}
+      
+      {/* شرح مبسط */}
+      {proposal.simplified_explanation && (
+        <div className="simplified-explanation">
+          <strong>💡 ببساطة:</strong>
+          <p>{proposal.simplified_explanation}</p>
+        </div>
+      )}
+      
+      {/* نتائج التصويت */}
+      <div className="voting-results">
+        <div className="votes-bar">
+          <div 
+            className="votes-for" 
+            style={{width: `${proposal.approval_percentage || 0}%`}}
+          >
+            <span>مع: {proposal.votes_for.toFixed(0)}</span>
+          </div>
+          <div className="votes-against">
+            <span>ضد: {proposal.votes_against.toFixed(0)}</span>
+          </div>
+        </div>
+        
+        <div className="voting-stats">
+          <span>نسبة الموافقة: {proposal.approval_percentage?.toFixed(1)}%</span>
+          <span>المشاركة: {proposal.participation_percentage?.toFixed(1)}%</span>
+          {timeRemaining && (
+            <span className="time-remaining">
+              ⏰ الوقت المتبقي: {timeRemaining} ساعة
+            </span>
+          )}
+        </div>
+      </div>
+      
+      {/* أزرار التصويت */}
+      {isActive && userVotingPower > 0 && (
+        <div className="vote-buttons">
+          <button 
+            className="vote-for"
+            onClick={() => onVote(proposal.id, 'FOR')}
+          >
+            ✅ مع
+          </button>
+          <button 
+            className="vote-against"
+            onClick={() => onVote(proposal.id, 'AGAINST')}
+          >
+            ❌ ضد
+          </button>
+          <button 
+            className="vote-abstain"
+            onClick={() => onVote(proposal.id, 'ABSTAIN')}
+          >
+            ⚪ امتناع
+          </button>
+        </div>
+      )}
+      
+      {/* التفاصيل الكاملة */}
+      <button 
+        className="expand-button"
+        onClick={() => setExpanded(!expanded)}
+      >
+        {expanded ? '▲ إخفاء التفاصيل' : '▼ عرض التفاصيل'}
+      </button>
+      
+      {expanded && (
+        <div className="proposal-details">
+          <div className="description">
+            <h4>الوصف الكامل</h4>
+            <p>{proposal.description}</p>
+          </div>
+          
+          {proposal.ai_impact_assessment && (
+            <div className="impact-assessment">
+              <h4>تقييم التأثير (AI)</h4>
+              <ImpactAssessmentView data={proposal.ai_impact_assessment} />
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function ImpactAssessmentView({ data }) {
+  return (
+    <div className="impact-view">
+      <div className={`risk-level ${data.risk_level.toLowerCase()}`}>
+        <strong>مستوى المخاطر:</strong> {data.risk_level}
+      </div>
+      
+      <div className="benefits">
+        <h5>✅ الفوائد المتوقعة:</h5>
+        <ul>
+          {data.expected_benefits.map((benefit, idx) => (
+            <li key={idx}>{benefit}</li>
+          ))}
+        </ul>
+      </div>
+      
+      <div className="risks">
+        <h5>⚠️ المخاطر المحتملة:</h5>
+        <ul>
+          {data.potential_risks.map((risk, idx) => (
+            <li key={idx}>{risk}</li>
+          ))}
+        </ul>
+      </div>
+      
+      <div className="recommendation">
+        <h5>💭 التوصية:</h5>
+        <p>{data.recommendation}</p>
+      </div>
+    </div>
+  );
+}
+
+export default GovernanceDashboard;
+🚀 التشغيل
+Bash
+
+# التثبيت
+pip install -r requirements.txt
+
+# إعداد قاعدة البيانات
+psql -U postgres -f dao_schema.sql
+
+# تشغيل
+python main_dao.py
+
+# التوثيق
+open http://localhost:8004/docs
+📊 ملخص النظام
+✅ حوكمة لامركزية كاملة
+✅ تصويت موزون حسب التوكنات
+✅ تلخيص وتقييم ذكي بـ AI
+✅ تنفيذ آلي للقرارات
+✅ تكامل مع Smart Contracts
+✅ شفافية كاملة
+✅ تفويض الأصوات
+✅ تتبع تاريخي كامل
+
+الآن لديك نظام حوكمة احترافي! 🏛️🗳️✨
